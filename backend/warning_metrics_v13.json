@@ -1,0 +1,139 @@
+{
+  "definition": "LOT 경고 = R²<0.2 항목 제외, 어느 한 항목이라도 warn/alert. 재현율 = 경고받은 FAIL / 전체 FAIL, 정밀도 = FAIL인 경고 LOT / 경고받은 전체 LOT, 거짓 경고율 = 경고받은 PASS / 전체 PASS. 정확도 = 맞힌 LOT / 전체 LOT. 대부분이 PASS라 정확도는 높게 나오니 경고 성능은 재현율·정밀도로 본다.",
+  "oof_train": {
+    "counts": {
+      "tp": 75,
+      "fp": 16,
+      "fn": 127,
+      "tn": 1382
+    },
+    "recall": 0.371,
+    "precision": 0.824,
+    "false_warning_rate": 0.011,
+    "per_defect_recall": {
+      "CAPACITY_LOW": {
+        "warned": 1,
+        "total": 11,
+        "recall": 0.091
+      },
+      "EDS_RATIO_OFF": {
+        "warned": 22,
+        "total": 22,
+        "recall": 1.0
+      },
+      "EXLI_HIGH": {
+        "warned": 15,
+        "total": 19,
+        "recall": 0.789
+      },
+      "MAGNETIC_FOREIGN_MATTER": {
+        "warned": 15,
+        "total": 15,
+        "recall": 1.0
+      },
+      "PSD_BET_FINES": {
+        "warned": 1,
+        "total": 1,
+        "recall": 1.0
+      },
+      "PSD_D50_HIGH": {
+        "warned": 1,
+        "total": 32,
+        "recall": 0.031
+      },
+      "PSD_D50_LOW": {
+        "warned": 2,
+        "total": 18,
+        "recall": 0.111
+      },
+      "PSD_SPAN_WIDE": {
+        "warned": 15,
+        "total": 15,
+        "recall": 1.0
+      },
+      "UNKNOWN": {
+        "warned": 2,
+        "total": 46,
+        "recall": 0.043
+      },
+      "XRD_CATION_MIXING": {
+        "warned": 1,
+        "total": 13,
+        "recall": 0.077
+      },
+      "XRD_GRAIN_SIZE_UP": {
+        "warned": 0,
+        "total": 10,
+        "recall": 0.0
+      }
+    }
+  },
+  "test": {
+    "counts": {
+      "tp": 16,
+      "fp": 12,
+      "fn": 34,
+      "tn": 338
+    },
+    "recall": 0.32,
+    "precision": 0.571,
+    "false_warning_rate": 0.034,
+    "per_defect_recall": {
+      "CAPACITY_LOW": {
+        "warned": 0,
+        "total": 5,
+        "recall": 0.0
+      },
+      "EDS_RATIO_OFF": {
+        "warned": 1,
+        "total": 1,
+        "recall": 1.0
+      },
+      "EXLI_HIGH": {
+        "warned": 5,
+        "total": 7,
+        "recall": 0.714
+      },
+      "MAGNETIC_FOREIGN_MATTER": {
+        "warned": 4,
+        "total": 4,
+        "recall": 1.0
+      },
+      "PSD_BET_FINES": {
+        "warned": 1,
+        "total": 1,
+        "recall": 1.0
+      },
+      "PSD_D50_HIGH": {
+        "warned": 0,
+        "total": 10,
+        "recall": 0.0
+      },
+      "PSD_D50_LOW": {
+        "warned": 0,
+        "total": 5,
+        "recall": 0.0
+      },
+      "PSD_SPAN_WIDE": {
+        "warned": 4,
+        "total": 4,
+        "recall": 1.0
+      },
+      "UNKNOWN": {
+        "warned": 1,
+        "total": 9,
+        "recall": 0.111
+      },
+      "XRD_CATION_MIXING": {
+        "warned": 0,
+        "total": 2,
+        "recall": 0.0
+      },
+      "XRD_GRAIN_SIZE_UP": {
+        "warned": 0,
+        "total": 2,
+        "recall": 0.0
+      }
+    }
+  }
+}

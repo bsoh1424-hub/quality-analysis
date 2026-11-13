@@ -1,0 +1,42 @@
+{
+  "seed": 20261113,
+  "test_size": 400,
+  "train": {
+    "n": 1600,
+    "pass": 1398,
+    "fail": 202,
+    "fail_rate": 12.62,
+    "defect_types": {
+      "EDS_RATIO_OFF": 22,
+      "PSD_D50_HIGH": 32,
+      "CAPACITY_LOW": 11,
+      "UNKNOWN": 46,
+      "MAGNETIC_FOREIGN_MATTER": 15,
+      "XRD_CATION_MIXING": 13,
+      "XRD_GRAIN_SIZE_UP": 10,
+      "PSD_SPAN_WIDE": 15,
+      "EXLI_HIGH": 19,
+      "PSD_D50_LOW": 18,
+      "PSD_BET_FINES": 1
+    }
+  },
+  "test": {
+    "n": 400,
+    "pass": 350,
+    "fail": 50,
+    "fail_rate": 12.5,
+    "defect_types": {
+      "UNKNOWN": 9,
+      "PSD_D50_HIGH": 10,
+      "XRD_GRAIN_SIZE_UP": 2,
+      "EXLI_HIGH": 7,
+      "EDS_RATIO_OFF": 1,
+      "XRD_CATION_MIXING": 2,
+      "CAPACITY_LOW": 5,
+      "PSD_D50_LOW": 5,
+      "PSD_SPAN_WIDE": 4,
+      "MAGNETIC_FOREIGN_MATTER": 4,
+      "PSD_BET_FINES": 1
+    }
+  }
+}

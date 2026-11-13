@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>NCM 결정 구조 — 층상 구조부터 상전이까지</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f7f5f1;
+        --surface: #ffffff;
+        --surface-2: #efeae2;
+        --ink: #1c2430;
+        --ink-2: #46536a;
+        --ink-3: #6d7889;
+        --line: #ddd5c8;
+        --accent: #b4551d;        /* kiln copper */
+        --accent-ink: #93430f;
+        --accent-soft: #fbeadd;
+        --teal: #0e6e6b;
+        --teal-soft: #e0f0ef;
+        --warn: #a16207;
+        --warn-soft: #fdf3d7;
+        --bad: #b3271e;
+        --bad-soft: #fbe7e4;
+        --good: #1d7a3a;
+        --good-soft: #e2f2e6;
+        --li: #c2870a;
+        --tm: #33526e;
+        --ox: #b3271e;
+        --shadow: 0 1px 2px rgba(28,36,48,.06), 0 8px 24px -12px rgba(28,36,48,.18);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171c;
+          --surface: #1d2129;
+          --surface-2: #262b35;
+          --ink: #eef1f5;
+          --ink-2: #b7c0cf;
+          --ink-3: #8b96a8;
+          --line: #333a47;
+          --accent: #e08a4c;
+          --accent-ink: #f0a76a;
+          --accent-soft: #3a2a1e;
+          --teal: #4db8b2;
+          --teal-soft: #1d3332;
+          --warn: #e3b93e;
+          --warn-soft: #37301a;
+          --bad: #ef7a6e;
+          --bad-soft: #3a2320;
+          --good: #5cc47e;
+          --good-soft: #1e3325;
+          --li: #e3b93e;
+          --tm: #7fa8c9;
+          --ox: #ef7a6e;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans KR", -apple-system, "Malgun Gothic", sans-serif;
+        line-height: 1.75;
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 80px; }
+
+      /* ---------- hero ---------- */
+      header.hero { padding: 44px 0 8px; }
+      .topic-tag {
+        display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .04em;
+        color: var(--accent-ink); background: var(--accent-soft);
+        padding: 4px 12px; border-radius: 999px; margin-bottom: 16px;
+      }
+      h1 { font-size: clamp(30px, 6vw, 44px); font-weight: 900; line-height: 1.22; margin: 0 0 14px; letter-spacing: -0.01em; }
+      h1 .thin { font-weight: 500; color: var(--ink-2); }
+      .lede { font-size: 17.5px; color: var(--ink-2); margin: 0 0 8px; max-width: 42em; }
+      .lede strong { color: var(--ink); }
+      .hero-meta { font-size: 13.5px; color: var(--ink-3); margin-top: 14px; }
+
+      .keynums {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 26px 0 4px;
+      }
+      .keynum {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 14px 12px; box-shadow: var(--shadow);
+      }
+      .keynum .v { font-family: "IBM Plex Mono", monospace; font-size: 21px; font-weight: 600; line-height: 1.25; }
+      .keynum .v small { font-size: 13px; color: var(--ink-3); font-weight: 400; }
+      .keynum .k { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.45; }
+      @media (max-width: 640px) { .keynums { grid-template-columns: repeat(2, 1fr); } }
+
+      /* ---------- toc ---------- */
+      nav.toc {
+        margin: 28px 0 8px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow);
+      }
+      nav.toc .t { font-size: 13px; font-weight: 700; color: var(--ink-3); letter-spacing: .05em; margin-bottom: 8px; }
+      nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+      nav.toc li { margin: 3px 0; break-inside: avoid; }
+      nav.toc a { color: var(--ink); text-decoration: none; font-size: 15px; }
+      nav.toc a:hover { color: var(--accent-ink); text-decoration: underline; }
+      @media (max-width: 560px) { nav.toc ol { columns: 1; } }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 52px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+      .sec-num {
+        font-family: "IBM Plex Mono", monospace; font-size: 14px; font-weight: 600;
+        color: var(--accent-ink); background: var(--accent-soft);
+        width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; flex: none;
+        position: relative; top: 2px;
+      }
+      h2 { font-size: clamp(22px, 4.5vw, 27px); font-weight: 900; margin: 0; line-height: 1.35; letter-spacing: -0.01em; }
+      h3 { font-size: 18px; font-weight: 700; margin: 30px 0 8px; }
+      p { margin: 10px 0; }
+      .plain { font-size: 16.5px; }
+      .muted { color: var(--ink-2); }
+      .small { font-size: 13.5px; color: var(--ink-3); }
+      strong.k { color: var(--accent-ink); }
+      ul.tight { margin: 8px 0; padding-left: 22px; }
+      ul.tight li { margin: 5px 0; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px 22px; box-shadow: var(--shadow); margin: 18px 0;
+      }
+      .card h3:first-child { margin-top: 0; }
+
+      .callout {
+        border-radius: var(--radius); padding: 14px 18px; margin: 16px 0; font-size: 15px;
+      }
+      .callout .ct { font-weight: 700; display: block; margin-bottom: 2px; }
+      .callout.warn { background: var(--warn-soft); }
+      .callout.warn .ct { color: var(--warn); }
+      .callout.info { background: var(--teal-soft); }
+      .callout.info .ct { color: var(--teal); }
+      .callout.bad { background: var(--bad-soft); }
+      .callout.bad .ct { color: var(--bad); }
+
+      /* tables */
+      .tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+      table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 520px; }
+      th, td { padding: 10px 14px; text-align: left; vertical-align: top; }
+      thead th { background: var(--surface-2); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+      tbody tr + tr td { border-top: 1px solid var(--line); }
+      td.num, th.num { font-family: "IBM Plex Mono", monospace; white-space: nowrap; }
+      @media (max-width: 640px) {
+        table { min-width: 0; font-size: 13.5px; }
+        th, td { padding: 8px 10px; }
+        thead th { white-space: normal; }
+        td.num, th.num { white-space: normal; overflow-wrap: anywhere; }
+        .formula { white-space: normal; font-size: 13.5px; }
+      }
+      td:first-child { font-weight: 500; }
+
+      /* structure diagram */
+      .diagram { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin: 18px 0; }
+      .diagram svg { width: 100%; height: auto; display: block; }
+      .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
+      .legend .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+      /* interactive panels */
+      .lab {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px; margin: 20px 0;
+      }
+      .lab .lab-title { font-weight: 900; font-size: 17px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+      .lab .lab-title::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+      .lab .lab-sub { font-size: 14px; color: var(--ink-2); margin: 0 0 16px; }
+      input[type="range"] { width: 100%; accent-color: var(--accent); height: 32px; }
+      .slider-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; color: var(--ink-3); }
+      .slider-row .now { font-family: "IBM Plex Mono", monospace; font-size: 19px; font-weight: 600; color: var(--ink); }
+      .phase-track { display: grid; grid-template-columns: 1.5fr 2fr 1.1fr 0.9fr; gap: 6px; margin: 14px 0 6px; }
+      .phase-cell {
+        border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; text-align: center;
+        font-size: 13px; color: var(--ink-3); transition: all .18s ease; background: var(--surface-2);
+      }
+      .phase-cell .pn { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 16px; display: block; color: var(--ink-2); }
+      .phase-cell.on { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+      .phase-cell.on .pn { color: var(--accent-ink); }
+      .phase-cell.danger.on { border-color: var(--bad); background: var(--bad-soft); }
+      .phase-cell.danger.on .pn { color: var(--bad); }
+      .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+      .readout .ro { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+      .readout .ro .rv { font-family: "IBM Plex Mono", monospace; font-size: 17px; font-weight: 600; }
+      .readout .ro .rk { font-size: 12px; color: var(--ink-3); }
+      @media (max-width: 560px) { .readout { grid-template-columns: 1fr 1fr; } .phase-track { grid-template-columns: 1fr 1fr; } }
+      .phase-note { font-size: 14.5px; margin-top: 12px; min-height: 3.2em; }
+
+      .slab-vis { margin: 16px 0 6px; }
+      .slab-bar { display: flex; height: 44px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+      .slab-bar .s-tm { background: var(--tm); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; transition: width .15s ease; white-space: nowrap; overflow: hidden; }
+      .slab-bar .s-li { background: var(--li); color: #241a00; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; transition: width .15s ease; white-space: nowrap; overflow: hidden; }
+      @media (prefers-color-scheme: dark) { .slab-bar .s-tm { color: #0e1620; } .slab-bar .s-li { color: #241a00; } }
+
+      /* barrier bars */
+      .bars { margin: 14px 0; }
+      .bar-row { display: grid; grid-template-columns: 64px 1fr 118px; gap: 12px; align-items: center; margin: 10px 0; font-size: 14px; }
+      .bar-row .bn { font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .bar-track { background: var(--surface-2); border-radius: 6px; height: 22px; position: relative; }
+      .bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+      .bar-row .bv { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; color: var(--ink-2); white-space: nowrap; }
+      @media (max-width: 560px) { .bar-row { grid-template-columns: 52px 1fr 96px; } }
+
+      .formula {
+        font-family: "IBM Plex Mono", monospace; background: var(--surface-2); border-radius: 10px;
+        padding: 14px 18px; font-size: 15px; margin: 14px 0; overflow-x: auto; white-space: nowrap;
+      }
+      .formula .res { color: var(--accent-ink); font-weight: 600; }
+      @media (max-width: 640px) { .formula { white-space: normal; overflow-x: visible; line-height: 1.9; } }
+
+      sup.src { font-size: 11px; }
+      sup.src a { color: var(--teal); text-decoration: none; font-weight: 600; }
+      sup.src a:hover { text-decoration: underline; }
+
+      .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+      @media (max-width: 640px) { .vs-grid { grid-template-columns: 1fr; } }
+      .vs-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+      .vs-card h3 { margin-top: 0; display: flex; align-items: center; gap: 8px; }
+      .vs-card ul { margin: 6px 0 0; padding-left: 20px; font-size: 15px; }
+      .vs-card ul li { margin: 5px 0; }
+
+      .prog-map td:first-child { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+
+      footer { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 24px; }
+      footer h2 { font-size: 19px; }
+      .src-list { font-size: 13.5px; color: var(--ink-2); padding-left: 20px; }
+      .src-list li { margin: 6px 0; overflow-wrap: anywhere; }
+      .src-list a { color: var(--teal); }
+      .footnote { font-size: 13px; color: var(--ink-3); margin-top: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="hero">
+        <span class="topic-tag">양극재 학습 지도 · 1번 주제 — 결정 구조 · 전기화학 기초</span>
+        <h1>NCM 결정 구조<br /><span class="thin">샌드위치 층 안에서 무슨 일이 벌어지나</span></h1>
+        <p class="lede">
+          NCM811(LiNi<sub>0.8</sub>Co<sub>0.1</sub>Mn<sub>0.1</sub>O<sub>2</sub>)은 <strong>전이금속(TM) 판과 리튬 판이 번갈아 쌓인 층상 구조</strong>다.
+          충전하면 Li층에서 Li⁺가 빠져나가고, 판 사이 간격이 벌어졌다가 고전압에서 갑자기 오그라들며, 그 충격이 반복되면 입자가 갈라진다.
+          품질관리에서 보는 XRD 격자상수와 피크비는 결국 이 <strong>‘판 간격과 층의 질서’를 숫자로 읽은 것</strong>이다.
+        </p>
+        <p class="hero-meta">대상: NCM 소성(롤러 킬른) 공정 엔지니어 · 양이온 혼합(Li/Ni 자리바꿈)의 메커니즘은 별도 편에서 다뤘으므로 여기서는 구조적 연결만 짚는다.</p>
+
+        <div class="keynums">
+          <div class="keynum"><div class="v">R-3m</div><div class="k">공간군 · α-NaFeO₂형 층상 구조 (O3형)</div></div>
+          <div class="keynum"><div class="v">2.875 <small>Å</small></div><div class="k">a축 — 면 내 TM–TM 거리 (NCM811 pristine)</div></div>
+          <div class="keynum"><div class="v">14.21 <small>Å</small></div><div class="k">c축 — 층 쌓임 방향, Li층+TM층 쌍 3개</div></div>
+          <div class="keynum"><div class="v">≈275 <small>mAh/g</small></div><div class="k">이론용량 · 실용은 ≈200 (3.0–4.3 V)</div></div>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="목차">
+        <div class="t">목차</div>
+        <ol>
+          <li><a href="#s0">NCM811의 결정 구조 한 줄 요약</a></li>
+          <li><a href="#s1">층상 구조 — 누가 어디에 앉아 있나</a></li>
+          <li><a href="#s2">Li 확산 — 팔면체→사면체→팔면체</a></li>
+          <li><a href="#s3">상전이 H1→M→H2→H3와 균열</a></li>
+          <li><a href="#s4">XRD 지표 읽는 법</a></li>
+          <li><a href="#s5">용량과 전압</a></li>
+          <li><a href="#s6">단결정 vs 다결정</a></li>
+          <li><a href="#s7">프로그램 측정 항목과의 연결</a></li>
+          <li><a href="#s8">요약표 · 확인 안 된 것 · 출처</a></li>
+        </ol>
+      </nav>
+
+      <!-- ============ 0 ============ -->
+      <section id="s0">
+        <div class="sec-head"><span class="sec-num">0</span><h2>NCM811의 결정 구조 한 줄 요약</h2></div>
+        <p class="plain">
+          NCM811의 결정 구조는 α-NaFeO₂형 층상 구조(O3형)이며, 공간군은 R-3m이다.
+          리튬층과 전이금속(Ni·Co·Mn)층이 c축 방향으로 번갈아 쌓이고, 리튬 이온은 층 안에서만 2차원으로 이동한다.
+        </p>
+      </section>
+
+      <!-- ============ 1 ============ -->
+      <section id="s1">
+        <div class="sec-head"><span class="sec-num">1</span><h2>층상 구조 — 누가 어디에 앉아 있나</h2></div>
+        <p class="plain">
+          산소 이온(O²⁻)이 입방 최밀충전(ABCABC…)으로 쌓이고, 그 빈틈인 팔면체 자리에 Li과 전이금속이 <strong>층을 나눠서</strong> 들어간다.
+          TM이 든 층과 Li만 든 층이 c축 방향으로 번갈아 나타나므로, Li⁺는 층 안쪽(ab면)으로만 2차원으로 움직이고 TM층을 가로질러 위아래로는 거의 못 간다.
+          이 배치를 <strong>O3형</strong>이라 부른다 — O는 Li이 팔면체(Octahedral) 자리에 있다는 뜻, 3은 c축 한 주기에 Li층이 3개 있다는 뜻이다.
+        </p>
+
+        <div class="diagram" role="img" aria-label="NCM 층상 구조 도해: TM층과 Li층이 c축 방향으로 번갈아 쌓이고, Li은 층 안에서만 2차원으로 이동한다">
+          <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR, sans-serif">
+            <!-- c axis arrow -->
+            <line x1="36" y1="296" x2="36" y2="30" stroke="var(--ink-3)" stroke-width="1.6" marker-end="url(#arr)"/>
+            <text x="22" y="22" font-size="14" fill="var(--ink-2)" font-style="italic">c축 (층 쌓임)</text>
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/>
+              </marker>
+              <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/>
+              </marker>
+            </defs>
+            <!-- TM slab 1 -->
+            <g>
+              <rect x="90" y="52" width="470" height="40" rx="6" fill="var(--tm)" opacity="0.16"/>
+              <circle cx="130" cy="72" r="11" fill="var(--ox)"/><circle cx="180" cy="72" r="8" fill="var(--tm)"/><circle cx="222" cy="72" r="11" fill="var(--ox)"/><circle cx="272" cy="72" r="8" fill="var(--tm)"/><circle cx="314" cy="72" r="11" fill="var(--ox)"/><circle cx="364" cy="72" r="8" fill="var(--tm)"/><circle cx="406" cy="72" r="11" fill="var(--ox)"/><circle cx="456" cy="72" r="8" fill="var(--tm)"/><circle cx="498" cy="72" r="11" fill="var(--ox)"/>
+              <text x="578" y="68" font-size="14.5" font-weight="700" fill="var(--ink)">TM층 (3b)</text>
+              <text x="578" y="88" font-size="12.5" fill="var(--ink-2)">Ni·Co·Mn + O — 단단한 판</text>
+            </g>
+            <!-- Li slab 1 -->
+            <g>
+              <rect x="90" y="104" width="470" height="34" rx="6" fill="var(--li)" opacity="0.14"/>
+              <circle cx="150" cy="121" r="8" fill="var(--li)"/><circle cx="215" cy="121" r="8" fill="var(--li)"/><circle cx="280" cy="121" r="8" fill="var(--li)"/><circle cx="345" cy="121" r="8" fill="var(--li)"/><circle cx="410" cy="121" r="8" fill="var(--li)"/><circle cx="475" cy="121" r="8" fill="var(--li)"/>
+              <text x="578" y="117" font-size="14.5" font-weight="700" fill="var(--ink)">Li층 (3a)</text>
+              <text x="578" y="137" font-size="12.5" fill="var(--ink-2)">Li⁺만 — 드나드는 층</text>
+            </g>
+            <!-- TM slab 2 -->
+            <g>
+              <rect x="90" y="150" width="470" height="40" rx="6" fill="var(--tm)" opacity="0.16"/>
+              <circle cx="130" cy="170" r="11" fill="var(--ox)"/><circle cx="180" cy="170" r="8" fill="var(--tm)"/><circle cx="222" cy="170" r="11" fill="var(--ox)"/><circle cx="272" cy="170" r="8" fill="var(--tm)"/><circle cx="314" cy="170" r="11" fill="var(--ox)"/><circle cx="364" cy="170" r="8" fill="var(--tm)"/><circle cx="406" cy="170" r="11" fill="var(--ox)"/><circle cx="456" cy="170" r="8" fill="var(--tm)"/><circle cx="498" cy="170" r="11" fill="var(--ox)"/>
+            </g>
+            <!-- Li slab 2 with diffusion arrow -->
+            <g>
+              <rect x="90" y="202" width="470" height="34" rx="6" fill="var(--li)" opacity="0.14"/>
+              <circle cx="150" cy="219" r="8" fill="var(--li)"/><circle cx="215" cy="219" r="8" fill="var(--li)"/><circle cx="280" cy="219" r="8" fill="var(--li)"/><circle cx="345" cy="219" r="8" fill="var(--li)"/><circle cx="410" cy="219" r="8" fill="var(--li)"/><circle cx="475" cy="219" r="8" fill="var(--li)"/>
+              <line x1="150" y1="252" x2="475" y2="252" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrA)"/>
+              <text x="486" y="257" font-size="12.5" fill="var(--accent-ink)" font-weight="700">Li⁺는 층 안에서만 이동 (2차원)</text>
+            </g>
+            <!-- TM slab 3 -->
+            <g>
+              <rect x="90" y="248" width="470" height="40" rx="6" fill="var(--tm)" opacity="0.16" transform="translate(0,14)"/>
+              <g transform="translate(0,14)">
+                <circle cx="130" cy="268" r="11" fill="var(--ox)"/><circle cx="180" cy="268" r="8" fill="var(--tm)"/><circle cx="222" cy="268" r="11" fill="var(--ox)"/><circle cx="272" cy="268" r="8" fill="var(--tm)"/><circle cx="314" cy="268" r="11" fill="var(--ox)"/><circle cx="364" cy="268" r="8" fill="var(--tm)"/><circle cx="406" cy="268" r="11" fill="var(--ox)"/><circle cx="456" cy="268" r="8" fill="var(--tm)"/><circle cx="498" cy="268" r="11" fill="var(--ox)"/>
+              </g>
+            </g>
+            <text x="90" y="322" font-size="12.5" fill="var(--ink-3)">단위포(c ≈ 14.21 Å) 안에 Li층+TM층 쌍이 3개 들어간다. 한 쌍의 두께 c/3 ≈ 4.74 Å.</text>
+          </svg>
+          <div class="legend">
+            <span><span class="dot" style="background:var(--tm)"></span>전이금속 (Ni·Co·Mn)</span>
+            <span><span class="dot" style="background:var(--li)"></span>리튬 Li⁺</span>
+            <span><span class="dot" style="background:var(--ox)"></span>산소 O²⁻</span>
+          </div>
+        </div>
+
+        <h3>자리 배정 (Wyckoff 자리)</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>층</th><th>이온</th><th>자리</th><th>좌표 (육방정계 설정)</th></tr></thead>
+            <tbody>
+              <tr><td>Li층</td><td>Li⁺</td><td class="num">3a</td><td class="num">(0, 0, 0)</td></tr>
+              <tr><td>TM층</td><td>Ni, Co, Mn</td><td class="num">3b</td><td class="num">(0, 0, 1/2)</td></tr>
+              <tr><td>산소층</td><td>O²⁻</td><td class="num">6c</td><td class="num">(0, 0, z), z ≈ 0.258</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Li과 TM은 모두 산소 6개에 둘러싸인 팔면체(LiO₆, TMO₆)의 중심에 있고, TMO₆ 팔면체끼리는 모서리를 공유하며 판을 이룬다. 산소 위치 변수 z가 0.25에서 벗어날수록 TM 판과 Li 판의 두께 배분이 달라진다(§1 슬랩 계산기 참조).</p>
+
+        <div class="callout warn">
+          <span class="ct">⚠ 표기 주의 — 3a/3b가 뒤집힌 논문이 있다</span>
+          원점을 Li층에 잡느냐 TM층에 잡느냐에 따라 Li이 3a가 되기도, 3b가 되기도 한다. <strong>물리적 구조는 완전히 동일</strong>하다.
+          자리 이름만 보지 말고 좌표 (0,0,0) vs (0,0,1/2)를 함께 확인해야 하며, 다른 실험실의 양이온 혼합 수치와 비교할 때도 정련 원점을 확인해야 한다.<sup class="src"><a href="#src20">[20]</a></sup>
+        </div>
+
+        <h3>격자상수 — NCM811 pristine 대표값</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>값</th><th>대표값</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>a축</td><td class="num">≈ 2.875 Å <span class="muted">(2.8746–2.8758)</span></td><td>조성·소성 조건에 따라 둘째 자리 수준에서 변동</td></tr>
+              <tr><td>c축</td><td class="num">≈ 14.21 Å <span class="muted">(14.210–14.214)</span></td><td>소성 직후, 완전 리튬화 상태 기준</td></tr>
+              <tr><td>단위포 부피 V</td><td class="num">≈ 101.7–101.8 Å³</td><td></td></tr>
+              <tr><td>c/a</td><td class="num">≈ 4.94</td><td>이상적 입방 최밀충전이면 4.90 — 클수록 층상성이 분명</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">출처: Wang 외, <em>Electrochim. Acta</em> 2023 (a=2.8751 Å, c=14.2141 Å, c/a=4.9439); 중성자/XRD 정련 (a=2.8758 Å); Al₂O₃ 코팅 연구 (a=2.8746 Å).<sup class="src"><a href="#src1">[1]</a></sup><sup class="src"><a href="#src2">[2]</a></sup><sup class="src"><a href="#src3">[3]</a></sup> 자기 제품의 관리 기준은 자기 공정의 대표 로트 평균으로 잡아야 한다.</p>
+
+        <h3>a축과 c축이 각각 뜻하는 것</h3>
+        <p><strong class="k">a축 — 층 안쪽(면 내) 거리.</strong> a는 TM–TM 간 거리와 같고 사실상 TM–O 결합 길이를 반영한다(TM–O ≈ 1.95–1.97 Å 수준 — 인근 조성 NCM622 정련값 기준의 근사치). 충전하면서 Ni이 산화되면(Ni²⁺→Ni³⁺→Ni⁴⁺) 이온 반지름이 작아져 결합이 짧아지고, a축은 <strong>단조롭게 수축</strong>한다. 같은 조성에서 a가 비정상적이면 조성 drift·산화 상태·소성 미완료를 의심하는 신호다.</p>
+        <p><strong class="k">c축 — 층 쌓임 방향 거리.</strong> 단위포 하나에 Li층+TM층 쌍이 3개 들어가므로 한 쌍의 두께는 c/3 ≈ 4.74 Å이고, 이는 다시 두 두께로 나뉜다.</p>
+        <ul class="tight">
+          <li><strong>TM 슬랩 두께 S(MO₂)</strong> = 2(1/3 − z<sub>ox</sub>)·c — TM 판 자체의 두께</li>
+          <li><strong>Li 슬랩(층간) 두께 I(LiO₂)</strong> = c/3 − S(MO₂) — Li⁺가 다니는 통로의 높이</li>
+        </ul>
+        <p>z<sub>ox</sub> ≈ 0.258, c ≈ 14.21 Å를 넣으면 <strong>S ≈ 2.14 Å, I ≈ 2.59 Å</strong>가 된다(정련된 z에 의존하는 파생 계산값). 중요한 점: <strong>c축만 커졌다고 Li 통로가 넓어진 것은 아니다.</strong> S가 함께 커지면 I는 그대로일 수 있어, 정확한 판단에는 z<sub>ox</sub>까지 포함한 Rietveld 정련이 필요하다.</p>
+
+        <div class="lab">
+          <p class="lab-title">직접 계산 — Li 슬랩 두께 계산기</p>
+          <p class="lab-sub">c축과 산소 위치 z<sub>ox</sub>를 움직여 TM 슬랩 S와 Li 슬랩 I가 어떻게 나뉘는지 확인해 보세요. 식은 S = 2(1/3 − z)·c, I = c/3 − S 입니다.<sup class="src"><a href="#src12">[12]</a></sup></p>
+          <div class="slider-row"><span>c축</span><span class="now" id="cVal">14.21 Å</span></div>
+          <input type="range" id="cSlider" min="13.90" max="14.50" step="0.01" value="14.21" aria-label="c축 값" />
+          <div class="slider-row" style="margin-top:10px"><span>산소 위치 z<sub>ox</sub></span><span class="now" id="zVal">0.258</span></div>
+          <input type="range" id="zSlider" min="0.245" max="0.270" step="0.001" value="0.258" aria-label="산소 위치 z" />
+          <div class="slab-vis">
+            <div class="slab-bar">
+              <div class="s-tm" id="barTM">TM 슬랩</div>
+              <div class="s-li" id="barLi">Li 슬랩 (통로)</div>
+            </div>
+            <div class="slider-row"><span>한 쌍의 두께 c/3</span><span id="pairVal" class="mono"></span></div>
+          </div>
+          <div class="readout">
+            <div class="ro"><div class="rv" id="sVal">—</div><div class="rk">TM 슬랩 두께 S(MO₂)</div></div>
+            <div class="ro"><div class="rv" id="iVal">—</div><div class="rk">Li 슬랩 두께 I(LiO₂) — Li 통로 높이</div></div>
+            <div class="ro"><div class="rv" id="caVal">—</div><div class="rk">c/a (a = 2.875 Å 고정 시)</div></div>
+          </div>
+          <p class="phase-note" id="slabNote"></p>
+        </div>
+
+        <h3>세 금속의 역할 분담</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>원소</th><th>주 역할</th><th>산화환원</th></tr></thead>
+            <tbody>
+              <tr><td>Ni</td><td>용량의 대부분 담당</td><td class="num">Ni²⁺ ⇄ Ni⁴⁺ (전자 2개)</td></tr>
+              <tr><td>Co</td><td>전자전도·층 구조 안정, 혼합 억제 보조</td><td class="num">Co³⁺ → Co⁴⁺ (전자 1개, 양도 0.1뿐)</td></tr>
+              <tr><td>Mn</td><td>구조를 잡아주는 ‘기둥’</td><td>Mn⁴⁺로 고정 — 산화환원에 거의 참여 안 함</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 2 ============ -->
+      <section id="s2">
+        <div class="sec-head"><span class="sec-num">2</span><h2>Li 확산 — 팔면체 → 사면체 → 팔면체</h2></div>
+        <p class="plain">
+          Li층은 Li⁺로 빽빽한 2차원 평면이다. Li⁺ 하나가 옆 빈자리로 가려면 산소 3개가 만드는 좁은 삼각형 문을 통과해야 하고, 그 문 뒤에는 잠깐 머무는 작은 방(사면체 자리)이 있다.
+          그래서 경로는 <strong>팔면체 자리 → 사면체 자리 → 옆 팔면체 자리</strong>다. 문제는 이 사면체 방이 TM 판 바로 아래에 있어 위아래 TM 양이온과 정전기적으로 부딪힌다는 점이다.
+          <strong>Li층 간격이 넓을수록 이 부딪힘이 줄고 이동이 쉬워진다.</strong>
+        </p>
+
+        <h3>두 가지 이동 경로와 장벽</h3>
+        <div class="bars" role="img" aria-label="활성화 장벽 비교: ODH 0.75–0.91 eV, TSH 0.36–0.54 eV">
+          <div class="bar-row">
+            <span class="bn">ODH</span>
+            <div class="bar-track"><div class="bar-fill" style="left:75%;width:16%;background:var(--bad);opacity:.85"></div></div>
+            <span class="bv">0.75–0.91 eV</span>
+          </div>
+          <div class="bar-row">
+            <span class="bn">TSH</span>
+            <div class="bar-track"><div class="bar-fill" style="left:36%;width:18%;background:var(--teal);opacity:.85"></div></div>
+            <span class="bv">0.36–0.54 eV</span>
+          </div>
+          <div class="slider-row"><span>0 eV</span><span>활성화 장벽 (DFT 계산값) →</span><span>1.0 eV</span></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>경로</th><th>그림</th><th>언제 우세한가</th></tr></thead>
+            <tbody>
+              <tr><td><strong>ODH</strong> (oxygen dumbbell hopping)</td><td>산소 덤벨 사이를 직접 통과</td><td>충전 초기 — 빈자리가 적어 사면체 경로를 쓸 수 없을 때</td></tr>
+              <tr><td><strong>TSH</strong> (tetrahedral site hopping)</td><td>이웃한 두 빈자리(divacancy) 사이의 사면체 자리를 경유</td><td>충전이 진행된 뒤 — 빈자리가 많아졌을 때</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          TSH의 장벽이 낮으므로 <strong>빈자리가 생길수록 확산이 빨라진다</strong>. Wei 외(<em>JACS</em> 2015)에 따르면 충전 초기에는 ODH가 우세하고 Li의 1/3 이상이 빠져나가면 TSH가 우세해지며(TSH는 SOC &gt; 1/6에서 활성화),
+          <strong>Li 슬랩 간격이 0.1 Å 넓어지면 장벽이 약 0.1 eV 낮아진다</strong>(Ni²⁺에 둘러싸인 경로 기준의 계산값). 소성으로 c축·Li 슬랩을 0.1 Å만 넓혀도 속도론에 체감되는 차이가 생긴다는 뜻이다.<sup class="src"><a href="#src4">[4]</a></sup><sup class="src"><a href="#src5">[5]</a></sup>
+          Li층에 들어간 Ni(양이온 혼합)은 이 통로를 물리적으로 막는다 — 그 메커니즘은 별도 편 참조.
+        </p>
+
+        <h3>고전압에서 무슨 일이 생기나</h3>
+        <ul class="tight">
+          <li><strong>충전 초·중반:</strong> Li이 빠지면 Li층의 양전하가 줄고 마주 보는 산소층끼리의 반발이 커져 c축이 팽창하고 Li 슬랩이 넓어진다. 빈자리도 늘어난다. 두 효과 모두 장벽을 낮춰 확산계수 D<sub>Li</sub>가 올라간다.</li>
+          <li><strong>고전압(≈4.2 V 이상, §3의 H2→H3):</strong> Li이 거의 빠지면 산소의 유효 음전하가 줄고 반발이 약해져 <strong>Li 슬랩이 갑자기 오그라든다</strong>. 사면체 통로가 조여지고 장벽이 다시 커져 D<sub>Li</sub>가 떨어진다.</li>
+        </ul>
+        <div class="callout info">
+          <span class="ct">‘NCM811의 확산계수’라는 단일 숫자는 없다</span>
+          Operando 뮤온 분광 + GITT 측정(<em>Chem. Mater.</em> 2023)에서 D<sub>Li</sub>는 충전 중 탈리튬량 x ≈ 0.4일 때 ≈10⁻¹⁰ cm²/s 수준까지 올라가고 x ≈ 0.75 부근에서 최대가 된 뒤 4.2 V 부근에서 떨어지기 시작한다.
+          같은 연구의 GITT로는 조건에 따라 <strong>10⁻⁷~10⁻¹¹ cm²/s</strong>까지 퍼지고, 방전 말기에는 세 자릿수(1,000배) 가까이 급락하기도 한다.
+          항상 ‘몇 V에서, 충전 중인지 방전 중인지, 무슨 방법으로 쟀는지’를 함께 적어야 한다.<sup class="src"><a href="#src6">[6]</a></sup>
+        </div>
+        <p class="muted">공정 관점의 결론: pristine 분말의 c축·Li 슬랩이 넓다고 고전압 율속이 자동으로 좋은 것은 아니다. 고전압에서 슬랩이 얼마나 버티는지는 조성·도핑·코팅·상한 전압의 영역이다.</p>
+      </section>
+
+      <!-- ============ 3 ============ -->
+      <section id="s3">
+        <div class="sec-head"><span class="sec-num">3</span><h2>상전이 H1 → M → H2 → H3, 그리고 균열</h2></div>
+        <p class="plain">
+          충전은 Li을 빼는 과정인데, 빠지는 양에 따라 결정이 같은 층상 구조를 유지한 채 조금씩 변형되다가 특정 구간에서는 대칭 자체가 바뀌는 상전이를 겪는다.
+          순서대로 <strong>육방정계(H1) → 단사정계(M) → 육방정계(H2) → 육방정계(H3)</strong>다. H와 M은 대칭 이름이고 숫자는 등장 순서다. 문제는 마지막 H2→H3에서 c축이 갑자기 주저앉는다는 점이다.
+        </p>
+
+        <div class="lab">
+          <p class="lab-title">직접 돌려보기 — 충전 전압에 따른 상과 격자</p>
+          <p class="lab-sub">전압 슬라이더를 3.0 V에서 4.3 V까지 올려 보세요. 상전이 전압은 NCM811 dQ/dV 피크(3.76 / 4.03 / 4.23 V) 기준 근사값이고, c축 곡선은 Kondrakov 외(2017)의 실측 거동(최대 14.467 Å → 4.3 V에서 14.030 Å)을 단순화한 모식도입니다.</p>
+          <div class="slider-row"><span>충전 전압 (vs Li/Li⁺)</span><span class="now" id="vVal">3.00 V</span></div>
+          <input type="range" id="vSlider" min="3.00" max="4.30" step="0.01" value="3.00" aria-label="충전 전압" />
+          <div class="phase-track">
+            <div class="phase-cell" id="phH1"><span class="pn">H1</span>육방정계 · 고용체</div>
+            <div class="phase-cell" id="phM"><span class="pn">M</span>단사정계 · 왜곡</div>
+            <div class="phase-cell" id="phH2"><span class="pn">H2</span>육방정계 · c 최대</div>
+            <div class="phase-cell danger" id="phH3"><span class="pn">H3</span>육방정계 · c 붕괴</div>
+          </div>
+          <div class="readout">
+            <div class="ro"><div class="rv" id="roPhase">H1</div><div class="rk">현재 상</div></div>
+            <div class="ro"><div class="rv" id="roLi">x ≈ 1.00</div><div class="rk">Li 함량 (LiₓTMO₂, 모델값)</div></div>
+            <div class="ro"><div class="rv" id="roC">14.21 Å</div><div class="rk">c축 (모식값)</div></div>
+          </div>
+          <svg viewBox="0 0 720 190" style="width:100%;height:auto;margin-top:16px" role="img" aria-label="충전 전압에 따른 c축 변화 모식도: 4.0 V 부근까지 팽창하다 H2에서 최대에 이르고 H3에서 급격히 붕괴한다">
+            <line x1="52" y1="150" x2="690" y2="150" stroke="var(--line)" stroke-width="1.5"/>
+            <line x1="52" y1="16" x2="52" y2="150" stroke="var(--line)" stroke-width="1.5"/>
+            <text x="52" y="172" font-size="12" fill="var(--ink-3)" text-anchor="middle">3.0 V</text>
+            <text x="356" y="172" font-size="12" fill="var(--ink-3)" text-anchor="middle">3.7 V</text>
+            <text x="508" y="172" font-size="12" fill="var(--ink-3)" text-anchor="middle">4.0 V</text>
+            <text x="612" y="172" font-size="12" fill="var(--ink-3)" text-anchor="middle">4.2 V</text>
+            <text x="686" y="172" font-size="12" fill="var(--ink-3)" text-anchor="middle">4.3 V</text>
+            <text x="14" y="30" font-size="12" fill="var(--ink-3)">c축</text>
+            <text x="14" y="46" font-size="12" fill="var(--ink-3)">(Å)</text>
+            <path id="cCurve" d="" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+            <line id="vLine" x1="52" y1="16" x2="52" y2="150" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle id="vDot" cx="52" cy="110" r="5.5" fill="var(--teal)" stroke="var(--surface)" stroke-width="2"/>
+            <text x="600" y="34" font-size="12.5" fill="var(--ink-2)">최대 ≈14.467 Å</text>
+            <text x="540" y="140" font-size="12.5" fill="var(--bad)">4.3 V: 14.030 Å</text>
+          </svg>
+          <p class="phase-note" id="phaseNote"></p>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>상</th><th>Li 함량 x</th><th>전압 (dQ/dV 피크, 근사)</th><th>구조적으로 무슨 일이 생기나</th></tr></thead>
+            <tbody>
+              <tr><td><strong>H1</strong></td><td class="num">≈ 1 → 0.8</td><td class="num">충전 시작 ~3.7 V</td><td>고용체. 육방정계 유지, a·c가 조금씩 변한다. Li–빈자리 무질서 상태</td></tr>
+              <tr><td><strong>M</strong></td><td class="num">≈ 0.8 → 0.4</td><td class="num">≈ 3.7 V (H1→M)</td><td>단사정계로 왜곡. Li–빈자리 규칙화 및 Ni³⁺의 Jahn–Teller 왜곡과 관련되는 것으로 해석</td></tr>
+              <tr><td><strong>H2</strong></td><td class="num">≈ 0.4 → 0.26</td><td class="num">≈ 4.0 V (M→H2)</td><td>다시 육방정계. c축이 최대에 달했다가 꺾이기 시작. Li 슬랩이 가장 넓은 구간</td></tr>
+              <tr><td><strong>H3</strong></td><td class="num">≈ 0.26 → 0.16</td><td class="num">≈ 4.2 V (H2→H3)</td><td><strong>c축 급격 붕괴.</strong> 1차 상전이(두 상 공존), 격자 산소 산화와 함께 일어남</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">
+          전압: NCM811 dQ/dV 피크 3.76 / 4.03 / 4.23 V (<em>Chin. Phys. B</em> 2025); 단결정 NCM811 연구에서는 ≈3.7 / ≈4.0 / 4.2 V 바로 아래로 보고. 전류 속도·온도·조성에 따라 ±0.05 V 정도 움직이는 근사값이다.<sup class="src"><a href="#src8">[8]</a></sup><sup class="src"><a href="#src9">[9]</a></sup>
+          Li 함량 구간은 LiₓNiO₂ 모델 물질 측정값으로, <strong>NCM811의 정확한 경계가 아니라 순서와 대략의 위치</strong>를 보여준다. NCM811에서는 Co·Mn 때문에 전이가 퍼지고 경계가 이동하며, H2→H3 개시는 흔히 ≈4.11–4.2 V로 적는다.<sup class="src"><a href="#src10">[10]</a></sup>
+        </p>
+
+        <h3>부피 변화 — Ni이 많을수록 크다</h3>
+        <p>Kondrakov 외, <em>J. Phys. Chem. C</em> 2017 (in-situ XRD, 3.0–4.3 V):</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>지표</th><th>NCM811</th><th>NCM111 (비교)</th></tr></thead>
+            <tbody>
+              <tr><td>단위포 부피 변화</td><td class="num">≈ 5.1% 수축</td><td class="num">≈ 1.2% 수축</td></tr>
+              <tr><td>c축 (x(Li) &lt; 0.5, 최대점→끝점)</td><td class="num">14.467 → 14.030 Å (≈3.0% 감소)</td><td class="num">—</td></tr>
+              <tr><td>2차 입자 부피 수축 (광학 현미경)</td><td class="num">(7.8 ± 1.5)%</td><td class="num">(3.3 ± 2.4)%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <span class="ct">‘c축 수축 ≈5%’와 ‘≈3%’가 둘 다 돌아다니는 이유</span>
+          어디서 어디까지 재느냐(pristine→4.3 V인지, c 최대점→끝점인지, H2→H3 구간만인지)에 따라 달라지는 값이다. 여기서는 Kondrakov의 정의대로 최대점→4.3 V ≈3%와 단위포 부피 변화 ≈5%를 분리해 적었다.
+          Ni 함량이 높을수록 붕괴가 커진다(4.3 V 충전 기준 NCM622 c축 수축 ≈2.6% vs NCM95 ≈6.9% — 고Ni 총설 인용).<sup class="src"><a href="#src7">[7]</a></sup>
+        </div>
+
+        <h3>왜 H2→H3이 미소균열과 연결되나</h3>
+        <ul class="tight">
+          <li><strong>급격하고 비등방성이다.</strong> a는 조금 줄고 c는 갑자기 크게 줄므로, 결정 한 알갱이가 방향마다 다르게 찌그러진다.</li>
+          <li><strong>두 상이 공존한다.</strong> H2와 H3의 격자가 맞지 않아 경계에 응력이 집중된다.</li>
+          <li><strong>다결정 2차 입자에서는 이웃 1차 입자의 방향이 제각각이다.</strong> 옆 입자는 c 방향으로, 이 입자는 a 방향으로 줄면 그 경계(입계)에 전단 응력이 걸리고, 반복되면 <strong>입계 균열</strong>이 생긴다.</li>
+          <li><strong>균열이 열화를 가속한다.</strong> 균열로 전해액이 스며들면 새 표면이 계속 노출되고, 표면은 스피넬·암염상(rock-salt)으로 변하며 저항이 커지고 용량이 빠진다.</li>
+        </ul>
+        <p class="muted">즉 H2→H3 자체가 ‘나쁜 상’이라기보다, 그 전이가 <strong>빠르고 크고 방향성이 있다</strong>는 점이 문제다. 상한 전압을 4.2 V 아래로 묶는 것은 이 전이를 피하기 위한 실무적 선택이다.</p>
+      </section>
+
+      <!-- ============ 4 ============ -->
+      <section id="s4">
+        <div class="sec-head"><span class="sec-num">4</span><h2>XRD 지표 읽는 법</h2></div>
+        <p class="plain">전제: 아래 지표는 모두 <strong>분말 XRD + Rietveld 정련</strong> 기준이다. 피크 높이만 재는 간이 판독은 스크리닝용이다.</p>
+
+        <h3>① I(003)/I(104) 비 — 층 질서의 스크리닝</h3>
+        <p>(003) 피크는 Li층/TM층의 교대 질서에 민감하고, (104) 피크는 두 층이 섞인 기여를 함께 담는다. Ni이 Li층에 들어가면 (003) 강도가 상대적으로 약해져 비가 떨어진다. 경험칙으로 <strong>&lt; 1.2이면 양이온 혼합이 크다</strong>고, &gt; 1.2이면 낮다고 본다. NCM811 양품 예: 1.48, 1.64, 코팅 후 1.94.<sup class="src"><a href="#src3">[3]</a></sup><sup class="src"><a href="#src1">[1]</a></sup></p>
+        <ul class="tight">
+          <li><strong>정량 지표가 아니다.</strong> 진짜 혼합율(%)은 Rietveld 정련으로 Li층의 Ni 점유율을 구해야 한다(프로그램의 <span class="mono">li_ni_mixing_pct</span>).</li>
+          <li><strong>우선배향에 민감하다.</strong> 판상 입자가 시료 홀더에 눕으면 (003)이 부풀려져 비가 좋아 보인다. 분말 충전법을 바꾸면 값이 바뀔 수 있다.</li>
+          <li>Li 함량·결정립 크기·불순물상도 비에 영향을 준다. <strong>1.2는 절대 기준이 아니라 업계 관행</strong>이며, 로트 간 비교는 동일 측정 조건에서만 유효하다.</li>
+        </ul>
+
+        <h3>② c/a 비 — 층상성의 정성 판정</h3>
+        <p>이상적인 입방 최밀충전 산소 배열에서는 c/a = 4.90(정확히는 2√6 ≈ 4.899)이다. <strong>4.90보다 크면 산소 배열이 c 방향으로 늘어난 ‘층상성이 분명한’ 구조</strong>다. 고온에서 잘 정렬된 층상 LiCoO₂는 ≈4.99, NCM811은 ≈4.94.<sup class="src"><a href="#src11">[11]</a></sup> 실무적으로 c/a ≳ 4.9이면 층상 구조로 보는 경험칙이 쓰이지만, 4.9439와 4.9459 같은 셋째 자리 차이는 정련 오차 범위일 수 있어 과해석하면 안 된다. a와 c를 따로 보고 c/a는 보조 지표로 쓴다.</p>
+
+        <h3>③ (006)/(102), (108)/(110) 피크 분리 — 질서가 무너졌는가</h3>
+        <p>육방정계 층상 구조에서는 2θ ≈ 38° 부근의 (006)/(102) 쌍과 ≈64–65° 부근의 (108)/(110) 쌍이 <strong>두 개로 갈라져</strong> 보인다. 층 질서가 무너지면 두 피크가 겹쳐 하나로 보인다. 예: NCM523을 650 °C에서 소성하면 두 쌍이 합쳐지고, 800–900 °C에서는 선명히 갈라진다.<sup class="src"><a href="#src19">[19]</a></sup></p>
+        <ul class="tight">
+          <li>결정립이 작거나 변형(strain)이 크면 피크가 넓어져, 분리돼 보여야 할 쌍도 겹쳐 보인다. 나노 분말에서 분리가 안 보인다고 곧바로 ‘층상이 아니다’라고 단정하면 안 된다.</li>
+          <li>단사정계 왜곡(M상)도 피크를 갈라지게 하므로, 분리 자체가 곧 ‘좋은 육방정계’는 아니다. 피크 위치(a, c)와 강도비를 함께 봐야 한다.</li>
+        </ul>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>지표</th><th>좋다고 보는 방향</th><th>함정</th></tr></thead>
+            <tbody>
+              <tr><td class="num">I(003)/I(104)</td><td>&gt; 1.2 (클수록 질서↑)</td><td>우선배향 · 정량 아님</td></tr>
+              <tr><td class="num">c/a</td><td>≈ 4.94 이상 (4.90보다 분명히 큼)</td><td>셋째 자리 과해석 금지</td></tr>
+              <tr><td>피크 분리</td><td>(006)/(102), (108)/(110)이 선명히 갈라짐</td><td>결정립이 작으면 겹쳐 보임</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 5 ============ -->
+      <section id="s5">
+        <div class="sec-head"><span class="sec-num">5</span><h2>용량과 전압</h2></div>
+
+        <h3>이론용량 ≈ 275 mAh/g</h3>
+        <p>LiNi<sub>0.8</sub>Co<sub>0.1</sub>Mn<sub>0.1</sub>O<sub>2</sub>에서 Li 1개를 모두 빼면 전자 1개가 이동한다. 몰질량 M ≈ 97.3 g/mol이므로:</p>
+        <div class="formula">이론용량 = F / (3.6 · M) = 96,485 / (3.6 × 97.3) ≈ <span class="res">275 mAh/g</span></div>
+        <p>문헌값은 <strong>274–278 mAh/g</strong>으로 갈린다(274는 Li<sub>1.01</sub>Ni<sub>0.79</sub>Co<sub>0.10</sub>Mn<sub>0.10</sub>O<sub>2</sub> 조성 기준, 278은 반올림·원자량 차이 기준).<sup class="src"><a href="#src14">[14]</a></sup><sup class="src"><a href="#src13">[13]</a></sup> ‘이론용량’은 Li을 전부 빼는 가정이므로, 실제로는 구조가 버티지 못해 도달할 수 없는 값이다.</p>
+
+        <h3>실용 가역용량 ≈ 200 mAh/g</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>조건 (근사)</th><th>용량</th></tr></thead>
+            <tbody>
+              <tr><td>3.0–4.3 V, 0.1C, 반쪽 전지</td><td class="num">≈ 200 mAh/g (문헌 195–215 범위)</td></tr>
+              <tr><td>3.0–4.5 V, 1C</td><td class="num">≈ 186 mAh/g (한 연구의 예 — 속도·입자 크기에 의존)</td></tr>
+              <tr><td>3.0–4.3 V, 0.1C, 개질된 NCM811</td><td class="num">최대 ≈ 215 mAh/g 보고도 있음</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>200 mAh/g은 이론용량의 약 73%다. 즉 4.3 V에서는 Li의 <strong>약 3/4만</strong> 빼고 쓴다는 뜻이고, 나머지를 빼려 하면 §3의 H2→H3 붕괴, 산소 방출, 표면 암염화가 따라온다. <strong>용량을 말할 때는 반드시 상한 전압과 C-rate를 함께 적는다.</strong></p>
+
+        <h3>왜 Ni이 많으면 용량이 커지나</h3>
+        <ul class="tight">
+          <li><strong>Ni은 전자 2개를 낸다</strong> (Ni²⁺→Ni⁴⁺). Ni이 0.8개 있으면 Ni만으로 최대 1.6전자분의 전하를 낼 수 있는 셈이다(초기 원자가가 Ni²⁺/Ni³⁺ 혼합이므로 단순 곱은 근사).</li>
+          <li><strong>Co는 전자 1개</strong>이고 양도 0.1개뿐이라 기여가 작다.</li>
+          <li><strong>Mn은 Mn⁴⁺로 고정</strong>돼 용량에 기여하지 않지만 구조를 잡아준다.</li>
+        </ul>
+        <p>그래서 NCM111(약 160 mAh/g) → NCM811(약 200 mAh/g 이상)로 Ni을 늘리면 용량이 커진다. 대가는 §3의 상전이·균열·열안정성 저하다. <strong>Ni은 용량과 불안정성을 함께 가져온다.</strong></p>
+
+        <h3>전압 곡선은 왜 기울어져 있나</h3>
+        <p>
+          NCM811의 충·방전 곡선은 <strong>기울어진 곡선(sloping)</strong>이다. LFP처럼 전압이 일정한 평탄한 대지(plateau)가 거의 없다.
+          Li이 빠지면서 Ni의 산화 상태와 격자상수가 연속적으로 변하므로 Li의 화학포텐셜(=전압)이 SOC에 따라 연속적으로 변하기 때문이다 — 이를 <strong>고용체 거동</strong>이라고 한다.
+          곡선 위의 작은 ‘어깨’나 dQ/dV 피크는 §3의 상전이가 있는 자리다. 즉 <strong>전압 곡선의 굴곡은 상전이의 전기화학적 지문</strong>이다.
+          다만 하나의 피크를 하나의 금속 산화에 1:1로 대응시키는 것은 과도한 단순화다(Ni·Co·O의 전자가 섞여 있고 상전이와 산화가 함께 일어난다).
+        </p>
+        <p><strong>평균 방전 전압은 ≈ 3.8 V vs Li/Li⁺.</strong> 방전 말기에는 Li 확산이 느려져(§2) 전압이 가파르게 떨어지는데, 이는 ‘용량이 다 됐다’는 뜻이기도 하지만 ‘Li이 제때 못 들어와서’ 생기는 동역학적 강하이기도 하다.</p>
+      </section>
+
+      <!-- ============ 6 ============ -->
+      <section id="s6">
+        <div class="sec-head"><span class="sec-num">6</span><h2>단결정 vs 다결정 — 같은 손잡이를 반대로 당기는 문제</h2></div>
+
+        <div class="vs-grid">
+          <div class="vs-card">
+            <h3>다결정 (polycrystalline)</h3>
+            <ul>
+              <li>지름 5–15 µm의 둥근 2차 입자 안에 수백 nm 크기의 1차 결정립이 수백~수천 개</li>
+              <li>각 결정립의 c축 방향이 제각각 — 입자 사이에 <strong>입계</strong>가 있다</li>
+              <li>소성 ≈ <strong>740 °C, 10 h</strong> (O₂, NCM811 대표값)</li>
+              <li>구형이라 전극 충진·압연에 유리, 초기 용량·율속이 조금 좋다</li>
+              <li>입계 균열로 열화가 빠르다</li>
+            </ul>
+          </div>
+          <div class="vs-card">
+            <h3>단결정 (single-crystal)</h3>
+            <ul>
+              <li><strong>결정립 하나가 곧 입자 하나</strong> — 보통 2–5 µm, 내부에 입계가 없다</li>
+              <li>소성 <strong>800–900 °C</strong> 수준 (경로에 따라 830–970 °C까지)</li>
+              <li>고온일수록 Li₂O 휘발·Ni³⁺→Ni²⁺ 환원·산소 손실 → 과잉 Li를 더 넣어야 하고 양이온 혼합이 늘기 쉽다</li>
+              <li>2–4 µm로 키우면 응집이 생겨 분쇄·해쇄가 추가로 필요</li>
+              <li>초기 용량이 약간 낮고 율속이 불리(확산 거리가 길다)하지만 사이클이 좋다 — 예: 200사이클 후 SC811 92% 유지 vs PC811 82%</li>
+            </ul>
+          </div>
+        </div>
+
+        <p>
+          <strong>왜 단결정이 입계 균열에 강한가:</strong> 입계 균열은 ‘방향이 다른 이웃 결정립이 서로 다르게 찌그러지면서’ 생긴다(§3). 입계 자체가 없으면 그 균열 경로가 사라진다.
+          그래서 고전압·고온 사이클에서 용량 유지율이 좋고, 전해액이 스며들 새 표면이 적으며, 산소 방출에도 강하다(Dahn 외 2017 — 단, 이 연구는 NMC532 기준).
+          단, 단결정도 H2→H3의 c축 붕괴 자체를 없애지는 못한다. 결정 내부의 비등방 변형은 그대로 남고 고SOC에서는 결정 내 균열·평면 미끄러짐(gliding)이 생길 수 있다. <strong>‘입계 균열이 없다’와 ‘균열이 없다’는 다르다.</strong><sup class="src"><a href="#src15">[15]</a></sup><sup class="src"><a href="#src18">[18]</a></sup>
+        </p>
+        <div class="callout info">
+          <span class="ct">공정 엔지니어 관점의 핵심 트레이드오프</span>
+          단결정은 ‘온도를 올려 입자를 키우는 것’과 ‘온도를 올려 Li·O를 잃는 것’이 <strong>같은 손잡이(소성 온도)를 반대 방향으로 당긴다.</strong>
+          그래서 단결정 소성은 단순히 온도를 높이는 게 아니라, 용융염·Li₂O 증기·2단 소성 같은 방법으로 ‘입자는 키우되 Li·O 손실은 줄이는’ 공정 설계가 된다.
+          롤러 킬른에서 온도 프로파일·O₂ 분압·체류 시간을 잡을 때 이 긴장을 염두에 둬야 한다.<sup class="src"><a href="#src16">[16]</a></sup><sup class="src"><a href="#src17">[17]</a></sup>
+        </div>
+      </section>
+
+      <!-- ============ 7 ============ -->
+      <section id="s7">
+        <div class="sec-head"><span class="sec-num">7</span><h2>프로그램 측정 항목과의 연결</h2></div>
+        <p class="plain">품질 분석 프로그램이 이미 재는 항목이, 위 구조 사실 중 무엇을 보고하는지 정리하면 이렇다.</p>
+        <div class="tbl-wrap">
+          <table class="prog-map">
+            <thead><tr><th>프로그램 항목</th><th>보고하는 구조 사실</th></tr></thead>
+            <tbody>
+              <tr><td>xrd_a_axis</td><td>TM–O 결합·면 내 TM–TM 거리를 본다. 충전·Ni 산화로 짧아지는 축. 같은 조성에서 비정상적으로 크거나 작으면 조성 drift·산화 상태·소성 미완료를 의심한다.</td></tr>
+              <tr><td>xrd_c_axis</td><td>층 쌓임 간격(c/3 = TM 슬랩 + Li 슬랩)을 본다. c가 크면 Li 통로가 넓을 여지가 있지만, z<sub>ox</sub> 없이는 Li 슬랩 두께를 단정할 수 없다. 사이클 후 c의 붕괴는 H2→H3 손상의 흔적이다.</td></tr>
+              <tr><td>xrd_i003_i104</td><td>층 질서·양이온 혼합의 <strong>스크리닝 지표</strong>. &gt;1.2면 혼합이 낮다고 보지만 정량값이 아니며 우선배향에 흔들린다. 확정은 Rietveld의 li_ni_mixing_pct로 한다.</td></tr>
+              <tr><td>li_ni_mixing_pct</td><td>Li층에 들어간 Ni의 비율(%). Li 확산 통로를 막는 결함의 양이다. 메커니즘·원인·대책은 별도 편(양이온 혼합) 참조 — 여기서는 구조적 의미만 연결한다.</td></tr>
+              <tr><td>grain_size_nm</td><td><strong>무엇을 재는지부터 확인해야 한다.</strong> XRD Scherrer 값이면 ‘결정상(coherent domain)’ 크기로 보통 수십~100 nm대이며, SEM 1차 입자 크기(수백 nm~수 µm)와 같지 않다. 소성 온도가 오르면 커지고 단결정 목표는 µm대다. 단, 커지는 것이 항상 좋은 것은 아니다 — 결정이 커지면 Li 확산 거리가 길어져 율속이 나빠진다(§6).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 8 ============ -->
+      <section id="s8">
+        <div class="sec-head"><span class="sec-num">8</span><h2>요약표 · 확인 안 된 것</h2></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>개념</th><th>뜻</th><th>대표값 (근사·재료 의존)</th></tr></thead>
+            <tbody>
+              <tr><td>구조</td><td>α-NaFeO₂형, R-3m, O3 층상</td><td>Li 3a, TM 3b, O 6c (원점에 따라 3a/3b 뒤집힘)</td></tr>
+              <tr><td>a축</td><td>면 내 TM–TM 거리, TM–O 결합 반영</td><td class="num">≈ 2.875 Å</td></tr>
+              <tr><td>c축</td><td>층 쌓임, c/3 = S(MO₂) + I(LiO₂)</td><td class="num">≈ 14.21 Å · S ≈ 2.14 Å · I ≈ 2.59 Å</td></tr>
+              <tr><td>c/a</td><td>층상성 지표 (이상 CCP = 4.90)</td><td class="num">≈ 4.94</td></tr>
+              <tr><td>Li 확산</td><td>팔면체→사면체→팔면체, 2차원</td><td class="num">ODH 0.75–0.91 eV · TSH 0.36–0.54 eV</td></tr>
+              <tr><td>Li 슬랩 효과</td><td>슬랩 +0.1 Å → 장벽 약 −0.1 eV</td><td>Ni²⁺ 경로 기준 계산값</td></tr>
+              <tr><td>상전이</td><td>H1→M→H2→H3</td><td class="num">dQ/dV ≈ 3.7 / 4.0 / 4.2 V</td></tr>
+              <tr><td>부피 변화</td><td>3.0–4.3 V 충전</td><td class="num">단위포 ≈ −5.1% · 2차 입자 −(7.8±1.5)%</td></tr>
+              <tr><td>I(003)/I(104)</td><td>층 질서 스크리닝</td><td class="num">&gt;1.2이면 혼합 낮음 (경험칙) · 양품 1.48–1.64</td></tr>
+              <tr><td>이론용량</td><td>Li 1개 전부 추출 가정</td><td class="num">≈ 275 mAh/g (문헌 274–278)</td></tr>
+              <tr><td>실용용량</td><td>3.0–4.3 V, 0.1C</td><td class="num">≈ 200 mAh/g (195–215 범위)</td></tr>
+              <tr><td>평균 전압</td><td>—</td><td class="num">≈ 3.8 V vs Li/Li⁺</td></tr>
+              <tr><td>단결정</td><td>입계 없음, 균열 경로 제거</td><td>소성 800–900 °C · 용량 약간 낮고 사이클 좋음</td></tr>
+              <tr><td>다결정</td><td>구형 2차 입자, 입계 있음</td><td>소성 ≈ 740 °C, 10 h (대표값)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout bad">
+          <span class="ct">확인 안 된 것 · 한계 (미확인으로 남긴 부분)</span>
+          <ul class="tight" style="margin-bottom:0">
+            <li><strong>상전이의 정확한 Li 함량 경계</strong>는 상용 NCM811에 대해 문헌마다 다르다. 이 페이지의 x ≈ 0.8/0.4/0.26/0.16 구간은 LiNiO₂ 모델 물질 기준이며, 자기 셀의 dQ/dV로 직접 확인해야 한다.</li>
+            <li><strong>D<sub>Li</sub> 단일값은 없다.</strong> 측정법·SOC·충방전 방향에 따라 10⁻⁷~10⁻¹¹ cm²/s로 달라진다.</li>
+            <li><strong>단결정 소성 온도</strong>는 경로(고상·용융염·Li₂O 증기)에 따라 830–970 °C까지 넓다. ‘단결정 = 900 °C’라는 단일 기준은 없다.</li>
+            <li><strong>TM–O 결합 길이와 S/I의 NCM811 직접값</strong>은 인용 문헌이 인근 조성 기준이거나 파생 계산값이다. 정확한 값은 자기 분말의 Rietveld 정련(z<sub>ox</sub> 포함)으로 구해야 한다.</li>
+            <li>이 페이지는 문헌 정리이며, 실제 분말·킬른 조건에 대한 측정을 대체하지 않는다.</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        <h2>출처</h2>
+        <ol class="src-list">
+          <li id="src1">Wang, M. 외, “Two-step carbon coating onto nickel-rich LiNi₀.₈Co₀.₁Mn₀.₁O₂”, <em>Electrochimica Acta</em> 2023 — a=2.8751 Å, c=14.2141 Å, c/a=4.9439, I(003)/I(104)=1.64. <a href="https://acris.aalto.fi/ws/portalfiles/portal/107380791/CHEM_Wang_et_al_Two_step_carbon_2023_Electrochimica_Acta.pdf">원문 PDF</a></li>
+          <li id="src2">NCM622/NCM811 in-operando XRD 연구 (OSTI 소장) — a=2.8758 Å, c=14.2141 Å, V=101.807 Å³, O 6c z≈0.2579; 반대 원점 표기(Li 3b/TM 3a). <a href="https://www.osti.gov/pages/servlets/purl/1546614">OSTI</a></li>
+          <li id="src3">“Ultrathin Al₂O₃ Coating on LiNi₀.₈Co₀.₁Mn₀.₁O₂”, <em>Coatings</em> 2019 (MDPI) — a=2.8746 Å, c=14.2102 Å, I(003)/I(104)=1.48, 혼합 3.68%. <a href="https://www.mdpi.com/2079-6412/9/2/92">MDPI</a></li>
+          <li id="src4">Zheng, J. 외, “Ni/Li Disordering in Layered Transition Metal Oxide”, <em>Acc. Chem. Res.</em> 2019, 52, 2201–2209 — ODH 0.75–0.91 eV, TSH 0.36–0.54 eV. <a href="https://magce.pkusz.edu.cn/uploads/upload/files/20260311/6d126cf77d3c45970e41dde3060f503a.pdf">원문 PDF</a></li>
+          <li id="src5">Wei, Y. 외, “Kinetics Tuning of Li-Ion Diffusion in Layered Li(NiₓMn_yCo_z)O₂”, <em>J. Am. Chem. Soc.</em> 2015 — ODH→TSH 전환, 슬랩 +0.1 Å → 장벽 −0.1 eV. <a href="https://www.lifev.net/__local/B/44/A9/56C7E930A6A20226FD9E3093EE1_7233E6C3_49244.pdf?e=.pdf">원문 PDF</a></li>
+          <li id="src6">“Direct Observation of Dynamic Lithium Diffusion Behavior in NMC811 Using Operando Muon Spectroscopy”, <em>Chem. Mater.</em> 2023, 35, 4149–4158 — D<sub>Li</sub> ≈10⁻¹⁰ cm²/s, 4.2 V 붕괴 후 감소. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10268956/">PMC</a></li>
+          <li id="src7">Kondrakov, A. O. 외, “Anisotropic Lattice Strain and Mechanical Degradation of High- and Low-Nickel NCM Cathode Materials”, <em>J. Phys. Chem. C</em> 2017, 121, 3286–3294 — 부피 −5.1% vs −1.2%, c 14.467→14.030 Å. <a href="https://scienceon.kisti.re.kr/srch/selectPORSrchArticle.do?cn=NART77413676">ScienceON (원문은 ACS)</a></li>
+          <li id="src8">“Oxygen activation-triggered thermal instability in Li(Ni₀.₈Co₀.₁Mn₀.₁)O₂”, <em>Chin. Phys. B</em> 2025, 34, 108201 — dQ/dV 3.76/4.03/4.23 V. <a href="https://www.cpsjournals.cn/data/article/zgwl-e/preview/pdf/10.1088/1674-1056/ae0436.pdf">원문 PDF</a></li>
+          <li id="src9">“Impact of Oxygen Deficiency on Single-Crystalline NCM811”, <em>ACS Electrochemistry</em> 2026 — dQ/dV ≈3.7/4.0/~4.2 V, 실용용량 ≈200 mAh/g (3.0–4.3 V). <a href="https://pubs.acs.org/aeclc7/article/doi/10.1021/acselectrochem.6c00370/5465167/Impact-of-Oxygen-Deficiency-on-Structural-and?searchresult=1">ACS</a></li>
+          <li id="src10">“Challenges and Modification Strategies of Ni-Rich Cathode Materials Operating at High-Voltage”, <em>Nanomaterials</em> 2022 — H2→H3 &gt;4.11 V, c축 붕괴와 균열. <a href="https://mdpi-res.com/d_attachment/nanomaterials/nanomaterials-12-01888/article_deploy/nanomaterials-12-01888.pdf">원문 PDF</a></li>
+          <li id="src11">Thackeray, M. M. 외, “Recent Developments in Lithium-Manganese-Nickel Oxide Electrochemistry”, <em>J. Electrochem. Soc.</em> 2025, 172, 050503 — 이상 CCP c/a=4.9042 vs 층상 4.99. <a href="https://iopscience.iop.org/article/10.1149/1945-7111/adcbd8">IOPscience</a></li>
+          <li id="src12">“Effect of Na Doping on Li₁.₂Ni₀.₁₃Co₀.₁₃Mn₀.₅₄O₂”, <em>Sustainable Chemistry</em> 2022; “Na/F co-doping on NCM333”, <em>Int. J. Mol. Sci.</em> 2022, 23, 6755 — S(MO₂)=2(1/3−z)c, I(LiO₂)=c/3−S(MO₂). <a href="https://www.mdpi.com/2673-4079/3/2/10/html">MDPI (SusChem)</a> · <a href="https://www.mdpi.com/1422-0067/23/12/6755/xml">MDPI (IJMS)</a></li>
+          <li id="src13">“Fluorinated co-solvent electrolytes for high-voltage NCM811”, <em>Front. Energy Res.</em> 2022, 10, 973336 — 이론용량 278 mAh/g. <a href="https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2022.973336">Frontiers</a></li>
+          <li id="src14">Märker, K. 외, “A Comparative Study of Structural Changes during Long-Term Cycling of NCM-811”, <em>J. Electrochem. Soc.</em> 2021 — 이론용량 274 mAh/g. <a href="https://iopscience.iop.org/article/10.1149/1945-7111/abf780">IOPscience</a></li>
+          <li id="src15">Dahn, J. R. 외, “Comparison of Single Crystal and Polycrystalline LiNi₀.₅Mn₀.₃Co₀.₂O₂”, <em>J. Electrochem. Soc.</em> 2017, 164, A1534–A1544 — 단결정 2–3 µm, 산소 손실 저항, 970 °C 입자 성장·Li 손실. <a href="https://www.researchgate.net/publication/317136277_Comparison_of_Single_Crystal_and_Polycrystalline_LiNi_05_Mn_03_Co_02_O_2_Positive_Electrode_Materials_for_High_Voltage_Li-Ion_Cells">ResearchGate</a></li>
+          <li id="src16">Wu, B. 외, “Unusual Li₂O sublimation promotes single-crystal growth and sintering”, <em>Nature Energy</em> 2025 — Li₂O 승화 870 °C, NCM811 단결정 900 °C. <a href="https://www.nature.com/articles/s41560-025-01738-4?error=cookies_not_supported&code=2903bebd-a7a1-4040-9e15-248d78f94ef7">Nature</a></li>
+          <li id="src17">“Comprehensive review of single-crystal Ni-rich cathodes”, <em>Front. Batteries Electrochem.</em> 2024 — 다결정 NCM811 소성 740 °C/10 h, 단결정 800–900 °C, 870+830 °C 2단 소성. <a href="https://www.frontiersin.org/journals/batteries-and-electrochemistry/articles/10.3389/fbael.2024.1338069/full">Frontiers</a></li>
+          <li id="src18">“In-situ construction of a thermodynamically stabilized interface on single crystalline Ni-rich cathode via molten-salt route”, <em>Nano Research</em> 2023, 16, 6771–6779 — SC811 92% vs PC811 82% (200사이클). <a href="https://test.home.tsinghuajournals.com/local/article_pdf/10.1007/s12274-022-4768-6.pdf">원문 PDF</a></li>
+          <li id="src19">“Nanoscale LiNi₀.₅Co₀.₂Mn₀.₃O₂ via polymer-assisted chemical solution”, <em>Applied Materials Today</em> 2019, 16, 342–350 — (006)/(102)·(108)/(110) 분리, I(003)/I(104) &lt;1.2 기준. <a href="https://assets-global.website-files.com/6525c3d868420a905fb49e9c/654e4e4619da3908eb0b9a20_%2357_1-s2.0-S2352940719304123-main.pdf">원문 PDF</a></li>
+          <li id="src20">“Comprehensive Study of Li⁺/Ni²⁺ Disorder in Ni-Rich NMCs”, <em>Crystals</em> 2021, 11, 1628 (MDPI) — Li 3a/TM 3b 표기, α-NaFeO₂형 서술. <a href="https://www.mdpi.com/2073-8994/13/9/1628/xml">MDPI</a></li>
+          <li id="src21">“The Role of Intergranular Cracks on Fast Charging and Accelerated Degradation in Polycrystalline Layered Oxide Cathodes”, <em>Advanced Science</em> 2025/2026 (PMC) — 비등방 수축과 입계 균열. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12806215/">PMC</a></li>
+          <li id="src22">“Imitating Architectural Mortise-Tenon Structure for Stable Ni-Rich Layered Cathodes”, <em>Adv. Mater.</em> 2023, 35, 2301096 — NCM811 0.1C 방전 195–215 mAh/g 범위. <a href="https://pkusam.com/uploads/upload/files/20251121/fa36fc7e365cdd624199cb5f8886bfbe.pdf">원문 PDF</a></li>
+        </ol>
+        <p class="footnote">비고: 위 출처는 연구 보고서(2026-11-10 웹 인덱스 기반 확인 — 검색 결과 전문 스니펫 및 원문 PDF)를 통해 확인한 것으로, 직접 브라우저 열람으로 재확인한 것은 아니다. 인용해 외부에 쓸 때는 원문 PDF를 한 번 더 대조하는 것을 권장한다 — 특히 자리 표기(3a/3b)와 상전이 Li 함량 구간은 원점·모델 물질에 따라 달라진다. ‘약(≈)’ 표시가 있는 값은 근사치·재료 의존적 값이다.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Slab calculator ---------- */
+        var cSlider = document.getElementById("cSlider");
+        var zSlider = document.getElementById("zSlider");
+        function fmt(n, d) { return n.toFixed(d); }
+        function updateSlab() {
+          var c = parseFloat(cSlider.value);
+          var z = parseFloat(zSlider.value);
+          var S = 2 * (1 / 3 - z) * c;
+          var pair = c / 3;
+          var I = pair - S;
+          document.getElementById("cVal").textContent = fmt(c, 2) + " Å";
+          document.getElementById("zVal").textContent = fmt(z, 3);
+          document.getElementById("sVal").textContent = fmt(S, 2) + " Å";
+          document.getElementById("iVal").textContent = fmt(I, 2) + " Å";
+          document.getElementById("caVal").textContent = fmt(c / 2.875, 3);
+          document.getElementById("pairVal").textContent = fmt(pair, 2) + " Å";
+          var tmPct = (S / pair) * 100;
+          var tmBar = document.getElementById("barTM");
+          var liBar = document.getElementById("barLi");
+          tmBar.style.width = tmPct + "%";
+          liBar.style.width = (100 - tmPct) + "%";
+          tmBar.textContent = "TM 슬랩 " + fmt(S, 2) + " Å";
+          liBar.textContent = "Li 슬랩 " + fmt(I, 2) + " Å";
+          var note = document.getElementById("slabNote");
+          if (I >= 2.62) {
+            note.textContent = "Li 슬랩이 대표값(≈2.59 Å)보다 넓습니다. 통로가 넓으면 사면체 경유 시 TM과의 반발이 줄어 장벽이 낮아지는 방향입니다 — 단, c만 커지고 S도 같이 커진 경우와는 구분해야 합니다.";
+          } else if (I <= 2.55) {
+            note.textContent = "Li 슬랩이 대표값(≈2.59 Å)보다 좁습니다. 통로가 조여지면 확산 장벽이 커지는 방향입니다. 고전압에서 c가 붕괴할 때 일어나는 일이 바로 이 방향입니다.";
+          } else {
+            note.textContent = "NCM811 pristine 대표 조합(z ≈ 0.258, c ≈ 14.21 Å) 부근입니다 — S ≈ 2.14 Å, I ≈ 2.59 Å. 문헌의 정량 관계로는 Li 슬랩이 0.1 Å 넓어지면 장벽이 약 0.1 eV 낮아집니다.";
+          }
+        }
+        cSlider.addEventListener("input", updateSlab);
+        zSlider.addEventListener("input", updateSlab);
+        updateSlab();
+
+        /* ---------- Phase explorer ---------- */
+        var vSlider = document.getElementById("vSlider");
+        // c-axis schematic: anchored to report values.
+        // 3.0V -> 14.21 (pristine), rises to max 14.467 near x<0.5 (~4.05V), falls to 14.030 at 4.3V.
+        function cAt(v) {
+          if (v <= 4.05) {
+            // smooth rise 14.21 -> 14.467
+            var t = (v - 3.0) / 1.05;
+            return 14.21 + (14.467 - 14.21) * (t * t * (3 - 2 * t));
+          }
+          var u = (v - 4.05) / 0.25;
+          return 14.467 + (14.030 - 14.467) * (u * u * (3 - 2 * u));
+        }
+        // Li content model boundaries (LiNiO2 model values in report): H1 x~1-0.8, M 0.8-0.4, H2 0.4-0.26, H3 0.26-0.16
+        function liAt(v) {
+          var pts = [[3.0, 1.0], [3.7, 0.8], [4.0, 0.4], [4.2, 0.26], [4.3, 0.16]];
+          for (var i = 0; i < pts.length - 1; i++) {
+            if (v >= pts[i][0] && v <= pts[i + 1][0]) {
+              var t = (v - pts[i][0]) / (pts[i + 1][0] - pts[i][0]);
+              return pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t;
+            }
+          }
+          return 0.16;
+        }
+        function phaseAt(v) {
+          if (v < 3.7) return "H1";
+          if (v < 4.0) return "M";
+          if (v < 4.2) return "H2";
+          return "H3";
+        }
+        var notes = {
+          H1: "H1 (육방정계 고용체): Li이 조금씩 빠지며 a는 줄고 c는 산소층 반발로 벌어집니다. Li–빈자리는 무질서 상태. 빈자리가 적어 확산은 장벽이 높은 ODH 경로가 우세합니다.",
+          M: "M (단사정계): Li–빈자리 규칙화와 Ni³⁺의 Jahn–Teller 왜곡으로 대칭이 깨집니다. dQ/dV에 ≈3.7 V 피크가 선명하게 나타나는 구간입니다. 빈자리가 늘며 확산은 TSH 경로로 넘어갑니다.",
+          H2: "H2 (육방정계): c축이 최대(≈14.467 Å)에 이르는 구간 — Li 슬랩이 가장 넓고 확산이 가장 빠릅니다. 절반 이상 Li이 빠진 뒤부터 c는 꺾여 수축으로 돌아섭니다.",
+          H3: "H3 (육방정계): c축이 14.030 Å까지 급격히 붕괴하는 1차 상전이 구간입니다. 두 상 공존 + 비등방 수축이 입계 응력을 만들고 미소균열로 이어집니다. Li 슬랩이 조여져 확산도 다시 느려집니다."
+        };
+        // chart geometry: x: 3.0V->52, 4.3V->690 ; y: c 13.9->146, 14.6->22
+        function xFor(v) { return 52 + (v - 3.0) / 1.3 * 638; }
+        function yFor(c) { return 146 - (c - 13.9) / 0.7 * 124; }
+        var path = "";
+        for (var v = 3.0; v <= 4.301; v += 0.02) {
+          var vv = Math.min(v, 4.3);
+          path += (path ? " L" : "M") + xFor(vv).toFixed(1) + "," + yFor(cAt(vv)).toFixed(1);
+        }
+        document.getElementById("cCurve").setAttribute("d", path);
+
+        function updatePhase() {
+          var v = parseFloat(vSlider.value);
+          var ph = phaseAt(v);
+          document.getElementById("vVal").textContent = v.toFixed(2) + " V";
+          document.getElementById("roPhase").textContent = ph;
+          document.getElementById("roLi").textContent = "x ≈ " + liAt(v).toFixed(2);
+          document.getElementById("roC").textContent = cAt(v).toFixed(3) + " Å";
+          document.getElementById("phaseNote").textContent = notes[ph];
+          ["H1", "M", "H2", "H3"].forEach(function (p) {
+            document.getElementById("ph" + p).classList.toggle("on", p === ph);
+          });
+          var x = xFor(v);
+          var line = document.getElementById("vLine");
+          line.setAttribute("x1", x); line.setAttribute("x2", x);
+          var dot = document.getElementById("vDot");
+          dot.setAttribute("cx", x); dot.setAttribute("cy", yFor(cAt(v)));
+        }
+        vSlider.addEventListener("input", updatePhase);
+        updatePhase();
+      })();
+    </script>
+  </body>
+</html>

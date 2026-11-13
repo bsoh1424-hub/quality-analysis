@@ -1,0 +1,19 @@
+# 내 PC 설치용 의존성
+# API 서버 실행: fastapi + uvicorn
+fastapi
+uvicorn
+# 데이터 생성·분석 스크립트용: pandas + numpy
+pandas
+numpy
+# 데이터 예측 페이지(/predict)용: API가 예측 모델 파일을 읽는다.
+# 버전 고정 이유: 모델 파일(pickle)은 scikit-learn 버전이 크게 다르면
+# 못 읽을 수 있어서, 학습 환경(1.9.1)과 같은 버전으로 맞춘다.
+scikit-learn==1.9.1
+# JWT 검증용 (Spring auth-service와 같은 토큰을 검증한다).
+PyJWT
+# MariaDB 연결용 (Phase 6: 분석 DB를 SQLite에서 MariaDB로 이전).
+pymysql
+# 회귀 테스트용 (Phase 8: 스모크 기준값을 pytest로 고정).
+# httpx2는 FastAPI TestClient가 쓴다 (httpx는 Starlette에서 deprecated).
+pytest
+httpx2

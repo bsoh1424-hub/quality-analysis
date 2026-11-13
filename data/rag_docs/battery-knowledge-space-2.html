@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>이차전지 지식 공간 2탄</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      :root {
+        --bg: #f4f6f4;
+        --surface: #ffffff;
+        --surface-2: #ecefec;
+        --ink: #182019;
+        --ink-2: #45514a;
+        --ink-3: #6d7a71;
+        --line: #d8ded8;
+        --accent: #b45309;
+        --accent-ink: #92400e;
+        --accent-soft: #fdf3e2;
+        --teal: #0f766e;
+        --teal-soft: #e0f2ef;
+        --warn-bg: #fdf6e3;
+        --warn-line: #d9a441;
+        --warn-ink: #7c5410;
+        --chip-bg: #eef1ee;
+        --code: #334155;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1411;
+          --surface: #171d19;
+          --surface-2: #1e2621;
+          --ink: #e9eee9;
+          --ink-2: #b3beb5;
+          --ink-3: #8b978d;
+          --line: #2c362f;
+          --accent: #f0a832;
+          --accent-ink: #f5bc5c;
+          --accent-soft: #2a2113;
+          --teal: #2dd4bf;
+          --teal-soft: #123330;
+          --warn-bg: #29200e;
+          --warn-line: #a97e2c;
+          --warn-ink: #e8c26a;
+          --chip-bg: #232c26;
+          --code: #a8bfd8;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      a { color: var(--accent-ink); }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- intro ---------- */
+      .intro { padding: 40px 0 8px; }
+      .intro .kicker {
+        font-size: 13px; font-weight: 700; letter-spacing: .14em;
+        color: var(--accent); text-transform: uppercase; margin: 0 0 10px;
+      }
+      .intro h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.2; margin: 0 0 14px; font-weight: 800; letter-spacing: -0.01em; }
+      .intro .lede { font-size: 17px; color: var(--ink-2); margin: 0 0 20px; max-width: 42em; }
+      .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+      .meta-chip {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 5px 13px; font-size: 13.5px; color: var(--ink-2);
+      }
+      .meta-chip b { color: var(--ink); font-weight: 700; }
+      .legend {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px 18px; font-size: 14.5px; color: var(--ink-2); margin-bottom: 8px;
+      }
+      .legend p { margin: 0 0 8px; }
+      .legend p:last-child { margin-bottom: 0; }
+      .badge {
+        display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px;
+        padding: 1px 8px; vertical-align: 1px; white-space: nowrap;
+      }
+      .badge.verified { background: var(--teal-soft); color: var(--teal); }
+      .badge.abstract { background: var(--chip-bg); color: var(--ink-2); }
+      .badge.unconfirmed { background: var(--warn-bg); color: var(--warn-ink); border: 1px dashed var(--warn-line); }
+
+      /* ---------- sticky nav ---------- */
+      .toc {
+        position: sticky; top: 0; z-index: 50;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+        margin: 24px 0 0;
+      }
+      .toc-inner { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 20px; max-width: 880px; margin: 0 auto; }
+      .toc a {
+        text-decoration: none; color: var(--ink-2); font-size: 14px; font-weight: 600;
+        padding: 7px 12px; border-radius: 999px; border: 1px solid transparent; min-height: 36px;
+        display: inline-flex; align-items: center;
+      }
+      .toc a:hover { color: var(--ink); border-color: var(--line); }
+      .toc a.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      /* ---------- chapters ---------- */
+      section.chapter { padding: 44px 0 8px; scroll-margin-top: 76px; }
+      .ch-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 6px; }
+      .ch-num {
+        font-size: 15px; font-weight: 800; color: var(--accent);
+        border: 2px solid var(--accent); border-radius: 10px; padding: 3px 10px; white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .ch-head h2 { font-size: clamp(24px, 4.6vw, 32px); margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+      .ch-intro { color: var(--ink-2); margin: 4px 0 26px; max-width: 44em; }
+      h3 { font-size: 20px; font-weight: 750; margin: 34px 0 10px; scroll-margin-top: 84px; }
+      h3:first-of-type { margin-top: 8px; }
+      h4 { font-size: 16.5px; font-weight: 700; margin: 24px 0 8px; }
+      p { margin: 0 0 12px; }
+      ul, ol { margin: 0 0 14px; padding-left: 22px; }
+      li { margin-bottom: 5px; }
+      li::marker { color: var(--accent); font-weight: 700; }
+      strong { font-weight: 700; }
+      .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+      .cite {
+        display: inline-block; font-size: 11.5px; font-weight: 700; line-height: 1;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        color: var(--accent-ink); background: var(--accent-soft);
+        border-radius: 5px; padding: 3px 5px; margin: 0 1px; text-decoration: none;
+        vertical-align: 2px; white-space: nowrap;
+      }
+      .cite:hover { text-decoration: underline; }
+
+      .callout {
+        border-radius: 12px; padding: 14px 17px; margin: 16px 0; font-size: 15px;
+      }
+      .callout p:last-child { margin-bottom: 0; }
+      .callout .co-title { font-weight: 800; font-size: 13px; letter-spacing: .06em; margin-bottom: 6px; }
+      .callout.warn { background: var(--warn-bg); border: 1px dashed var(--warn-line); color: var(--ink); }
+      .callout.warn .co-title { color: var(--warn-ink); }
+      .callout.cross { background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); }
+      .callout.cross .co-title { color: var(--ink-3); }
+      .callout.key { background: var(--accent-soft); border: 1px solid var(--line); }
+      .callout.key .co-title { color: var(--accent-ink); }
+
+      /* ---------- tables ---------- */
+      .tbl { overflow: visible; margin: 14px 0 22px; }
+      table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+      th, td { padding: 10px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+      thead th { background: var(--surface-2); font-weight: 700; font-size: 13.5px; color: var(--ink); white-space: nowrap; }
+      tbody tr:last-child td { border-bottom: none; }
+      td:first-child { font-weight: 600; }
+      .tbl-cap { font-size: 13px; color: var(--ink-3); margin: -12px 0 22px; }
+
+      /* ---------- step diagram (thermal runaway) ---------- */
+      .steps { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 16px 0 22px; }
+      @media (min-width: 700px) { .steps { grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; } }
+      .step {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+      }
+      .step .temp { font-size: 21px; font-weight: 800; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+      .step .s-name { font-weight: 700; margin: 2px 0 4px; }
+      .step p { font-size: 14px; color: var(--ink-2); margin: 0; }
+      .step-arrow { align-self: center; justify-self: center; color: var(--ink-3); font-size: 20px; font-weight: 700; transform: rotate(90deg); }
+      @media (min-width: 700px) { .step-arrow { transform: none; } }
+
+      /* ---------- chart ---------- */
+      .chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 10px; margin: 16px 0 8px; }
+      .chart-card h4 { margin: 0 0 4px; font-size: 16px; }
+      .chart-card .chart-sub { font-size: 13.5px; color: var(--ink-3); margin: 0 0 12px; }
+      .chart-card svg { width: 100%; height: auto; display: block; }
+      .chart-note { font-size: 13px; color: var(--ink-3); margin: 6px 0 14px; }
+
+      /* ---------- glossary ---------- */
+      .gloss-tools { display: flex; gap: 10px; align-items: center; margin: 6px 0 18px; flex-wrap: wrap; }
+      .gloss-tools input {
+        flex: 1 1 240px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-size: 15px; font-family: inherit; min-height: 44px;
+      }
+      .gloss-tools input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .gloss-count { font-size: 13.5px; color: var(--ink-3); }
+      .gloss-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+      @media (min-width: 640px) { .gloss-grid { grid-template-columns: 1fr 1fr; } }
+      .term { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; }
+      .term .t-name { font-weight: 800; font-size: 15.5px; margin-bottom: 3px; }
+      .term .t-name .en { color: var(--ink-3); font-weight: 600; font-size: 13px; }
+      .term p { font-size: 14px; color: var(--ink-2); margin: 0; }
+      .term.hidden { display: none; }
+      .gloss-empty { display: none; color: var(--ink-3); font-size: 15px; padding: 12px 0; }
+
+      /* ---------- sources ---------- */
+      .src-list { list-style: none; padding: 0; margin: 0 0 8px; }
+      .src-list li {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 13px 16px; margin-bottom: 9px; scroll-margin-top: 84px;
+      }
+      .src-list .s-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
+      .src-list .s-id { font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 13px; color: var(--accent-ink); }
+      .src-list .s-title { font-weight: 700; font-size: 15px; }
+      .src-list p { font-size: 14px; color: var(--ink-2); margin: 0 0 5px; }
+      .src-list a.src-url { font-size: 13px; word-break: break-all; }
+
+      .uncertain-list li { margin-bottom: 10px; }
+      footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 22px 0 44px; color: var(--ink-3); font-size: 13.5px; }
+      .to-top {
+        position: fixed; right: 16px; bottom: 16px; z-index: 60;
+        width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink); font-size: 18px; cursor: pointer;
+        box-shadow: 0 4px 14px rgba(0,0,0,.14); display: none; align-items: center; justify-content: center;
+      }
+      .to-top.show { display: flex; }
+
+      @media (max-width: 640px) {
+        body { font-size: 15.5px; }
+        table, thead, tbody, tr, td { display: block; width: 100%; }
+        thead { position: absolute; left: -9999px; top: -9999px; }
+        tbody tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+        tbody tr:last-child { border-bottom: none; }
+        td { border-bottom: none; padding: 3px 14px; }
+        td::before {
+          content: attr(data-th); display: block; font-size: 11.5px; font-weight: 700;
+          color: var(--ink-3); letter-spacing: .04em; margin-bottom: 1px;
+        }
+        td:first-child { font-size: 15.5px; padding-top: 2px; }
+        td:first-child::before { content: none; }
+        .ch-head { gap: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="intro">
+        <p class="kicker">Battery Knowledge Base · Part 2</p>
+        <h1>이차전지 지식 공간 2탄</h1>
+        <p class="lede">1탄의 양극재 심화에 이어, 셀을 이루는 나머지 축 — 음극재, 전해질, 분리막, 제조 공정, 셀 평가·안전, 차세대·재활용·시장 — 을 조사한 지식 베이스입니다. 모든 수치에는 출처 번호를 붙였고, 확인되지 않은 항목은 [미확정]으로 plain하게 표시했습니다.</p>
+        <div class="meta-row">
+          <span class="meta-chip">조사일 <b>2026-11-11</b></span>
+          <span class="meta-chip">구성 <b>6개 장 + 용어 사전 + 미확정 목록</b></span>
+          <span class="meta-chip">출처 <b>32건</b> (원문 확인 4 · 검색 요약 28)</span>
+        </div>
+        <div class="legend">
+          <p><b>인용 표기 읽는 법.</b> 본문의 <a class="cite" href="#src-s5">S5</a> 같은 표시는 맨 아래 <a href="#sources">출처 목록</a>의 번호와 대응합니다. 클릭하면 해당 출처로 이동합니다.</p>
+          <p><span class="badge verified">원문 확인</span> 조사자가 원문을 직접 열어 확인한 출처입니다. &nbsp;<span class="badge abstract">검색 요약</span> 검색 결과 요약만으로 확인한 출처로, 원문 전문은 열람하지 않았습니다. 수치 인용 시 이 구분을 함께 봐 주세요.</p>
+          <p><span class="badge unconfirmed">[미확정]</span> 출처 간 수치가 크게 다르거나 업체 발표·2차 보도 수준이라 확정값으로 쓰지 않은 항목입니다. 전체 목록은 <a href="#uncertain">미확정 항목</a> 절에 모아 두었습니다.</p>
+        </div>
+      </header>
+    </div>
+
+    <nav class="toc" aria-label="목차">
+      <div class="toc-inner">
+        <a href="#ch1" data-spy="ch1">1장 음극재</a>
+        <a href="#ch2" data-spy="ch2">2장 전해질</a>
+        <a href="#ch3" data-spy="ch3">3장 분리막</a>
+        <a href="#ch4" data-spy="ch4">4장 제조 공정</a>
+        <a href="#ch5" data-spy="ch5">5장 평가·안전</a>
+        <a href="#ch6" data-spy="ch6">6장 차세대·시장</a>
+        <a href="#glossary" data-spy="glossary">용어 사전</a>
+        <a href="#uncertain" data-spy="uncertain">미확정 항목</a>
+        <a href="#sources" data-spy="sources">출처</a>
+      </div>
+    </nav>
+
+    <main class="wrap">
+
+      <!-- ================= 제1장 ================= -->
+      <section class="chapter" id="ch1">
+        <div class="ch-head"><span class="ch-num">제1장</span><h2>음극재</h2></div>
+        <p class="ch-intro">음극은 충전 시 리튬이온을 받아들이고 방전 시 내놓는 전극입니다. 양극재 선택이 셀 전압·에너지밀도를 결정한다면, 음극재 선택은 셀 수명·안전·급속충전 한계를 결정하는 경우가 많습니다.</p>
+
+        <h3>1.1 흑연 음극 — 왜 표준이 되었나</h3>
+        <p>흑연은 탄소 층 사이에 리튬이온이 들어가는 <strong>삽입(intercalation)</strong> 방식으로 동작하며, 최종 조성은 LiC₆(탄소 6개당 리튬 1개)입니다. 이 화학량론에서 도출되는 이론용량은 <strong>372 mAh/g</strong>, 층간 거리(d₀₀₂)는 약 <strong>0.335 nm</strong>입니다 <a class="cite" href="#src-s5">S5</a>. 작동 전위는 Li/Li⁺ 대비 약 <strong>0.1 V</strong>로 낮아 셀 전압을 높게 유지하는 데 유리하지만, 그만큼 전해액 환원·리튬 플레이팅에 대한 여유가 작습니다 <a class="cite" href="#src-s8">S8</a>.</p>
+        <p>흑연이 1990년대 중반 이후 표준이 된 이유는 용량 자체보다 <strong>비용·안정성·수명의 종합 패키지</strong> 때문입니다. 상용 셀은 이미 이론용량에 근접해 있어, 흑연만으로는 에너지밀도를 더 끌어올리기 어렵다는 것이 업계의 공통된 판단입니다 <a class="cite" href="#src-s5">S5</a>.</p>
+
+        <h3>1.2 천연흑연 vs 인조흑연</h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>항목</th><th>천연흑연</th><th>인조흑연</th></tr></thead>
+            <tbody>
+              <tr><td>원료·제조</td><td>광산에서 채취한 플레이크 흑연을 정제·구형화</td><td>석유 코크스·콜타르 피치를 <span class="num">2,800°C 이상</span>에서 흑연화 <a class="cite" href="#src-s5">S5</a></td></tr>
+              <tr><td>가역용량</td><td><span class="num">340–360 mAh/g</span> <a class="cite" href="#src-s5">S5</a></td><td><span class="num">350–365 mAh/g</span> (이론치의 95–98%) <a class="cite" href="#src-s5">S5</a></td></tr>
+              <tr><td>첫 사이클 효율(ICE)</td><td>보통 <span class="num">92–94%</span> <a class="cite" href="#src-s5">S5</a></td><td>고품질 제품 <span class="num">95% 이상</span> <a class="cite" href="#src-s5">S5</a></td></tr>
+              <tr><td>팽창</td><td>이방성으로 인해 체적 팽창 <span class="num">≥10%</span> <a class="cite" href="#src-s5">S5</a></td><td>등방성에 가까워 팽창 <span class="num">&lt;5%</span> 수준으로 보고됨 <a class="cite" href="#src-s5">S5</a></td></tr>
+              <tr><td>사이클</td><td>무코팅 시 수백 사이클 후 70–75% 수준으로 저하 보고 <a class="cite" href="#src-s5">S5</a></td><td>1C에서 1,000 사이클 후 90% 이상 유지 보고 <a class="cite" href="#src-s5">S5</a></td></tr>
+              <tr><td>비용·용도</td><td>저렴, 저가 ESS·소비재 중심</td><td>비싸지만 EV용 파워 셀의 주류</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>천연흑연은 결정성이 높아 이론용량에 가깝지만 이방성 때문에 박리(exfoliation)에 취약하고 율속 특성이 떨어지는 경향이 있습니다. 인조흑연은 입자 크기(D50 <span class="num">10–30 μm</span> <a class="cite" href="#src-s5">S5</a>)와 형상을 설계할 수 있어 균일성과 수명이 좋습니다. 다만 흑연화 전력 비용이 크고, 천연·인조 모두 다단계 공정 때문에 전체 수율이 <span class="num">50% 이하</span>로 보고되기도 합니다 <a class="cite" href="#src-s5">S5</a> — 이 수율은 업체·공정별로 크게 다르므로 일반론으로만 이해할 것.</p>
+        <div class="callout key">
+          <p class="co-title">실무 포인트</p>
+          <p>양극재와 마찬가지로 음극도 "용량만" 보지 않습니다. 팽창률, ICE, 입도 분포, 금속 불순물(<span class="num">&lt;50 ppm</span> 수준을 내세우는 업체도 있음 <a class="cite" href="#src-s5">S5</a>)이 셀 수율과 수명을 좌우합니다.</p>
+        </div>
+
+        <h3>1.3 실리콘계 음극 — Si, SiO, Si-C 복합</h3>
+        <h4>순수 실리콘: 용량은 10배, 팽창도 10배</h4>
+        <p>실리콘은 리튬과 합금(alloying)하며, 실온에서 Li₁₅Si₄를 형성해 이론용량 약 <strong>3,579 mAh/g</strong>을 냅니다. 흔히 인용되는 4,200 mAh/g은 Li₂₂Si₅ 상으로 약 <strong>415°C</strong>에서 형성되는 값이므로, 실온 셀의 정직한 상한은 3,579 mAh/g입니다 <a class="cite" href="#src-s6">S6</a>. 작동 전위는 약 <span class="num">0.4 V vs Li/Li⁺ 이하</span>입니다 <a class="cite" href="#src-s6">S6</a>.</p>
+        <p>문제는 기계적입니다. 리튬 삽입 시 부피가 원래의 약 <strong>280–300%</strong>로 부풀고 방전 시 다시 수축합니다(흑연의 호흡은 약 10%) <a class="cite" href="#src-s6">S6</a>. 그 결과 ① <span class="num">150 nm</span>를 초과하는 입자는 균열·분쇄되고, ② SEI가 반복적으로 깨져 다시 형성되며 전해액을 소모하고, ③ 전도 네트워크에서 입자가 고립됩니다 <a class="cite" href="#src-s6">S6</a>. 순수 실리콘을 그대로 쓰면 수십 사이클 만에 용량이 급락하는 이유입니다.</p>
+
+        <h4>SiO(산화규소): 용량과 안정성의 타협점</h4>
+        <p>SiO(x≈1)는 첫 리튬화 때 비가역 전환 반응으로 Li₂O와 Li₄SiO₄ 같은 매트릭스를 만들며, 이 매트릭스가 내부 완충재 역할을 합니다. 유효 팽창은 순수 실리콘의 ~320% 대비 약 <strong>160%</strong> 수준으로 보고됩니다 <a class="cite" href="#src-s7">S7</a>.</p>
+        <ul>
+          <li>가역용량: <span class="num">1,200–1,600 mAh/g</span> (자료별 범위 1,000–1,800 mAh/g). 실용 SiO 소재의 실제 가역용량은 약 <span class="num">1,500 mAh/g</span>으로 자주 인용됩니다 <a class="cite" href="#src-s7">S7</a>.</li>
+          <li>첫 사이클 비가역 손실(ICL): 통상 <span class="num">15–50%</span>(실리콘계 일반) 또는 SiOx 기준 <span class="num">25–40%</span>로 보고됩니다 <a class="cite" href="#src-s7">S7</a>.</li>
+          <li>탄소 코팅 SiOx는 ICE <span class="num">72–78%</span>, 프리리튬화 SiOx는 <span class="num">88–92%</span> 수준으로 보고됩니다 <a class="cite" href="#src-s7">S7</a>.</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] SiO의 ICE·팽창 수치는 출처별 편차가 큽니다</p>
+          <p>ICE는 미개질 SiOx 기준 <span class="num">48–65%</span>라는 자료와 <span class="num">70–75%</span>(미처리 SiO) 또는 <span class="num">70–85%</span>를 제시하는 자료가 함께 있습니다. 팽창도 <span class="num">120–160%</span>와 <span class="num">160–200%</span>가 병존합니다 <a class="cite" href="#src-s7">S7</a>. 측정 조건·조성에 따라 달라지므로 범위로 이해하고, 확정적으로 쓸 수 있는 결론은 "흑연(90%대)보다 현저히 낮아 프리리튬화가 필수적"이라는 것입니다. 낮은 ICE의 원인은 Li₂O·리튬 실리케이트 형성으로 리튬이 비가역 소모되기 때문입니다.</p>
+        </div>
+
+        <h4>Si-C 복합: 현재 상용화의 주류 형태</h4>
+        <p>나노 실리콘을 탄소 매트릭스 안에 분산시키는 Si-C 복합은 실리콘의 용량을 살리면서 탄소가 팽창을 흡수하고 전기 접촉과 SEI 안정성을 돕는 구조입니다 <a class="cite" href="#src-s6">S6</a>. 상용 Si/C 소재의 용량은 <span class="num">650–1,200 mAh/g</span> 수준으로 보고되며 <a class="cite" href="#src-s6">S6</a>, 흑연에 소량 혼합하는 방식이 일반적입니다. 예컨대 SiOx·Si/C 성분을 10 wt% 첨가하면 흑연 전극 용량이 약 360 mAh/g에서 약 <strong>480 mAh/g</strong>으로 오릅니다 <a class="cite" href="#src-s6">S6</a>. 상용 블렌드 셀의 음극 용량은 <span class="num">500–800 mAh/g</span> 범위로 제시됩니다 <a class="cite" href="#src-s5">S5</a>.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>대응책</th><th>원리</th><th>한계</th></tr></thead>
+            <tbody>
+              <tr><td>나노화 (&lt;150 nm)</td><td>균열 임계 크기 이하로 유지</td><td>비표면적 증가 → SEI 소모 증가</td></tr>
+              <tr><td>탄소 코팅·매트릭스</td><td>팽창 완충, 전도 경로 유지</td><td>탄소 비중만큼 용량 희석</td></tr>
+              <tr><td>다공성·요크-쉘 구조</td><td>내부 빈 공간이 팽창 수용</td><td>제조 복잡·비용 상승, 탭밀도 저하</td></tr>
+              <tr><td>바인더 강화 (PAA·PI 등)</td><td>입자·집전체 접착 유지</td><td>바인더 자체가 용량에 기여하지 않음</td></tr>
+              <tr><td>FEC 첨가제</td><td>LiF 풍부 SEI로 반복 팽창에 대응 (2.3절 참조)</td><td>첨가제 소모 시 효과 감소</td></tr>
+              <tr><td>프리리튬화</td><td>첫 사이클 손실분을 미리 보충 (1.7절)</td><td>리튬 취급 안전·비용</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>1.4 LTO(리튬티타네이트) — 에너지밀도를 치른 안전·수명·급속충전</h3>
+        <p>LTO(Li₄Ti₅O₁₂, 스피넬 구조)는 작동 전위가 약 <strong>1.55 V vs Li/Li⁺</strong>로 높고, 이론용량은 <strong>175 mAh/g</strong>(Li₄Ti₅O₁₂ + 3Li⁺ + 3e⁻ → Li₇Ti₅O₁₂)입니다 <a class="cite" href="#src-s8">S8</a>. 상용 제품의 실용 용량은 <span class="num">130–160 mAh/g</span> 수준입니다 <a class="cite" href="#src-s8">S8</a>.</p>
+        <ul>
+          <li><strong>제로 스트레인:</strong> 리튬 삽입·탈리 시 부피 변화 ΔV/V <span class="num">&lt;0.2%</span>로 구조가 거의 변하지 않아 사이클 수명이 매우 깁니다 <a class="cite" href="#src-s8">S8</a>. 제조사 사양으로는 25,000 사이클 이상이 거론되나, 이는 특정 조건의 주장이며 셀·조건별로 달라집니다.</li>
+          <li><strong>덴드라이트 억제:</strong> 전위가 리튬 석출 전위보다 훨씬 높아 급속충전 시 리튬 플레이팅 위험이 작습니다 <a class="cite" href="#src-s8">S8</a>.</li>
+          <li><strong>SEI 형성 억제:</strong> 전위가 전해액 환원 전위보다 높아 SEI가 거의 형성되지 않는 것으로 설명됩니다 <a class="cite" href="#src-s8">S8</a>.</li>
+          <li>저온 성능이 비교적 양호하고, 10C급 고율 충전에 대응한다는 제조사 주장이 있습니다 <a class="cite" href="#src-s8">S8</a>.</li>
+        </ul>
+        <p>단점도 분명합니다. 셀 전압이 낮아(양극 전위에서 1.55 V를 빼야 함) 에너지밀도가 크게 떨어지며, 이것이 LTO가 주류 EV용이 되지 못한 핵심 이유입니다. 전자전도도가 매우 낮아(순수 물질 약 <span class="num">10⁻¹³ S/cm</span> <a class="cite" href="#src-s8">S8</a>) 탄소 코팅·복합화가 필수적입니다. 또 H₂·CO₂·CO 같은 <strong>가스 발생</strong>이 양극 계면 반응으로 일어나며, 특히 고온(&gt;45°C)이나 고전압 조건에서 문제가 됩니다 <a class="cite" href="#src-s8">S8</a>. 파우치 셀에서는 스웰링 원인이 될 수 있습니다. 용도는 전기버스·하이브리드·계통 ESS 등 안전·수명·급속충전이 에너지밀도보다 중요한 분야입니다.</p>
+
+        <h3>1.5 리튬메탈 음극 — "성배"와 덴드라이트</h3>
+        <p>리튬메탈은 이론용량 <strong>3,860 mAh/g</strong>, 표준 전극 전위 <strong>−3.04 V vs SHE</strong>로 가장 낮은 음극 전위를 가져, 전고체·리튬황 전지의 궁극적 음극 후보입니다 <a class="cite" href="#src-s11">S11</a>. 흑연 대비 약 10배의 비용량입니다. 그러나 상용화 장벽이 큽니다.</p>
+        <ul>
+          <li><strong>덴드라이트:</strong> 충전 시 리튬이 침상·수지상 형태로 석출되어 분리막을 관통, 내부 단락을 일으킬 수 있습니다. 고체전해질에서도 결정립계·결함을 통해 덴드라이트가 전파된다는 보고가 있습니다 <a class="cite" href="#src-s11">S11</a>.</li>
+          <li><strong>낮은 쿨롱효율·전해액 소모:</strong> 리튬의 반응성이 높아 SEI가 계속 깨지고 다시 형성되며 전해액과 리튬을 소모합니다. "데드 리튬"(전기적으로 고립된 리튬)이 누적됩니다 <a class="cite" href="#src-s11">S11</a>.</li>
+          <li><strong>부피 변화:</strong> 플레이팅·스트리핑 시 부피 변화가 약 <span class="num">80–100%</span>에 달해 계면 접촉이 끊깁니다 <a class="cite" href="#src-s11">S11</a>.</li>
+        </ul>
+        <p>대응 방향은 인공 SEI, 3차원 집전체(호스트), 고농도·국부 고농도 전해액, 고체전해질의 기계적 억제입니다. 어느 하나만으로 해결되지 않으며, 액체전해질계 리튬메탈 셀은 아직 대량 상용화 단계가 아닙니다.</p>
+
+        <h3>1.6 SEI(고체전해질 계면) — 형성 과정과 역할</h3>
+        <p>SEI(Solid Electrolyte Interphase)는 첫 충전(화성) 때 음극 표면에 전해액이 환원 분해되어 생기는 얇은 부동태 피막입니다. 음극 전위가 전해액의 안정 전위창보다 낮기 때문에, 열역학적으로 전해액은 음극과 접촉하면 분해될 수밖에 없습니다. SEI가 이를 막는 "방벽" 역할을 합니다 <a class="cite" href="#src-s9">S9</a>. SEI의 이상적 성질은 <strong>이온전도성(리튬이온은 통과) + 전자절연성(전자는 차단)</strong>입니다. 전자가 통과하지 못하면 전해액의 추가 환원이 멈추고, 리튬이온만 오가며 가역 충방전이 가능해집니다.</p>
+        <h4>형성 과정</h4>
+        <ol>
+          <li>셀 조립·전해액 주입 후 첫 충전에서 음극 전위가 낮아진다.</li>
+          <li>EC 등 용매와 LiPF₆가 음극 표면에서 환원 분해된다. EC는 주로 LEDC(리튬 에틸렌 디카보네이트) 등을 만들고, LiPF₆ 분해물은 LiF 등을 제공한다.</li>
+          <li>생성물은 Li₂CO₃·LiF·Li₂O·리튬 알킬카보네이트·리튬 알콕사이드 등의 무기·유기 혼합층으로 쌓인다 <a class="cite" href="#src-s9">S9</a>.</li>
+          <li>피막이 일정 두께에 도달하면 전자 터널링이 차단되어 성장이 스스로 멈춘다(자기 제한적). 이후에는 균열·재생성 등으로 서서히 두꺼워진다.</li>
+        </ol>
+        <p>SEI는 양극 쪽에도 유사한 CEI(양극전해질 계면)가 형성되지만, 이 장에서는 음극 SEI에 집중합니다. CEI는 1탄의 열화 메커니즘과 교차합니다.</p>
+        <h4>대가: 첫 사이클 비가역 손실</h4>
+        <p>SEI 형성은 리튬을 소모합니다. 흑연 셀의 첫 사이클 손실은 통상 <span class="num">5–10%</span>입니다 <a class="cite" href="#src-s9">S9</a>. 첫 사이클 효율(FCE) = (첫 방전용량 ÷ 첫 충전용량) × 100%로 정의합니다. 손실된 리튬은 이후 사이클에 참여하지 않으므로 셀의 가용 에너지가 그만큼 줄어듭니다. 실리콘계에서는 이 손실이 15–50%에 달해 프리리튬화(1.7절)가 필요해집니다.</p>
+        <h4>SEI가 나쁘면 벌어지는 일</h4>
+        <ul>
+          <li>SEI가 계속 성장하면 저항이 커지고(임피던스 상승), 리튬 재고가 줄며 용량이 페이드된다.</li>
+          <li>실리콘처럼 팽창하는 음극에서는 SEI가 깨졌다 다시 생기기를 반복해 전해액이 마르고(dry-out) 수명이 단축된다.</li>
+          <li>반대로 SEI가 너무 얇거나 불균일하면 전해액이 계속 분해되고, 흑연 박리나 가스 발생이 일어난다.</li>
+          <li>따라서 화성 공정(4.4절)의 전류·온도·전압 프로파일과 첨가제(2.3절)는 사실상 "SEI 설계" 과정이다.</li>
+        </ul>
+
+        <h3>1.7 프리리튬화 — 잃을 리튬을 미리 채우는 기술</h3>
+        <p>프리리튬화(prelithiation)는 셀 조립 전에 음극에 리튬을 미리 넣어, 첫 사이클에 SEI 형성 등으로 소모될 리튬을 양극 재고가 아니라 외부에서 보충하는 기술입니다 <a class="cite" href="#src-s10">S10</a>. 목적은 첫 사이클 효율(ICE) 향상과 그에 따른 셀 에너지밀도 회복입니다. 특히 실리콘·SiO 음극과 고전압 양극(1탄 참조)에서 중요합니다.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>방법</th><th>방식</th><th>특징·과제</th></tr></thead>
+            <tbody>
+              <tr><td>SLMP (안정화 리튬메탈 파우더)</td><td>Li₂CO₃ 코팅된 리튬 미분말(입경 <span class="num">5–20 μm</span> <a class="cite" href="#src-s7">S7</a>)을 슬러리에 혼합하거나 음극 표면에 도포. 전해액과 접촉하면 활성화되어 리튬 공급</td><td>표준 슬러리 공정과 호환 가능. 리튬의 대기 반응성(수분·산소) 때문에 건조 환경·취급 안전이 과제</td></tr>
+              <tr><td>직접 접촉 (리튬박·리튬분말)</td><td>음극과 리튬박을 단락시켜 전기화학적으로 리튬 삽입</td><td>양·균일도 조절이 분말법보다 어려움 <a class="cite" href="#src-s10">S10</a></td></tr>
+              <tr><td>전기화학적 프리리튬화</td><td>별도 셀에서 전압을 제어해 정밀하게 리튬 삽입</td><td>정밀하지만 별도 공정·비용 부담</td></tr>
+              <tr><td>화학적 프리리튬화</td><td>리튬 함유 시약(Li<sub>x</sub>Si, Li₂₂Z₅ 등)과 혼합</td><td>Li<sub>x</sub>Si 나노입자 등으로 흑연 ICE <span class="num">99%</span>, Si <span class="num">94%</span> 달성 보고 <a class="cite" href="#src-s10">S10</a></td></tr>
+              <tr><td>희생성 첨가제 (양극 측)</td><td>화성 때 리튬을 방출하는 리튬 풍부 첨가제를 양극에 첨가</td><td>음극 공정을 바꾸지 않음. 첨가제 잔류물의 부작용 검토 필요</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>효과 사례(연구 보고, 조건별 상이): SLMP를 탄소 음극에 적용하면 ICE가 <span class="num">77.9% → 95.4%</span>로 올랐다는 보고가 있습니다 <a class="cite" href="#src-s10">S10</a>. SiO 음극에 SLMP 5–8 wt%를 넣으면 SiO/NMC 풀셀의 ICE가 약 <span class="num">48% → ~90%</span>로 올랐다는 특허 기반 보고도 있습니다 <a class="cite" href="#src-s7">S7</a>. 프리리튬화 시장은 아직 상용 초기 단계이며, 실리콘계 셀의 확대로 수요가 커지고 있다는 시장 분석이 있습니다 <a class="cite" href="#src-s10">S10</a>.</p>
+
+        <h3>1.8 음극재별 장단점 비교</h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>음극재</th><th>이론용량 (mAh/g)</th><th>작동전위 (V vs Li/Li⁺)</th><th>장점</th><th>단점</th><th>주 용도</th></tr></thead>
+            <tbody>
+              <tr><td>흑연 (천연·인조)</td><td>372</td><td>~0.1</td><td>저렴, 안정, 장수명, 공정 성숙</td><td>용량 한계, 저온·급속충전 시 플레이팅 위험</td><td>전 차종·ESS 주류</td></tr>
+              <tr><td>실리콘 (Si)</td><td>3,579</td><td>&lt;0.4</td><td>용량 10배</td><td>팽창 ~300%, SEI 불안정, ICE 낮음</td><td>(단독 사용 거의 없음)</td></tr>
+              <tr><td>SiO</td><td>~1,500 (실용)</td><td>~0.4</td><td>Si보다 안정, 팽창 ~120–160%</td><td>ICE 48–75%로 낮음, 프리리튬화 필요</td><td>고에너지밀도 EV (흑연 혼합)</td></tr>
+              <tr><td>Si-C 복합</td><td>650–1,200 (소재)</td><td>~0.4</td><td>팽창 완충, 전도 유지</td><td>탄소 희석, 제조 복잡</td><td>고에너지밀도 EV</td></tr>
+              <tr><td>LTO</td><td>175</td><td>1.55</td><td>제로 스트레인, 초장수명, 급속충전, 안전</td><td>에너지밀도 낮음, 가스, 전도도 낮음</td><td>버스·HEV·ESS</td></tr>
+              <tr><td>리튬메탈</td><td>3,860</td><td>−3.04 (vs SHE)</td><td>최고 용량·최저 전위</td><td>덴드라이트, 낮은 CE, 부피 변화</td><td>전고체·Li-S 등 차세대 (개발 중)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout cross">
+          <p class="co-title">1탄 교차 참조</p>
+          <p>고니켈 양극(1탄)과 실리콘 음극을 함께 쓰면 에너지밀도는 최대가 되지만, 양쪽의 열화·가스·SEI 문제를 동시에 관리해야 합니다.</p>
+        </div>
+      </section>
+
+      <!-- ================= 제2장 ================= -->
+      <section class="chapter" id="ch2">
+        <div class="ch-head"><span class="ch-num">제2장</span><h2>전해질·전해액</h2></div>
+        <p class="ch-intro">전해질은 양극과 음극 사이에서 리튬이온을 운반하는 매질입니다. 액체전해질(전해액)은 리튬염 + 유기용매 + 첨가제로 구성되며, 전자를 전도해서는 안 됩니다(내부 단락 방지). 전고체 전지에서는 이 액체를 고체전해질이 대체합니다(2.5절, 6.1장).</p>
+
+        <h3>2.1 리튬염 — LiPF₆이 표준인 이유와 약점</h3>
+        <h4>LiPF₆</h4>
+        <p>LiPF₆(리튬 헥사플루오로포스페이트)는 상용 리튬이온 배터리 전해액의 지배적 염으로, 시장점유율이 <strong>90% 초과</strong>로 보고됩니다 <a class="cite" href="#src-s12">S12</a>. 1 M LiPF₆를 EC/DMC에 녹이면 25°C에서 이온전도도가 약 <span class="num">10–10.7 mS/cm</span>입니다 <a class="cite" href="#src-s12">S12</a>. 대표적인 배터리급 규격은 수분 <span class="num">≤20 ppm</span>, 유리산(HF) <span class="num">≤50 ppm</span>입니다 <a class="cite" href="#src-s12">S12</a>.</p>
+        <p>LiPF₆이 표준인 이유는 "어느 하나가 최고"가 아니라 <strong>종합 균형</strong> 때문입니다.</p>
+        <ul>
+          <li>높은 이온전도도 (1 M 기준 LiBF₄의 2–3배 <a class="cite" href="#src-s12">S12</a>).</li>
+          <li>Al 집전체 부동태화: AlF₃ 보호막을 만들어 4.2 V 이상에서도 Al 부식을 막습니다 <a class="cite" href="#src-s12">S12</a>. 이 성질이 없으면 고전압 양극을 쓸 수 없습니다.</li>
+          <li>흑연 음극에 안정한 SEI 형성에 기여합니다.</li>
+          <li>전위창이 약 <span class="num">0–4.5 V vs Li/Li⁺</span>로 넓습니다 <a class="cite" href="#src-s12">S12</a>.</li>
+        </ul>
+        <p>약점:</p>
+        <ul>
+          <li><strong>열 불안정:</strong> 약 <span class="num">60–80°C</span>에서 분해가 시작되며, 일부 자료는 분해 개시를 약 <span class="num">70°C</span>(LiF + PF₅)로 제시합니다 <a class="cite" href="#src-s12">S12</a>. 고온 저장·열폭주 초기에 HF 발생에 기여합니다.</li>
+          <li><strong>수분 민감성:</strong> 미량 수분과도 가수분해되어 HF를 만듭니다. 물 1 ppm당 약 <span class="num">0.6 ppm의 HF</span>가 생성된다는 보고가 있습니다 <a class="cite" href="#src-s12">S12</a>. HF는 양극 표면과 SEI를 공격합니다. 그래서 드라이룸 이슬점이 −40°C 이하로 관리됩니다(4.3절).</li>
+          <li>LiPF₆ 단독으로는 고온·고전압 안정성이 부족해, 첨가제와 혼합염으로 보완합니다.</li>
+        </ul>
+        <h4>대체·보완 염</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>염</th><th>특징</th><th>용도·한계</th></tr></thead>
+            <tbody>
+              <tr><td>LiBF₄</td><td>전도도 낮음 (1 M EC/DMC에서 약 <span class="num">4.9 mS/cm</span> <a class="cite" href="#src-s12">S12</a>)</td><td>저온 특성이 좋아 보조염으로 검토</td></tr>
+              <tr><td>LiTFSI</td><td>열안정성 우수 (분해 &gt;360°C <a class="cite" href="#src-s12">S12</a>), 전도도 양호</td><td>Al 집전체 부식 문제로 단독 사용 어려움</td></tr>
+              <tr><td>LiFSI</td><td>높은 전도도, 가수분해 시 HF 미발생, 열안정성 양호</td><td>Al 부식·비용 문제로 혼합염으로 사용 확대 중</td></tr>
+              <tr><td>LiBOB / LiDFOB</td><td>SEI·CEI 형성에 기여, 고전압에 유리</td><td>단독보다 첨가제·보조염으로 사용</td></tr>
+              <tr><td>LiClO₄</td><td>전도도 양호</td><td>폭발 위험으로 상용에서 배제</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>실무에서는 LiPF₆ 단독보다 LiPF₆ + LiFSI, LiPF₆ + LiDFOB 같은 <strong>혼합염</strong>이 고전압·고온·급속충전 셀에서 쓰이는 추세입니다. 다만 정확한 배합은 업체별 노하우이며 공개되지 않습니다.</p>
+
+        <h3>2.2 용매 — EC·DMC·EMC·PC의 역할 분담</h3>
+        <p>전해액 용매는 ① 염을 녹이고(유전율), ② 리튬이온을 빠르게 운반하며(낮은 점도), ③ SEI를 만들고, ④ 넓은 온도 범위에서 액체를 유지해야 합니다. 단일 용매가 이를 모두 만족하지 못하므로 <strong>혼합용매</strong>를 씁니다.</p>
+        <h4>EC(에틸렌 카보네이트) — SEI의 주역</h4>
+        <p>EC는 고리형 카보네이트로 유전율이 높아 LiPF₆를 잘 녹입니다. 가장 중요한 역할은 <strong>흑연 음극에 안정한 SEI를 만드는 것</strong>입니다. EC가 환원 분해되어 LEDC를 만들며, 이 피막이 흑연 박리를 막습니다 <a class="cite" href="#src-s13">S13</a>. EC 단독의 약점은 융점이 높고(약 <span class="num">36–37°C</span> <a class="cite" href="#src-s13">S13</a>) 점도가 높아, 단독으로는 저온에서 굳고 이온 이동이 느리다는 점입니다.</p>
+        <h4>선형 카보네이트: DMC·EMC·DEC — 점도를 낮추는 희석제</h4>
+        <p>DMC(디메틸 카보네이트), EMC(에틸 메틸 카보네이트), DEC(디에틸 카보네이트)는 점도가 낮고 융점이 낮아, EC와 섞어 전체 점도와 응고점을 낮추고 저온 성능을 개선합니다 <a class="cite" href="#src-s13">S13</a>. 이들은 SEI 형성에 직접 기여하는 정도가 EC보다 작고, 인화점이 낮아 화재 위험을 높이는 트레이드오프가 있습니다.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>계</th><th>이온전도도 (mS/cm)</th><th>점도 (mPa·s)</th><th>전위창 (V)</th></tr></thead>
+            <tbody>
+              <tr><td>EC/DMC 1:1</td><td>~9.5–11.7</td><td>~2.8–3.5</td><td>~4.5–4.7</td></tr>
+              <tr><td>EC/DEC 1:1</td><td>~7.0–8.5</td><td>~3.5–4.5</td><td>~4.6–4.8</td></tr>
+              <tr><td>EC/EMC 1:1</td><td>~9.0–11.0</td><td>~2.7–3.4</td><td>~4.5–4.7</td></tr>
+              <tr><td>EC/EMC 3:7</td><td>~8.0–10.0</td><td>~2.5–3.2</td><td>~4.5–4.7</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-cap">대표 혼합계의 25°C 이온전도도·점도 (자료 종합, 조건별 상이) <a class="cite" href="#src-s13">S13</a></p>
+        <h4>PC(프로필렌 카보네이트) — 흑연 셀에서는 금기</h4>
+        <p>PC는 EC와 비슷한 고리형 카보네이트이지만, 흑연 층 사이에 PC 분자가 함께 삽입되는 <strong>공삽입(co-intercalation)</strong>으로 흑연이 박리·붕괴합니다. 그래서 PC는 흑연 음극 셀의 주용매로 쓰지 않습니다 <a class="cite" href="#src-s13">S13</a>. PC는 LTO 음극이나 일부 특수 셀, 저온용 전해액에서 검토됩니다. EC가 PC를 대체한 것이 리튬이온 배터리 상용화의 핵심 전환 중 하나입니다.</p>
+        <h4>용매 선택의 트레이드오프</h4>
+        <ul>
+          <li>EC 비중 ↑: SEI 안정성 ↑, 저온 성능 ↓, 점도 ↑</li>
+          <li>선형 카보네이트 ↑: 점도 ↓, 저온 성능 ↑, 인화성 ↑, SEI 안정성 ↓</li>
+          <li>최근 추세: 저온 성능·습윤성 개선을 위해 EC 함량을 낮추고 DMC 비중을 높인 "저EC·DMC 풍부" 전해액 연구가 진행 중입니다 <a class="cite" href="#src-s13">S13</a>. 다만 Al 부식·계면 안정성 등과의 균형이 과제입니다.</li>
+        </ul>
+
+        <h3>2.3 첨가제 — 소량이 셀 수명을 바꾼다</h3>
+        <p>첨가제는 전해액의 <span class="num">1–10 wt%</span> 수준으로 소량 넣지만, 주용매보다 먼저 분해되어 SEI·CEI를 설계합니다 <a class="cite" href="#src-s14">S14</a>. "첨가제 패키지"가 곧 업체의 전해액 노하우인 경우가 많습니다.</p>
+        <h4>VC(비닐렌 카보네이트) — 흑연의 표준 첨가제</h4>
+        <p>VC는 탄소-탄소 이중결합을 가져 환원 시 전기중합되어 <strong>고분자성 SEI</strong>(폴리비닐렌 카보네이트 계열)를 만듭니다. 이 피막은 EC만으로 만든 SEI보다 유연하고 치밀해, 용매의 추가 분해를 억제하고 흑연 셀의 사이클 안정성을 높입니다 <a class="cite" href="#src-s14">S14</a>. VC는 1 V 이상(vs Li/Li⁺)에서 환원되며, 소량으로도 초기 계면 질량을 <span class="num">30–50%</span> 줄인다는 연구 보고가 있습니다 <a class="cite" href="#src-s14">S14</a>. 단, VC가 만드는 SEI는 FEC 계열보다 고온·고전압에서 한계가 있다는 평가도 있습니다.</p>
+        <h4>FEC(플루오로에틸렌 카보네이트) — 실리콘의 표준 첨가제</h4>
+        <p>FEC는 불소 원자를 포함해 환원 시 <strong>LiF가 풍부한 SEI</strong>를 만듭니다. LiF는 전자절연성이면서 이온전도성을 갖고 기계적 안정성이 있어, 실리콘의 반복 팽창·수축에도 SEI가 유지되는 데 유리합니다 <a class="cite" href="#src-s14">S14</a>. FEC는 실리콘 음극 셀에서 사이클 안정성을 크게 개선하며, 10 wt% FEC를 쓴 Si 전극 연구에서 우수한 사이클 특성이 보고됐습니다 <a class="cite" href="#src-s14">S14</a>. 다만 FEC 분해물이 SEI를 통한 전하 수송을 방해해 임피던스를 높인다는 연구도 있어 <a class="cite" href="#src-s14">S14</a>, 첨가량 최적화가 필수적입니다. FEC는 VC보다 비싸고 고온에서 가스 발생 이슈가 보고됩니다.</p>
+        <h4>기타 첨가제</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>첨가제</th><th>역할</th></tr></thead>
+            <tbody>
+              <tr><td>LiBOB / LiDFOB</td><td>SEI·CEI 강화, 고전압 양극 보호, LiPF₆ 분해 억제 보조 <a class="cite" href="#src-s12">S12</a></td></tr>
+              <tr><td>1,3-프로판 술톤(PS), 프로펜 술톤</td><td>양극 부동태화, 과충전 보호 보조 <a class="cite" href="#src-s14">S14</a></td></tr>
+              <tr><td>인계·염소계 난연 용매</td><td>전해액 불연성 개선 (리튬메탈·고안전 셀에서 검토)</td></tr>
+              <tr><td>HF 스캐빈저 (수분 제거제 계열)</td><td>미량 수분·HF 제거로 양극·SEI 보호</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>첨가제는 "많이 넣을수록 좋다"가 아닙니다. 과량은 가스 발생, 저항 증가, 저온 성능 저하를 일으킵니다. 최적 함량은 셀 화학계·음극·사용 조건별로 다릅니다.</p>
+
+        <h3>2.4 이온전도도·전위창·점도 — 전해액의 3대 물성</h3>
+        <ul>
+          <li><strong>이온전도도:</strong> 리튬이온이 얼마나 빨리 이동하는가. 액체전해질은 <span class="num">10⁻³–10⁻² S/cm</span> 수준입니다 <a class="cite" href="#src-s1">S1</a>. 1 M LiPF₆ EC/DMC 기준 약 <span class="num">10 mS/cm</span>(25°C)입니다 <a class="cite" href="#src-s12">S12</a>. 전도도가 높을수록 고율·저온 성능이 좋습니다. 다만 전도도만 높다고 좋은 셀이 아니며, 리튬이온 수송수(Li⁺가 전체 전류에서 차지하는 비율)도 중요합니다.</li>
+          <li><strong>전위창(전기화학적 안정 창):</strong> 전해액이 산화·환원 분해되지 않고 견디는 전압 범위. LiPF₆계 카보네이트 전해액은 약 <span class="num">4.5–4.7 V</span>까지 산화 안정성을 보입니다 <a class="cite" href="#src-s13">S13</a>. 4.5 V를 넘는 고전압 양극(1탄의 LNMO·리치계 등)에서는 전해액 산화가 수명·가스 문제의 주원인이 됩니다.</li>
+          <li><strong>점도:</strong> 낮을수록 이온 이동이 빠르고 분리막·전극 습윤(wetting)이 잘 됩니다. EC는 점도가 높아 선형 카보네이트로 희석합니다. 점도와 전도도는 반비례하는 경향이 있어, 저온에서는 점도 상승이 전도도 저하의 주원인이 됩니다.</li>
+          <li><strong>인화성:</strong> 카보네이트 용매는 가연성이어서, 열폭주 시 연료가 됩니다. 불연성 전해액(고농도 전해액, 이온성 액체, 인계 용매)은 안전성을 높이지만 전도도·비용·습윤성에서 트레이드오프가 있습니다.</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 상용 전해액의 리튬이온 수송수</p>
+          <p>상용 전해액의 정확한 수송수 값은 업체별로 공개되지 않아, 이 지식 공간에서는 수치로 단정하지 않습니다.</p>
+        </div>
+
+        <h3>2.5 고체전해질 — 황화물·산화물·고분자</h3>
+        <p>고체전해질은 액체전해질을 고체로 대체해 누액·인화성을 없애고 리튬메탈 음극 사용을 가능하게 하는 전고체 전지의 핵심 소재입니다 <a class="cite" href="#src-s1">S1</a> <a class="cite" href="#src-s15">S15</a>.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>구분</th><th>대표 소재</th><th>이온전도도 (실온, S/cm)</th><th>장점</th><th>단점</th></tr></thead>
+            <tbody>
+              <tr><td>황화물</td><td>LGPS(Li₁₀GeP₂S₁₂), LPS, 아지로다이트(Li₆PS₅Cl 등)</td><td><span class="num">~10⁻²</span> (LGPS), LPS·아지로다이트 <span class="num">~10⁻³</span> <a class="cite" href="#src-s1">S1</a></td><td>최고 전도도, 성형성·접촉성 양호, 저온 소결 가능</td><td>수분 민감 (H₂S 발생), 화학적 안정성 낮음, 고전압 양극과 반응</td></tr>
+              <tr><td>산화물</td><td>LLZO(가넷, Li₇La₃Zr₂O₁₂), LLTO(페로브스카이트), NASICON(LATP·LAGP)</td><td><span class="num">10⁻⁴–10⁻³</span> <a class="cite" href="#src-s1">S1</a></td><td>열안정성·기계적 강도·대기 안정성 우수, 넓은 전위창</td><td>계면·입자 간 저항 큼, 가공 어려움, <span class="num">1,000°C 이상</span> 소결 필요 <a class="cite" href="#src-s1">S1</a>, LATP·LAGP는 Li 메탈에 환원됨</td></tr>
+              <tr><td>고분자</td><td>PEO(폴리에틸렌 옥사이드) 기반 SPE, 겔(GPE), 복합(CPE)</td><td>PEO <span class="num">10⁻⁷–10⁻⁵</span> <a class="cite" href="#src-s1">S1</a> <a class="cite" href="#src-s15">S15</a></td><td>유연성, 가공성, 계면 접촉 양호</td><td>실온 전도도 낮음, <span class="num">60–80°C</span> 운전 필요 <a class="cite" href="#src-s15">S15</a>, 열·기계적 안정성 낮음</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>황화물:</strong> 황 이온이 산소보다 크고 전기음성도가 낮아 Li⁺ 결합이 약하고 이동 통로가 넓어 전도도가 높습니다 <a class="cite" href="#src-s1">S1</a>. 그러나 수분과 반응해 유독한 H₂S를 만들고, 드라이룸 공정이 필수적입니다. Toyota·Samsung SDI·Solid Power 등이 황화물계를 주력으로 합니다(6.1장).</li>
+          <li><strong>산화물:</strong> LLZO는 가넷 구조로 10⁻³–10⁻⁴ S/cm의 전도도를 보이지만, 대기 중 H₂O·CO₂와 반응해 표면에 Li₂CO₃층이 생기면 전도도·습윤성이 저하됩니다 <a class="cite" href="#src-s15">S15</a>. 높은 영률(강성)은 덴드라이트 억제에는 유리하지만, 전극 부피 변화에 따라 접촉이 끊기기 쉽습니다.</li>
+          <li><strong>고분자:</strong> PEO는 분절 운동으로 Li⁺를 운반하므로 결정성이 높으면 전도도가 떨어집니다. 겔 고분자전해질(GPE)은 액체를 고분자 매트릭스에 가둬 액체 수준의 전도도를 유지하면서 누액을 줄입니다 <a class="cite" href="#src-s1">S1</a>. 복합 고분자전해질(CPE)은 무기 필러를 넣어 전도도·기계적 강도를 보완합니다.</li>
+          <li><strong>상용화 현황:</strong> 2026년 현재 전고체 전지는 파일럿·샘플 단계이며, 대량 양산은 아직 아닙니다(6.1장 참조). 황화물계가 자동차용으로 가장 앞서 있고, 산화물계는 소형·특수 용도, 고분자계는 비교적 이른 상용화(일부 ESS·소형 셀) 사례가 있습니다.</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 업체 발표 수치의 직접 비교 주의</p>
+          <p>업체별 고체전해질 전도도·수명 수치는 측정 조건(압력·온도·두께)에 크게 좌우되므로, 업체 발표치를 직접 비교하는 것은 주의가 필요합니다.</p>
+        </div>
+      </section>
+
+      <!-- ================= 제3장 ================= -->
+      <section class="chapter" id="ch3">
+        <div class="ch-head"><span class="ch-num">제3장</span><h2>분리막</h2></div>
+        <p class="ch-intro">분리막(separator)은 양극과 음극을 전기적으로 분리하면서 리튬이온만 통과시키는 다공성 막입니다. 전자를 차단하지 못하면 즉시 내부 단락이 일어나므로, 분리막은 셀에서 가장 얇으면서도 안전과 직결되는 부품입니다.</p>
+
+        <h3>3.1 PE/PP 단층·다층</h3>
+        <p>상용 분리막은 대부분 폴리올레핀(PE·PP) 미다공막입니다.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>구분</th><th>구성</th><th>특징</th></tr></thead>
+            <tbody>
+              <tr><td>PE 단층</td><td>폴리에틸렌 단독</td><td>셧다운 기능 우수, 융점 낮음 (~130°C)</td></tr>
+              <tr><td>PP 단층</td><td>폴리프로필렌 단독</td><td>기계적 강도·내열성 우수, 융점 ~165°C</td></tr>
+              <tr><td>PE/PP 2층</td><td>PE+PP</td><td>PE 셧다운 + PP 지지</td></tr>
+              <tr><td>PP/PE/PP 3층</td><td>PP-PE-PP</td><td>가장 널리 쓰이는 구조. PE가 셧다운, 양쪽 PP가 기계적 지지 <a class="cite" href="#src-s16">S16</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>제조법은 건식(연신)법과 습식(상분리·추출)법으로 나뉩니다. 건식법(Celgard 방식)은 필름을 연신해 기공을 만들고, 습식법은 용매 추출로 기공을 만듭니다. 건식법은 기계적 강도가 방향성이 있고, 습식법은 기공이 균일하고 얇게 만들 수 있는 경향이 있습니다.</p>
+
+        <h3>3.2 세라믹 코팅 분리막</h3>
+        <p>PE·PP 기재에 Al₂O₃·SiO₂·TiO₂·ZrO₂ 같은 세라믹 나노입자를 코팅한 분리막입니다 <a class="cite" href="#src-s16">S16</a>. 코팅 두께는 통상 <span class="num">2–4 μm</span>(한쪽 또는 양쪽)입니다 <a class="cite" href="#src-s16">S16</a>.</p>
+        <ul>
+          <li><strong>열 수축 억제:</strong> 세라믹 코팅 PE는 <span class="num">200°C</span>에서도 수축 저항성을 유지한다는 보고가 있습니다 <a class="cite" href="#src-s16">S16</a>. 무코팅 PE는 145°C 부근에서 용융·수축합니다.</li>
+          <li><strong>관통 강도·산화 저항성 향상:</strong> 날카로운 입자·덴드라이트에 대한 저항이 커집니다.</li>
+          <li><strong>습윤성 개선:</strong> 세라믹의 다공 구조가 전해액 흡수·유지를 도와 사이클 수명에 기여합니다 <a class="cite" href="#src-s16">S16</a>.</li>
+          <li><strong>절연성 유지:</strong> 고온에서도 세라믹 층이 양극·음극 접촉을 막아 단락을 지연시킵니다.</li>
+        </ul>
+        <p>주의: 코팅이 기공을 막으면 이온 이동이 저하됩니다. 한 연구에서 PE 분리막의 Gurley 수는 <span class="num">184 s/100 mL</span>, Al₂O₃ 코팅 후 <span class="num">250 s/100 mL</span>로, 코팅이 기공을 크게 막지 않았음이 확인됐습니다 <a class="cite" href="#src-s16">S16</a>. Gurley 수가 커질수록 공기 투과가 느려져 이온 이동도 느려지는 경향이 있습니다.</p>
+
+        <h3>3.3 셧다운 기능 원리</h3>
+        <p>셧다운(shutdown)은 분리막의 <strong>자기 안전장치</strong>입니다. 셀 온도가 비정상적으로 오르면, 융점이 낮은 PE층이 녹아 기공을 메워 이온 흐름을 차단하고 셀 작동을 멈춥니다. 전류가 끊기면 발열도 멈춥니다.</p>
+        <ul>
+          <li>PE 셧다운 온도: 약 <span class="num">130–135°C</span> <a class="cite" href="#src-s16">S16</a>. 한 실험에서 무코팅 PE는 약 <span class="num">135°C</span>에서 셧다운되고 약 <span class="num">145°C</span>에서 용융되어 저항이 급락했습니다 <a class="cite" href="#src-s16">S16</a>.</li>
+          <li>PP 융점: 약 <span class="num">165°C</span> <a class="cite" href="#src-s16">S16</a>. PP/PE/PP 3층에서는 PE가 녹아 셧다운된 뒤에도 PP층이 기계적 무결성을 유지해 양극·음극 단락을 막습니다.</li>
+          <li>세라믹 코팅 PE는 셧다운 온도가 약간 높지만, <span class="num">145°C 이상에서도 저항이 유지</span>되어 단락 방지 효과가 이어진다는 보고가 있습니다 <a class="cite" href="#src-s16">S16</a>.</li>
+        </ul>
+        <p>셧다운은 "셀을 살리는" 기능이 아니라 "폭주를 늦추거나 막는" 최후의 보루입니다. 셧다운 후에도 온도가 계속 오르면 분리막이 녹아버리고(melt-down) 내부 단락이 일어납니다. 셧다운 온도와 용융 온도 사이의 간격이 넓을수록 안전 여유가 큽니다.</p>
+
+        <h3>3.4 두께·기공률·투기도(Gurley)·인장강도</h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>물성</th><th>정의·의미</th><th>대표값</th></tr></thead>
+            <tbody>
+              <tr><td>두께</td><td>얇을수록 에너지밀도·이온 이동 유리, 강도·안전 불리</td><td>EV용 <span class="num">12–25 μm</span> 수준. 예: Celgard H2010 <span class="num">20 μm</span>, Q20S1HX <span class="num">20 μm</span> (세라믹 4 μm 포함) <a class="cite" href="#src-s16">S16</a></td></tr>
+              <tr><td>기공률 (porosity)</td><td>막 부피 중 기공 비율. 높을수록 전해액 함침·이온 이동 유리, 강도 불리</td><td><span class="num">35–50%</span> 수준. 예: H2010 <span class="num">46%</span>, Q20S1HX <span class="num">49%</span> <a class="cite" href="#src-s16">S16</a></td></tr>
+              <tr><td>투기도 (Gurley 수)</td><td>일정량의 공기가 막을 통과하는 데 걸리는 시간 (<span class="num">s/100 mL</span>). 낮을수록 투과성 높음</td><td>예: H2010 <span class="num">240 s</span>, Q20S1HX <span class="num">195 s</span> (JIS) <a class="cite" href="#src-s16">S16</a>. 코팅·두께에 따라 달라짐</td></tr>
+              <tr><td>기공 크기</td><td>이온 이동 경로. 너무 크면 덴드라이트·입자 통과 위험</td><td>특허 예시 <span class="num">100–800 nm</span> <a class="cite" href="#src-s16">S16</a></td></tr>
+              <tr><td>인장강도</td><td>제조·조립 시 파단 저항. MD(진행방향)·TD(폭방향) 이방성 있음</td><td>특허 예시 종방향 <span class="num">&gt;70 MPa</span> <a class="cite" href="#src-s16">S16</a>. 제품별로 크게 다름</td></tr>
+              <tr><td>절연파괴 전압</td><td>전기적 절연 능력</td><td>특허 예시 <span class="num">&gt;300 V</span> <a class="cite" href="#src-s16">S16</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>얇은 분리막은 에너지밀도를 높이지만, 핀홀·이물·덴드라이트 관통 위험이 커집니다. 그래서 두께를 줄이는 대신 세라믹 코팅으로 안전을 보완하는 방향이 주류입니다.</p>
+
+        <h3>3.5 열 안정성·수축</h3>
+        <p>분리막의 열 수축은 안전의 핵심 지표입니다. 분리막이 수축하면 양극·음극이 노출되어 단락이 일어납니다.</p>
+        <ul>
+          <li>무코팅 PE·PP는 융점 부근에서 크게 수축합니다.</li>
+          <li>세라믹 코팅 분리막은 <span class="num">200°C에서 15분 유지 후에도 종·횡방향 수축 &lt;5%</span> 수준을 목표로 하는 특허 사례가 있습니다 <a class="cite" href="#src-s16">S16</a>. 이는 특허 청구 범위이지 모든 상용 제품의 보증값이 아닙니다.</li>
+          <li>고내열 분리막(아라미드·PI 코팅, 부직포 복합 등)은 200°C 이상에서도 형태를 유지하도록 설계되지만, 비용·두께·이온전도도에서 트레이드오프가 있습니다.</li>
+        </ul>
+        <p>실무에서는 열 수축률(예: 130°C·1시간 후 수축률), 셧다운 온도, 용융 온도(멜트다운)를 함께 평가합니다.</p>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 카탈로그 수치의 직접 비교 주의</p>
+          <p>업체별 열 수축 측정 조건(온도·시간·하중)이 달라, 카탈로그 수치만으로 직접 비교하는 것은 적절하지 않습니다.</p>
+        </div>
+
+        <h3>3.6 분리막이 안전에 미치는 영향</h3>
+        <p>분리막은 안전에 세 가지 경로로 영향을 미칩니다.</p>
+        <ol>
+          <li><strong>내부 단락 방지:</strong> 분리막이 찢어지거나 핀홀이 생기면 양극·음극이 직접 접촉해 내부 단락 → 발열 → 열폭주로 이어집니다. 금속 이물, 버(burr), 덴드라이트, 제조 중 분리막 손상이 원인입니다(4.7절 참조).</li>
+          <li><strong>셧다운:</strong> 3.3절과 같이 과열 시 이온 흐름을 차단합니다.</li>
+          <li><strong>열 수축·용융 저항:</strong> 고온에서도 양극·음극을 분리 상태로 유지하면 열폭주 전파가 지연됩니다. 세라믹 코팅이 이 역할을 합니다.</li>
+        </ol>
+        <p>KIT의 열폭주 분석에서도 분리막 용융·수축은 열폭주 2단계의 핵심 반응으로 꼽힙니다 <a class="cite" href="#src-s2">S2</a>. 즉 분리막은 단순한 "칸막이"가 아니라, 셀 안전 설계의 능동적 요소입니다. 반대로 분리막이 두껍고 투과성이 낮으면 출력·급속충전 성능이 떨어지므로, 안전과 성능의 균형이 필요합니다.</p>
+      </section>
+
+      <!-- ================= 제4장 ================= -->
+      <section class="chapter" id="ch4">
+        <div class="ch-head"><span class="ch-num">제4장</span><h2>제조 공정</h2></div>
+        <p class="ch-intro">리튬이온 셀 제조는 크게 <strong>(1) 전극 제조 → (2) 셀 조립 → (3) 셀 마무리(화성·에이징)</strong>의 3단계로 나뉩니다 <a class="cite" href="#src-s17">S17</a>. 각 단계의 품질이 셀 성능·수율·안전을 결정합니다.</p>
+
+        <h3>4.1 전극 공정 — 믹싱·코팅·건조·압연·슬리팅</h3>
+        <h4>믹싱 (슬러리 제조)</h4>
+        <p>활물질 + 도전재(카본블랙 등) + 바인더(PVDF 등) + 용매를 섞어 균일한 슬러리를 만듭니다 <a class="cite" href="#src-s17">S17</a>. 양극은 주로 NMP(유기용매)를, 음극은 물(증류수)을 용매로 씁니다. 양극·음극은 오염 방지를 위해 별도 공간에서 처리하는 것이 일반적입니다 <a class="cite" href="#src-s17">S17</a>. 믹싱의 핵심은 <strong>균일 분산</strong>입니다. 응집(agglomerate)이 남으면 코팅 결함·국부 저항 차이·수명 편차가 생깁니다. 교반 속도·시간·투입 순서·고형분·점도가 관리 변수이며, 슬러리는 코팅 전 탈포·여과를 거칩니다.</p>
+        <h4>코팅</h4>
+        <p>슬러리를 집전체 포일에 도포합니다. 양극은 <strong>알루미늄 포일</strong>, 음극은 <strong>구리 포일</strong>입니다 <a class="cite" href="#src-s17">S17</a>. 주류 방식은 <strong>슬롯다이 코팅</strong>(연속 또는 간헐)이며, 닥터블레이드·스프레이 방식도 있습니다. 코팅 두께·폭·면적당 도포량(loading) 편차가 셀 용량 편차로 직결됩니다. 코팅 속도는 라인에 따라 다르며, 고속 라인에서는 수십 m/min 수준으로 보고됩니다 <a class="cite" href="#src-s19">S19</a>.</p>
+        <h4>건조</h4>
+        <p>코팅된 포일을 긴 건조 오븐에 통과시켜 용매를 증발시킵니다. 양극 NMP는 인화성이 있어 회수·재활용하고, 음극 물은 배기합니다 <a class="cite" href="#src-s17">S17</a>. 건조 속도가 너무 빠르면 바인더가 표면으로 이동(binder migration)해 전극 접착력이 약해지고 박리가 일어납니다 <a class="cite" href="#src-s17">S17</a>. 반대로 건조가 부족하면 잔류 용매가 셀 내부 가스·부반응의 원인이 됩니다. 건조 오븐은 전극 제조 에너지의 큰 비중을 차지합니다.</p>
+        <h4>압연 (캘린더링)</h4>
+        <p>건조된 전극을 가열된 강철 롤러 사이로 통과시켜 압축합니다. 압연은 전극 밀도·기공률·두께·전도성을 조정합니다 <a class="cite" href="#src-s17">S17</a>. 압연이 강하면 에너지밀도가 높아지지만, 기공이 너무 줄면 전해액 침투·이온 이동이 나빠지고, 활물질 입자가 깨질 수 있습니다. 롤 간격·압력·속도·온도가 관리 변수입니다.</p>
+        <h4>슬리팅</h4>
+        <p>압연된 전극 마스터 롤을 셀 규격에 맞는 폭의 스트립으로 절단합니다. 슬리팅 정밀도가 떨어지면 폭 편차·버(burr)가 생기고, 버는 분리막을 찔러 내부 단락의 원인이 됩니다(4.7절). 슬리팅 후 전극은 진공 건조로 잔류 수분·용매를 제거합니다 <a class="cite" href="#src-s17">S17</a>.</p>
+
+        <h3>4.2 조립 — 와인딩·스태킹·노칭·탭</h3>
+        <h4>노칭 (notching)</h4>
+        <p>건조된 전극 웹에서 탭이 될 부분의 윤곽을 미리 형성하는 공정입니다 <a class="cite" href="#src-s18">S18</a>. 노칭 후 전극은 다시 감기거나 곧바로 분리(절단) 공정으로 갑니다. 노칭 정밀도가 탭 위치·용접 품질에 영향을 미칩니다.</p>
+        <h4>와인딩 (winding)</h4>
+        <p>양극·분리막·음극·분리막을 순서대로 겹쳐 중심 핀(맨드릴) 주위로 말아 <strong>젤리롤(jelly roll)</strong>을 만듭니다 <a class="cite" href="#src-s18">S18</a>. 원통형 셀의 표준 방식이며, 일부 각형 셀에서도 평평한 와인딩(flat winding)을 씁니다. 와인딩 전 음극에 탭을 용접하고, 와인딩 후 접착 테이프로 고정합니다 <a class="cite" href="#src-s18">S18</a>. 정렬이 틀어지면 전극 끝단(overhang) 부족으로 리튬 플레이팅·단락 위험이 커집니다.</p>
+        <h4>스태킹 (stacking)</h4>
+        <p>양극·분리막·음극을 한 장씩 번갈아 쌓는 방식입니다 <a class="cite" href="#src-s18">S18</a>. 파우치 셀의 표준이며, 각형 셀에서도 스태킹 비중이 커지고 있습니다. 스택은 <strong>최대 120층</strong>까지 쌓을 수 있다고 VDMA 자료는 설명합니다 <a class="cite" href="#src-s18">S18</a>. Z-스태킹은 분리막을 지그재그로 접으면서 전극을 번갈아 배치하는 방식입니다. 스태킹은 와인딩보다 에너지밀도·형상 자유도가 높지만, 속도가 느리고 정렬 정밀도 요구가 높습니다.</p>
+        <h4>탭·용접</h4>
+        <p>탭은 집전체 포일과 셀 단자를 연결하는 금속 리드입니다. 양극 탭은 Al, 음극 탭은 Ni 또는 Cu 계열을 씁니다. 용접 방식은 초음파·레이저·저항 용접 등이 있으며, 용접 불량(기공·균열·약한 접합)은 저항 상승·발열·단락의 원인이 됩니다. 최근 원통형 셀에서는 탭을 여러 개 두거나, 전극 끝단 전체를 집전체로 쓰는 <strong>탭리스(tabless)·멀티탭</strong> 설계가 확산되고 있습니다. 이는 전류 경로를 짧게 해 저항·발열을 줄이고 급속충전에 유리합니다.</p>
+
+        <h3>4.3 전해액 주입</h3>
+        <p>조립된 셀(젤리롤·스택)을 외장재(금속 캔·파우치)에 넣고, 전해액을 주입합니다. 주입은 <strong>드라이룸</strong>에서 수행합니다. LiPF₆가 수분과 반응해 HF를 만들기 때문입니다. 드라이룸 이슬점은 통상 <span class="num">−40°C 이하</span>, 엄격한 라인은 <span class="num">−55°C 이하</span> 또는 <span class="num">−70°C</span>까지 관리한다는 보고가 있습니다 <a class="cite" href="#src-s19">S19</a>.</p>
+        <ul>
+          <li>정량 니들로 전해액을 주입하고, 진공·불활성가스 압력 프로파일을 반복해 모세관 현상으로 전극·분리막 기공에 전해액을 침투(습윤)시킵니다 <a class="cite" href="#src-s19">S19</a>.</li>
+          <li>전해액 양이 부족하면 습윤이 안 돼 용량·수명이 떨어지고, 과량이면 무게·비용이 늘고 가스·누액 위험이 커집니다.</li>
+          <li>대형 셀일수록 습윤에 시간이 오래 걸립니다. 습윤이 끝나기 전에 화성 충전을 시작하면 국부적인 SEI 두께 편차·박리가 생길 수 있습니다 <a class="cite" href="#src-s19">S19</a>.</li>
+        </ul>
+
+        <h3>4.4 화성·에이징·디개싱</h3>
+        <h4>화성 (formation)</h4>
+        <p>화성은 전해액 주입 후 셀을 처음 충·방전하는 공정입니다. 이 과정에서 음극에 SEI가 형성되고(1.6절), 양극에 CEI가 형성됩니다. 화성은 통상 <span class="num">C/20–C/10</span>의 느린 전류로 <span class="num">2–5 사이클</span> 수행합니다 <a class="cite" href="#src-s19">S19</a>. 느린 전류는 SEI를 얇고 균일하게 만드는 데 유리하지만, 시간이 오래 걸립니다. 화성 전 전해액 주입 직후에는 셀 전압을 약간 올려 Cu 집전체 부식을 막는 "탭 차지(tap charge)"를 넣기도 합니다 <a class="cite" href="#src-s19">S19</a>.</p>
+        <h4>디개싱 (degassing)</h4>
+        <p>SEI 형성 때 가스가 발생합니다. 파우치 셀에서는 가스를 셀 밖의 <strong>가스백(gas bag)</strong>으로 몰아낸 뒤, 진공 챔버에서 가스백을 뚫어 가스를 빼고 최종 밀봉합니다 <a class="cite" href="#src-s19">S19</a>. 원통·각형 셀은 금속 캔에 안전벤트가 있어 가스를 배출·관리합니다. 디개싱이 부족하면 파우치 스웰링·용량 저하가 일어납니다.</p>
+        <h4>에이징 (aging)</h4>
+        <p>화성 후 셀을 일정 온도에서 보관하며 개방전압(OCV)을 주기적으로 측정해 자기방전·미세 단락 등 불량을 걸러내는 공정입니다 <a class="cite" href="#src-s19">S19</a>. 고온(HT) 에이징 후 상온(NT) 에이징을 거치는 것이 일반적입니다. 에이징 기간은 <strong>최대 3주</strong>까지 보고되며 <a class="cite" href="#src-s19">S19</a>, 전체 화성·에이징 기간은 <span class="num">3일–3주</span> 범위로 제시됩니다 <a class="cite" href="#src-s19">S19</a>. 에이징 중 OCV가 비정상적으로 떨어지는 셀은 미세 단락·오염이 의심되어 폐기합니다. 에이징은 불량 검출의 마지막 관문이자, 셀 등급(grading·용량 선별)의 기준이 됩니다.</p>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 화성·에이징 비중 수치 (32% vs 공장 면적 25%)</p>
+          <p>Joule 논문은 습윤·화성이 3–7일, 에이징이 추가 최대 2주까지 걸리며, 이 단계가 공장 면적의 <strong>최대 ~25%</strong>를 차지한다고 설명합니다 <a class="cite" href="#src-s19">S19</a>. 다른 자료는 화성·에이징이 전체 제조 공정의 <strong>32%</strong>를 차지한다고 합니다 <a class="cite" href="#src-s19">S19</a>. 두 수치는 측정 기준(시간·비용·면적)이 달라 직접 비교할 수 없으므로, "화성·에이징이 제조 시간·비용·면적에서 큰 비중을 차지한다"는 결론만 확정적으로 씁니다.</p>
+        </div>
+
+        <h3>4.5 셀 형태별 차이 — 원통·각형·파우치</h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>형태</th><th>내부 구조</th><th>외장</th><th>장점</th><th>단점</th></tr></thead>
+            <tbody>
+              <tr><td>원통형</td><td>와인딩 (젤리롤), 금속 캔</td><td>강성 금속 캔, 양단 단자 (캔 자체가 음극인 경우도 있음) <a class="cite" href="#src-s18">S18</a></td><td>압력 유지·스웰링 억제, 제조 자동화 성숙, 안전벤트·CID 등 안전장치 내장 용이</td><td>원통을 쌓으면 약 <span class="num">9%</span>의 공간 손실 <a class="cite" href="#src-s18">S18</a> (인용 2차 자료), 셀 수 많아 연결점 많음</td></tr>
+              <tr><td>각형</td><td>와인딩 (평면) 또는 스태킹, 금속 케이스</td><td>강성 Al·스틸 케이스, 상단 단자</td><td>공간 효율 높음, 대용량 셀 (<span class="num">50–300 Ah</span>가 일반적 <a class="cite" href="#src-s18">S18</a> 인용)로 팩 연결 단순화</td><td>스웰링 시 케이스 팽창, 팩 압축 설계 필요</td></tr>
+              <tr><td>파우치</td><td>스태킹, 알루미늄-폴리머 라미네이트 필름</td><td>유연한 필름, 측면 탭</td><td>가장 가볍고 공간 효율 높음, 형상 자유도 높음, 제조 비용 낮음</td><td>강성 없어 팩 구조 지지·압축 필요, 날카로운 물체에 취약, 스웰링 직접 노출</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>대표 규격: 원통형 18650(지름 18 mm·높이 65 mm), 21700, 4680(지름 46 mm·높이 80 mm)이 있습니다. 4680은 탭리스 설계와 건식 전극(4.6절)과 함께 테슬라가 도입한 대형 원통 규격입니다. 각형·파우치는 "형태"이지 "화학"이 아닙니다. 같은 NMC·LFP 화학도 세 형태 모두로 만들 수 있습니다.</p>
+
+        <h3>4.6 건식 전극 공정</h3>
+        <p>건식 전극(dry electrode)은 용매를 쓰지 않고 활물질·도전재·바인더 분말을 건식 혼합한 뒤, 캘린더링으로 필름을 만들어 집전체에 압착하는 공정입니다. Maxwell Technologies가 개발하고 테슬라가 인수(2019년)해 4680 셀에 적용한 기술로 알려져 있습니다 <a class="cite" href="#src-s20">S20</a>.</p>
+        <p>공정은 <strong>건식 혼합 → PTFE 피브릴화(섬유화) → 건식 코팅(압착) → 최종 캘린더링</strong>의 단계로 설명됩니다 <a class="cite" href="#src-s20">S20</a>. PTFE 바인더가 기계적 힘으로 섬유상 네트워크를 만들어 분말을 붙잡습니다.</p>
+        <p>장점:</p>
+        <ul>
+          <li>NMP 용매·건조 오븐·용매 회수 설비가 필요 없어 에너지·자본 비용 절감.</li>
+          <li>습식의 한계인 후막 전극 제조가 가능합니다. 습식은 바인더 이동 때문에 <span class="num">&lt;100 μm</span> 수준이 한계라는 주장이 있고, 건식은 <span class="num">&gt;200 μm</span> 후막도 가능하다는 보고가 있습니다 <a class="cite" href="#src-s20">S20</a>.</li>
+          <li>활물질 비중이 높아 에너지밀도 향상에 유리합니다 (테슬라 특허에서 도전재 &lt;8%, 바인더 &lt;2% 수준이 거론됨 <a class="cite" href="#src-s20">S20</a>).</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 건식 전극의 비용 절감 규모와 테슬라 수율</p>
+          <p>비용 절감 효과는 출처별로 <span class="num">18–22%</span>(전극 제조 비용), <span class="num">~50%</span>(4680 라인 주장), <span class="num">최대 56%</span>(백만 셀 기준 연구) 등 큰 편차를 보입니다 <a class="cite" href="#src-s20">S20</a>. 측정 기준(전극 비용 vs 전체 셀 비용 vs 자본비)이 달라 직접 비교가 어려우므로, "절감 효과는 있으나 규모는 미확정"으로 표기합니다. 테슬라가 2022년 말 수율 ~20%에서 90% 이상으로 개선했다는 2차 보도 <a class="cite" href="#src-s20">S20</a>, 그리고 2026년 1월 테슬라 Q4 2025 실적 발표에서 4680 셀의 양극·음극 모두 건식 공정을 쓴다고 확인했다는 2차 보도 <a class="cite" href="#src-s20">S20</a>도, 업체 비공식 경로이거나 원문 실적 발표를 직접 확인하지 못했으므로 [미확정]입니다. 균일성·접착력·수율 확보가 어렵고, 캘린더 정밀도가 핵심이라는 점은 공통된 평가입니다.</p>
+        </div>
+
+        <h3>4.7 수율·불량과 관련된 주요 공정 변수</h3>
+        <h4>수율의 개념</h4>
+        <p>수율은 투입 대비 양품 비율입니다. 단계별 수율을 곱한 <strong>롤드 스루풋 수율</strong>(예: 전극 96% × 조립 97% × 화성·등급 98% ≈ 91.3%)이 최종 수율입니다 <a class="cite" href="#src-s21">S21</a>. 화성 단계에서 발견된 불량은 그 이전 모든 공정의 비용을 이미 쓴 뒤에 버려지므로, "늦게 발견될수록 비싸다"는 것이 기가팩토리 운영의 핵심입니다.</p>
+        <ul>
+          <li>신규 기가팩토리 1년차 스크랩률 <span class="num">15–30%</span>, 정상 상태 <span class="num">94–96%</span> 수율(Tier 1 기준) <a class="cite" href="#src-s21">S21</a>. (2차 자료 종합, 공장·시점별 편차 큼)</li>
+          <li>Fraunhofer FFB·RWTH Aachen 인용 2차 자료에 따르면, 초기 스크랩률 15–30%는 5년 후 약 10% 수준으로 안정화되고, 스크랩 1%p가 하루 약 <span class="num">30,000유로</span>의 비용에 해당한다는 추정이 있습니다 <a class="cite" href="#src-s21">S21</a>. 이는 특정 공장·조건의 추정치이므로 일반화하지 않습니다.</li>
+        </ul>
+        <h4>주요 불량 모드와 공정 변수</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>불량</th><th>원인 공정·변수</th><th>결과</th></tr></thead>
+            <tbody>
+              <tr><td>코팅 불균일·줄무늬·핀홀·응집</td><td>슬러리 분산 불량, 다이 오염, 점도 편차</td><td>용량 편차, 국부 과충전·플레이팅</td></tr>
+              <tr><td>바인더 이동·박리</td><td>건조 온도·풍속 과다</td><td>접착력 저하, 사이클 중 박리</td></tr>
+              <tr><td>과압연·저압연</td><td>캘린더 간격·압력 편차</td><td>기공률 이탈 → 이온 이동 저하 또는 밀도 부족</td></tr>
+              <tr><td>슬리팅 버</td><td>블레이드 마모·절단 조건</td><td>분리막 관통 → 내부 단락</td></tr>
+              <tr><td>와인딩·스태킹 정렬불량</td><td>장력·정렬 정밀도</td><td>오버행 부족 → 플레이팅·단락. 전극 정렬불량 시 용량유지율이 약 <span class="num">95% → 80%</span>로 떨어졌다는 연구 인용이 있음 <a class="cite" href="#src-s21">S21</a></td></tr>
+              <tr><td>금속 이물·입자 오염</td><td>청정도·설비 마모</td><td>내부 단락 → 열폭주 (볼트·코나 리콜 사례에서 지적됨 <a class="cite" href="#src-s21">S21</a>)</td></tr>
+              <tr><td>탭 접힘·용접 불량</td><td>노칭·용접 조건</td><td>저항 상승·발열, 탭 파단</td></tr>
+              <tr><td>전해액 과소·과다 주입</td><td>주입량·습윤 시간</td><td>용량·수명 저하 또는 누액·가스</td></tr>
+              <tr><td>밀봉 불량</td><td>레이저 용접·히트실 조건</td><td>누액·수분 침투 → HF 발생·부식</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>수율 관리의 원칙</h4>
+        <ul>
+          <li><strong>공정 초기에 잡는다:</strong> 결함은 만든 단계에서 검출하는 것이 가장 쌉니다. 코팅 후 인라인 두께·결함 검사, 스태킹 후 X선·CT 검사가 확산되고 있습니다.</li>
+          <li><strong>드라이룸·청정도:</strong> 수분·이물은 모든 단계에 영향을 미치므로, 환경 관리가 곧 수율 관리입니다.</li>
+          <li><strong>데이터 추적:</strong> 셀 이력(슬러리 배치 → 코팅 롤 → 조립 → 화성 데이터)을 연결해야 불량 원인을 역추적할 수 있습니다. 이는 배터리 여권(6.4장)의 데이터 요구와도 연결됩니다.</li>
+        </ul>
+      </section>
+
+      <!-- ================= 제5장 ================= -->
+      <section class="chapter" id="ch5">
+        <div class="ch-head"><span class="ch-num">제5장</span><h2>셀 평가·안전</h2></div>
+        <p class="ch-intro">셀의 성능을 정의·측정하는 방법과, 열폭주를 비롯한 안전 메커니즘, BMS와 열관리, 주요 시험 규격을 다룹니다.</p>
+
+        <h3>5.1 용량·에너지밀도·출력밀도·C-rate — 정의와 측정</h3>
+        <h4>용량 (capacity)</h4>
+        <p>용량은 셀이 저장·방출할 수 있는 전하량으로, 단위는 <strong>Ah(암페어시)</strong> 또는 <strong>mAh</strong>입니다. 정격용량은 제조사 지정 조건(온도·전류·전압 범위)에서 측정한 값입니다. 용량은 전류와 시간의 곱(∫I dt)으로 측정하며, 측정 조건(C-rate·온도·컷오프 전압)이 달라지면 용량도 달라집니다. 저율(C/10)에서는 고율(1C)보다 용량이 크게 나오는 것이 일반적입니다 <a class="cite" href="#src-s22">S22</a>.</p>
+        <h4>에너지밀도 (energy density)</h4>
+        <p>에너지(Wh) = 용량(Ah) × 평균 전압(V)입니다. 에너지밀도는 이를 질량 또는 부피로 나눈 값입니다. 중량 에너지밀도(비에너지)는 <strong>Wh/kg</strong>, 체적 에너지밀도는 <strong>Wh/L</strong>입니다.</p>
+        <p>상용 EV 셀은 약 <span class="num">260 Wh/kg</span> 수준, 팩 수준에서는 약 <span class="num">150 Wh/kg</span> 수준으로 떨어진다는 2차 자료가 있습니다 <a class="cite" href="#src-s22">S22</a>. LFP 셀은 <span class="num">150–190 Wh/kg</span> 범위에 분포한다는 보고도 있습니다 <a class="cite" href="#src-s22">S22</a>. 셀→모듈→팩으로 갈수록 케이스·냉각·BMS·배선 등 비활성 부품 비중이 커져 에너지밀도가 떨어집니다.</p>
+        <div class="callout key">
+          <p class="co-title">읽는 법</p>
+          <p>"Wh/kg"를 인용할 때는 <strong>셀 기준인지 팩 기준인지, 어떤 C-rate·온도에서 쟀는지</strong>를 반드시 확인해야 합니다. 실험실 기록(예: 0.05C에서 잰 700 Wh/kg급 리튬황 셀)은 실용 조건과 다릅니다.</p>
+        </div>
+        <h4>출력밀도 (power density)</h4>
+        <p>출력(W) = 전압(V) × 전류(A)입니다. 출력밀도는 <strong>W/kg</strong>(중량) 또는 <strong>W/L</strong>(체적)입니다. 출력밀도는 셀 내부 저항과 열 방산 능력에 좌우됩니다. 상용 리튬이온 EV 셀은 약 <span class="num">340 W/kg</span> 수준이라는 2차 자료가 있습니다 <a class="cite" href="#src-s22">S22</a>. 에너지밀도와 출력밀도는 트레이드오프 관계입니다. 후막 전극은 에너지밀도를 높이지만 이온 이동 거리가 길어 출력이 떨어지고, 박막 전극은 그 반대입니다.</p>
+        <h4>C-rate</h4>
+        <p>C-rate는 충·방전 전류를 정격용량으로 나눈 값입니다. <strong>C-rate = 전류(A) ÷ 정격용량(Ah)</strong>이며 단위는 C입니다 <a class="cite" href="#src-s22">S22</a>.</p>
+        <ul>
+          <li>1C: 1시간에 만충·만방하는 전류. 100 Ah 셀의 1C는 100 A입니다.</li>
+          <li>0.5C: 2시간, 2C: 30분, 4C: 15분에 해당합니다.</li>
+          <li>C-rate가 높을수록 발열·열화가 커지고, 실제 용량은 줄어듭니다.</li>
+        </ul>
+        <p>측정 시 주의: C-rate는 정격용량 기준이므로, 용량이 페이드된 노후 셀에 같은 C-rate를 적용하면 실제 전류는 달라집니다. 그래서 시험 규격에서는 C-rate와 절대 전류를 함께 명시하는 경우가 많습니다.</p>
+
+        <h3>5.2 사이클 수명·캘린더 수명</h3>
+        <h4>사이클 수명 (cycle life)</h4>
+        <p>사이클 수명은 충·방전을 반복했을 때 용량이 특정 기준(통상 정격용량의 <strong>80%</strong>)까지 떨어지는 데 걸리는 사이클 수입니다 <a class="cite" href="#src-s23">S23</a>. 사이클 수명은 C-rate·전압 창·온도·방전심도(DOD)에 크게 좌우됩니다. 고율·고전압·고온·깊은 충방전은 수명을 단축합니다. 시험은 수백~수천 사이클을 반복하며, 주기적으로 기준 성능 시험(RPT)을 수행해 용량·저항 변화를 측정합니다 <a class="cite" href="#src-s3">S3</a>.</p>
+        <h4>캘린더 수명 (calendar life)</h4>
+        <p>캘린더 수명은 <strong>사용하지 않고 보관만 해도</strong> 성능이 저하되는 현상을 말합니다. 저장 온도·SOC가 높을수록 열화가 빠릅니다. 저장 에이징 시험은 셀을 항온 챔버에 두고 수개월 보관하며 주기적으로 RPT를 수행합니다 <a class="cite" href="#src-s3">S3</a>. EV는 주차 시간이 길어 캘린더 수명이 사이클 수명만큼 중요합니다. 고온·만충 상태로 장기간 방치하는 것이 가장 나쁩니다.</p>
+        <p>두 수명은 별개가 아니라 합산됩니다. 실제 차량에서는 사이클 열화와 캘린더 열화가 동시에 진행되며, SEI 성장·리튬 재고 손실이 공통 원인입니다(1탄 열화 메커니즘과 교차).</p>
+
+        <h3>5.3 EIS·DCIR — 저항을 재는 두 가지 방법</h3>
+        <h4>DCIR (직류 내부저항)</h4>
+        <p>DCIR은 셀에 짧은 직류 펄스를 가하고 전압 강하를 전류로 나눠 구합니다. <strong>DCIR = ΔV ÷ ΔI</strong>입니다. 펄스 후 완화(relaxation) 시간을 두고 여러 SOC에서 측정할 수 있습니다 <a class="cite" href="#src-s3">S3</a>. DCIR은 실제 운전 조건(급가속·급속충전)에 가까운 저항을 보여주며, HPPC 시험의 핵심 출력입니다. DCIR이 커지면 출력이 떨어지고 발열이 커집니다.</p>
+        <h4>EIS (전기화학 임피던스 분광법)</h4>
+        <p>EIS는 작은 교류 신호(통상 <span class="num">5–10 mV</span>)를 <span class="num">10 mHz–10 kHz</span> 범위의 주파수로 스윕하며 임피던스를 측정합니다 <a class="cite" href="#src-s23">S23</a>. 결과는 나이퀴스트 플롯으로 표시되며, 주파수별로 다른 현상이 분리됩니다.</p>
+        <ul>
+          <li>고주파: 오믹 저항 (전해액·집전체·접촉 저항)</li>
+          <li>중주파: 전하 이동 저항 (계면 반응, SEI 포함)</li>
+          <li>저주파: 확산 저항 (와르부르크 임피던스, 전극 내 Li⁺ 확산)</li>
+        </ul>
+        <p>EIS는 비파괴적이며, SEI 성장·전해액 고갈·접촉 손실 같은 열화 메커니즘을 구분하는 데 유리합니다 <a class="cite" href="#src-s23">S23</a>. 다만 등가회로 모델에 따라 해석이 달라질 수 있어, 절대값보다는 동일 조건에서의 변화 추세가 중요합니다.</p>
+        <h4>HPPC·GITT</h4>
+        <ul>
+          <li><strong>HPPC (하이브리드 펄스 출력 특성):</strong> 다양한 SOC에서 30초 이하의 충·방전 펄스(최대 <span class="num">3C</span> 수준)를 가해 SOC별 내부저항·펄스 출력·가용 에너지/출력을 평가합니다 <a class="cite" href="#src-s3">S3</a>.</li>
+          <li><strong>GITT (정전류 간헐 적정):</strong> 전류 펄스 후 완화 과정을 반복해 열역학적·동역학적 파라미터와 화학 확산계수를 구합니다 <a class="cite" href="#src-s3">S3</a>.</li>
+          <li><strong>ACIR:</strong> 1 kHz 교류 저항으로, 신속한 선별 검사에 쓰입니다 <a class="cite" href="#src-s23">S23</a>.</li>
+        </ul>
+
+        <h3>5.4 SOC/SOH — "얼마 남았나"와 "얼마나 낡았나"</h3>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>지표</th><th>정의</th><th>측정·추정</th></tr></thead>
+            <tbody>
+              <tr><td>SOC (충전 상태)</td><td>현재 남은 용량을 전체 가용 용량으로 나눈 비율 (%)</td><td>전압·전류 적산(쿨롱 카운팅)·모델 기반 추정. 전압만으로는 NMC·LFP 평탄 구간에서 오차가 큼</td></tr>
+              <tr><td>SOH (건강 상태)</td><td>현재 성능을 초기(정격) 성능으로 나눈 비율 (%)</td><td>주로 <strong>현재 용량 ÷ 정격용량</strong>으로 정의. 저항 증가 기준(SOH-R)도 쓰임 <a class="cite" href="#src-s23">S23</a></td></tr>
+              <tr><td>SOP (출력 상태)</td><td>현재 낼 수 있는 최대 출력</td><td>DCIR·HPPC·온도 기반 추정</td></tr>
+              <tr><td>DOD (방전심도)</td><td>방전한 비율. DOD = 100% − SOC</td><td>사이클 수명 시험 조건</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>SOH의 수명 종료(EOL) 기준은 통상 용량 <strong>80%</strong>이며, EV 1차 수명 종료는 <span class="num">70–80%</span>로 보는 것이 일반적입니다 <a class="cite" href="#src-s23">S23</a>. SOH는 직접 잴 수 있는 물리량이 아니라 정의에 따라 달라지는 지표입니다. 용량 기준 SOH와 저항 기준 SOH는 같은 셀에서도 다를 수 있습니다. BMS는 SOC·SOH를 실시간으로 추정하며, 오차가 크면 주행거리 표시·충전 제어가 틀어집니다.</p>
+
+        <h3>5.5 열폭주 발생 메커니즘과 단계</h3>
+        <p>열폭주(thermal runaway)는 발열 반응이 자기 가속적으로 이어져 셀 온도가 걷잡을 수 없이 오르는 현상입니다. KIT의 정의에 따르면, 셀은 통상 온도 상승률 <span class="num">10–60 K/min</span>에 도달하면 열폭주에 들어간 것으로 봅니다 <a class="cite" href="#src-s2">S2</a>. 화학 에너지가 전기 저장 에너지의 약 <strong>8배</strong>에 달한다는 점이 열폭주의 위험성을 보여줍니다 <a class="cite" href="#src-s2">S2</a>.</p>
+        <h4>유발 원인</h4>
+        <ul>
+          <li>내부 단락: 덴드라이트, 금속 이물, 분리막 파손 (고온·제조 결함)</li>
+          <li>외부 단락</li>
+          <li>과충전·과방전·과대전류</li>
+          <li>기계적 충격: 진동·충격·압착·못 관통</li>
+          <li>외부 고온·냉각 불량 <a class="cite" href="#src-s2">S2</a></li>
+        </ul>
+        <h4>반응 단계 (온도 순)</h4>
+        <div class="steps" role="img" aria-label="열폭주 3단계: 1단계 약 90–120°C에서 SEI 분해, 2단계 약 130–160°C에서 분리막 용융·수축, 3단계 200°C 이상에서 양극 분해와 산소 방출">
+          <div class="step">
+            <div class="temp">~90–120°C</div>
+            <div class="s-name">1단계 · SEI 분해</div>
+            <p>음극이 전해액에 노출되어 발열 반응이 시작됩니다 <a class="cite" href="#src-s2">S2</a> <a class="cite" href="#src-s24">S24</a>.</p>
+          </div>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <div class="temp">~130–160°C</div>
+            <div class="s-name">2단계 · 분리막 용융·수축</div>
+            <p>음극-전해액 반응, 분리막 용융·수축, 바인더 반응이 이어집니다 <a class="cite" href="#src-s2">S2</a> <a class="cite" href="#src-s24">S24</a>.</p>
+          </div>
+          <div class="step-arrow" aria-hidden="true">→</div>
+          <div class="step">
+            <div class="temp">200°C 이상</div>
+            <div class="s-name">3단계 · 양극 분해·산소 방출</div>
+            <p>전해액 분해, 양극 분해로 <strong>산소 방출</strong>, 가연성 가스 연소가 일어납니다 <a class="cite" href="#src-s2">S2</a> <a class="cite" href="#src-s24">S24</a>.</p>
+          </div>
+        </div>
+        <p>양극이 산소를 내놓기 때문에 리튬이온 화재는 일반 소화기로 끄기 어렵습니다. 산소 방출 온도는 양극 화학에 따라 다르며, LFP는 NMC보다 산소 방출 온도가 높아 상대적으로 안전하다는 것이 일반적 평가입니다(화학계별 차이는 1탄 참조).</p>
+        <h4>열 전파 (thermal propagation)</h4>
+        <p>하나의 셀이 열폭주하면 이웃 셀을 가열해 연쇄적으로 폭주가 번집니다. 팩 설계에서는 셀 간 단열재·냉각·벤트 경로로 전파를 막거나 지연시킵니다. 중국의 GB 38031은 열폭주 후 <strong>발화·폭발 없음</strong>을 요구하는 방향으로 강화되고 있습니다 <a class="cite" href="#src-s24">S24</a>.</p>
+
+        <h3>5.6 못 관통·과충전·단락 시험</h3>
+        <p>안전 시험은 기계적·전기적·열적 남용을 모사합니다 <a class="cite" href="#src-s3">S3</a>.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>시험</th><th>방법·목적</th><th>판정 (일반적)</th></tr></thead>
+            <tbody>
+              <tr><td>못 관통 (nail penetration)</td><td>강철 못을 셀에 박아 내부 단락 유발. 못 직경·속도가 규정됨</td><td>발화·폭발 여부, 온도·전압 거동</td></tr>
+              <tr><td>압착·충격 (crush·impact)</td><td>셀을 압착하거나 추를 떨어뜨려 변형·단락 유발</td><td>발화·폭발 여부</td></tr>
+              <tr><td>과충전 (overcharge)</td><td>최대 전압을 초과해 충전. 흑연이 포화되면 리튬이 표면에 석출되어 덴드라이트·단락 위험 <a class="cite" href="#src-s24">S24</a></td><td>발화·폭발 여부, OSD·벤트 작동</td></tr>
+              <tr><td>과방전 (over-discharge)</td><td>0 V까지 방전. Cu 집전체가 용해되어 재충전 시 단락 원인이 됨 <a class="cite" href="#src-s24">S24</a></td><td>발화·폭발 여부</td></tr>
+              <tr><td>외부 단락</td><td>셀 단자를 저저항으로 단락시켜 대전류 발열 유발</td><td>케이스 온도 <span class="num">170°C 이하</span>, 발화·폭발 없음 (UN38.3 T5 기준 <a class="cite" href="#src-s26">S26</a>)</td></tr>
+              <tr><td>열 남용 (핫박스·램프 가열)</td><td>셀을 가열해 열폭주 개시 온도 측정</td><td>열폭주 개시 온도, 발화·폭발 여부</td></tr>
+              <tr><td>열 전파</td><td>팩 내 한 셀을 폭주시켜 이웃 셀 전파 여부 확인</td><td>전파 차단·지연 여부</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>과충전 단계: ① 흑연이 리튬으로 포화되고, ② 계속 충전하면 리튬이 흑연 표면에 석출(플레이팅)되어 덴드라이트가 자라고, ③ 양극 전위가 올라가 전해액이 분해되며 가스가 발생합니다 <a class="cite" href="#src-s24">S24</a>. 과방전에서는 Cu 집전체 용해가 핵심 위험입니다.</p>
+
+        <h3>5.7 BMS 역할 — 밸런싱·보호·추정·통신</h3>
+        <p>BMS(배터리 관리 시스템)는 팩의 전자·소프트웨어 시스템으로, 셀을 안전 전압·전류·온도 창 안에서 운용합니다. BMS는 배터리를 충전하거나 냉각하는 장치가 아니라, 충전기·인버터·냉각 시스템에 "지금 팩이 안전하게 받을 수 있는 한계"를 알려주는 지휘자입니다 <a class="cite" href="#src-s25">S25</a>.</p>
+        <h4>4대 기능</h4>
+        <ol>
+          <li><strong>모니터링:</strong> 셀 전압·팩 전류·셀 온도를 연속 측정합니다. 셀 전압 측정 정확도는 <span class="num">±1–2 mV</span> 수준이 기초가 된다는 2차 자료가 있습니다 <a class="cite" href="#src-s25">S25</a>.</li>
+          <li><strong>보호:</strong> 한계를 넘으면 충전 전류를 줄이고, 필요 시 메인 콘택터(고전압 릴레이)를 열어 팩을 분리합니다. 과전압·저전압·과전류·과온·단락이 보호 대상입니다.</li>
+          <li><strong>추정:</strong> SOC·SOH·SOP를 추정합니다. 전압·전류·온도·모델(등가회로·칼만필터 등)을 함께 씁니다.</li>
+          <li><strong>밸런싱:</strong> 직렬 셀 간 SOC 편차를 줄여 팩 가용 용량을 최대화합니다.</li>
+        </ol>
+        <h4>밸런싱: 패시브 vs 액티브</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>방식</th><th>원리</th><th>장단점</th></tr></thead>
+            <tbody>
+              <tr><td>패시브 밸런싱</td><td>높은 셀의 전하를 저항으로 방전시켜 열로 버림. 블리드 전류는 통상 <span class="num">50–150 mA</span> <a class="cite" href="#src-s25">S25</a></td><td>단순·저렴·가장 널리 쓰임. 에너지 손실, 속도 느림</td></tr>
+              <tr><td>액티브 밸런싱</td><td>인덕터·커패시터·DC-DC 컨버터로 높은 셀에서 낮은 셀로 전하 이동. 효율 <span class="num">85–95%</span> 주장 <a class="cite" href="#src-s25">S25</a></td><td>효율 높고 빠름. 복잡·비쌈. 고사이클 상용차·ESS에서 검토</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>패시브 밸런싱은 충전 말기에 주로 동작하며, 셀 간 편차가 크면 밸런싱에 오랜 시간이 걸립니다. 셀 편차는 제조 편차·온도 편차·노화 편차에서 비롯됩니다.</p>
+        <h4>보호 한계 (예시)</h4>
+        <ul>
+          <li>과전압: 셀 전압이 상한(예: NMC <span class="num">4.20 V</span>, LFP <span class="num">3.65 V</span> <a class="cite" href="#src-s25">S25</a>)을 넘으면 충전 중단.</li>
+          <li>저전압: 하한(예: NMC <span class="num">2.80 V</span>, LFP <span class="num">2.50 V</span> <a class="cite" href="#src-s25">S25</a>) 아래로 떨어지면 방전 중단. Cu 용해 방지.</li>
+          <li>저온 충전: <span class="num">0°C 이하</span>에서 충전하면 리튬 플레이팅 위험이 커지므로 충전 전류를 제한하거나 예열합니다 <a class="cite" href="#src-s25">S25</a>.</li>
+          <li>과온: 냉각 요청 → 출력 제한(derating) → 콘택터 개방 순으로 대응합니다. 임계값은 설계별로 다릅니다 (예: 45°C 냉각, 50°C 출력 제한, 55°C 이상 비상 정지라는 2차 자료가 있으나 <a class="cite" href="#src-s25">S25</a>, 이는 일반 예시이며 제품별 사양이 다릅니다).</li>
+        </ul>
+
+        <h3>5.8 열관리</h3>
+        <p>열관리(thermal management)는 셀 온도를 적정 범위(통상 <span class="num">20–40°C</span> 내외가 이상적이라는 것이 일반적 평가이나, 제품별 최적 범위는 다름)로 유지하는 시스템입니다.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>방식</th><th>원리</th><th>장단점</th></tr></thead>
+            <tbody>
+              <tr><td>공랭 (패시브·액티브)</td><td>자연대류 또는 팬으로 공기 순환</td><td>단순·저렴, 냉각 능력 낮음</td></tr>
+              <tr><td>액랭</td><td>냉각수·냉매를 콜드플레이트·채널로 순환</td><td>냉각 능력 높음, EV 주류. 누수·무게·비용 부담</td></tr>
+              <tr><td>상변화물질 (PCM)</td><td>물질의 상변화 잠열로 열 흡수</td><td>수동·균일, 일회성·무게 부담</td></tr>
+              <tr><td>히트파이프·침지 냉각</td><td>고효율 열전달 또는 절연 유체에 직접 침지</td><td>고성능, 비용·설계 복잡</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>열관리는 BMS와 연동합니다. BMS가 셀 온도를 보고 냉각·가열을 요청하고, 충전 전류를 제한합니다. 급속충전에서는 충전 전류가 커질수록 발열이 커지므로, 열관리 능력이 곧 급속충전 능력의 상한이 됩니다. 겨울철에는 셀을 예열해야 리튬 플레이팅 없이 충전할 수 있습니다.</p>
+
+        <h3>5.9 주요 시험 규격 개요 — IEC 62660, UN38.3, GB/T 등</h3>
+        <h4>IEC 62660 — EV용 리튬이온 셀</h4>
+        <p>IEC 62660 시리즈는 전기 추진용 리튬이온 셀의 성능·신뢰성·안전을 다룹니다 <a class="cite" href="#src-s26">S26</a>.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>파트</th><th>내용</th></tr></thead>
+            <tbody>
+              <tr><td>IEC 62660-1</td><td>성능 시험: 용량·효율·사이클 수명 등</td></tr>
+              <tr><td>IEC 62660-2</td><td>신뢰성·남용 시험: 진동·충격·온도 등 스트레스에 대한 반응</td></tr>
+              <tr><td>IEC 62660-3</td><td>안전 요구사항: 과충전·내부 단락·열 전파 등에 대한 보호</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>UN38.3 — 수송 안전 (필수)</h4>
+        <p>UN38.3은 유엔 《시험 및 기준 매뉴얼》 제38.3절로, 리튬 셀·배터리를 항공·해상·육로로 수송하기 전 반드시 통과해야 하는 시험입니다 <a class="cite" href="#src-s2">S2</a> <a class="cite" href="#src-s26">S26</a>. T1–T8의 8개 시험이 있습니다.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>코드</th><th>시험</th><th>핵심 조건·판정</th></tr></thead>
+            <tbody>
+              <tr><td>T1</td><td>고도 모사</td><td><span class="num">11.6 kPa 이하</span>에서 <span class="num">6시간 이상</span> 보관. 누액·벤트·분해·파열·발화 없음, OCV가 시험 전 <span class="num">90% 이상</span> 유지 <a class="cite" href="#src-s26">S26</a></td></tr>
+              <tr><td>T2</td><td>열 시험</td><td><span class="num">72±2°C</span>와 <span class="num">−40±2°C</span>를 각 6시간 이상씩 10회 반복. 누액·발화 없음 <a class="cite" href="#src-s26">S26</a></td></tr>
+              <tr><td>T3</td><td>진동</td><td>7–200 Hz 사인 스윕, 각 축 3시간</td></tr>
+              <tr><td>T4</td><td>충격</td><td>반정현파 충격 펄스 (소형 셀 150 gn·6 ms, 대형 셀 50 gn·11 ms <a class="cite" href="#src-s26">S26</a>)</td></tr>
+              <tr><td>T5</td><td>외부 단락</td><td><span class="num">57°C</span>에서 단락. 케이스 온도 <span class="num">170°C 이하</span>, 6시간 내 분해·파열·발화 없음 <a class="cite" href="#src-s26">S26</a></td></tr>
+              <tr><td>T6</td><td>충격·압착</td><td>9.1 kg 추 낙하(충격) 또는 압착. 케이스 온도 170°C 이하, 발화 없음</td></tr>
+              <tr><td>T7</td><td>과충전</td><td>제조사 권장 전류의 <span class="num">2배</span>로 충전. 발화·파열 없음</td></tr>
+              <tr><td>T8</td><td>강제 방전</td><td>12 V 전원을 직렬 연결해 강제 방전. 발화·파열 없음</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>T1–T5는 동일 샘플로 순서대로, T6·T8은 미시험 샘플로 수행합니다 <a class="cite" href="#src-s26">S26</a>. 설계 변경(충전식 셀의 공칭 에너지 <span class="num">20% 초과</span> 변경 등)이 있으면 "신규 타입"으로 간주해 재시험해야 합니다 <a class="cite" href="#src-s26">S26</a>.</p>
+        <h4>중국 GB/T·GB</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>규격</th><th>내용</th></tr></thead>
+            <tbody>
+              <tr><td>GB/T 31484</td><td>EV 견인 배터리 사이클 수명 시험</td></tr>
+              <tr><td>GB/T 31485</td><td>EV 견인 배터리 안전 요구·시험 (못 관통·과충전·단락 등) <a class="cite" href="#src-s2">S2</a></td></tr>
+              <tr><td>GB/T 31486</td><td>EV 견인 배터리 전기 성능 시험</td></tr>
+              <tr><td>GB 38031-2020 / 2025</td><td>EV 동력 배터리 안전 강제 국가표준. 열폭주 후 발화·폭발 없음 요구 강화 <a class="cite" href="#src-s24">S24</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>기타 규격</h4>
+        <ul>
+          <li><strong>IEC 62133:</strong> 휴대용 리튬 셀·배터리 안전 요구사항 <a class="cite" href="#src-s2">S2</a>.</li>
+          <li><strong>IEC 62619:</strong> 산업용(ESS 포함) 리튬 셀·배터리 안전 요구사항. BMS 기능안전 조항 포함.</li>
+          <li><strong>UL 2580:</strong> EV 배터리 팩 안전 (미국).</li>
+          <li><strong>SAE J2464:</strong> EV·HEV 배터리 남용 시험 절차 <a class="cite" href="#src-s2">S2</a>.</li>
+          <li><strong>ISO 12405-4:</strong> 리튬이온 견인 배터리 팩·시스템 시험 (사이클·저장).</li>
+          <li><strong>UN GTR 20 / UN ECE R100:</strong> EV 안전 글로벌 기술 규정·형식 승인 <a class="cite" href="#src-s24">S24</a>.</li>
+        </ul>
+        <div class="callout cross">
+          <p class="co-title">규격의 의미</p>
+          <p>규격은 "합격 = 절대 안전"이 아니라, "규정된 남용 조건에서 규정된 판정 기준을 만족"한다는 의미입니다. 규격 밖 조건(예: 극단적 충돌·침수·장기간 과충전)에서는 추가 설계·검증이 필요합니다.</p>
+        </div>
+      </section>
+
+      <!-- ================= 제6장 ================= -->
+      <section class="chapter" id="ch6">
+        <div class="ch-head"><span class="ch-num">제6장</span><h2>차세대·재활용·시장</h2></div>
+        <p class="ch-intro">전고체·리튬황·나트륨이온 같은 차세대 전지, 재활용 공정과 EU 규제, 핵심 광물 공급망, 그리고 주요 업체의 시장 구도를 다룹니다.</p>
+
+        <h3>6.1 전고체 전지 — 황화물계·산화물계·고분자계</h3>
+        <h4>왜 전고체인가</h4>
+        <p>전고체 전지(ASSB)는 액체전해질을 고체전해질로 대체해 ① 인화성 전해액을 없애고, ② 리튬메탈 음극 사용으로 에너지밀도를 높이며, ③ 열 안정성을 개선하는 것을 목표로 합니다. 고체전해질 종류별 특성은 2.5절 표를 참조하세요.</p>
+        <h4>계열별 현황과 과제</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>계열</th><th>주력 업체·동향</th><th>과제</th></tr></thead>
+            <tbody>
+              <tr><td>황화물계</td><td>Toyota·Samsung SDI·Solid Power·BYD·Idemitsu <a class="cite" href="#src-s27">S27</a></td><td>수분 민감 (H₂S), 드라이룸 공정, 고전압 양극과 계면 반응, 비용</td></tr>
+              <tr><td>산화물계</td><td>QuantumScape (산화물계 세라믹 분리막 계열로 분류되기도 함), 일부 스타트업</td><td>계면 저항, 소결 온도·비용, 취성, 대면적 제조</td></tr>
+              <tr><td>고분자계</td><td>ProLogium·일부 ESS·소형 셀</td><td>실온 전도도 낮음, 고온 운전 필요, 고전압 안정성</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>상용화 타임라인 (2026년 시점 평가)</h4>
+        <ul>
+          <li><strong>파일럿 단계:</strong> Toyota는 2025년 10월 일본에서 전고체 배터리 생산 승인을 받았고, 2026–2027년 소규모 생산, 2027–2028년 Lexus 탑재를 목표로 한다는 보도가 있습니다 <a class="cite" href="#src-s27">S27</a>. Samsung SDI는 2027년 양산을 목표로 하며, 9분 80% 충전·500 Wh/kg을 내세운다는 보도가 있습니다 <a class="cite" href="#src-s27">S27</a>. Nissan은 2025년 초부터 요코하마 파일럿 라인을 가동 중입니다 <a class="cite" href="#src-s27">S27</a>.</li>
+          <li><strong>대량 상용화:</strong> CATL 회장 등 업계 리더들은 대량 시장 적용이 <strong>2030년 이전에는 어렵다</strong>고 본다는 보도가 있습니다 <a class="cite" href="#src-s27">S27</a>. 업계 컨센서스는 대규모 상용화를 <strong>2028년 이후, 본격 확산은 2030년대 초</strong>로 봅니다 <a class="cite" href="#src-s27">S27</a>.</li>
+          <li><strong>1세대 셀 목표:</strong> 상용 1세대 셀은 <span class="num">350–450 Wh/kg</span>, 장기 이론 한계는 <span class="num">500 Wh/kg 초과</span>로 제시됩니다 <a class="cite" href="#src-s27">S27</a>.</li>
+          <li><strong>중국 로드맵:</strong> 중국 공식 로드맵은 액체 셀 350 Wh/kg(2025년), 하이브리드 400 Wh/kg(2030년), 전고체 500 Wh/kg(2035년)을 목표로 한다는 보도가 있습니다 <a class="cite" href="#src-s27">S27</a>.</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 전고체 침투율 전망</p>
+          <p>전고체 침투율이 2025년 약 <span class="num">0.1%</span>에서 2030년 약 <span class="num">4%</span>, 2035년 약 <span class="num">10%</span>에 이른다는 전망이 있으나 <a class="cite" href="#src-s27">S27</a>, 이는 시장조사기관별 편차가 큰 예측이므로 확정 수치로 쓰지 않습니다.</p>
+        </div>
+        <p>전고체의 핵심 난제는 전도도가 아니라 <strong>계면</strong>입니다. 고체-고체 계면 접촉이 나쁘면 저항이 커지고, 충방전 시 부피 변화로 접촉이 끊깁니다. 압력을 가하면 접촉이 개선되지만, 팩 설계가 복잡해집니다. 또한 황화물계의 H₂S·비용, 산화물계의 소결·취성 문제가 양산 수율을 낮춥니다.</p>
+
+        <h3>6.2 리튬황·나트륨이온 전지</h3>
+        <h4>리튬황 (Li-S)</h4>
+        <p>리튬황 전지는 황 양극 + 리튬메탈 음극으로, 황이 가볍고 리튬을 많이 저장해 이론 에너지밀도가 매우 높습니다. 이론 에너지밀도는 <span class="num">500–600 Wh/kg</span>급으로 자주 인용되며, 일부 자료는 <span class="num">2,500 Wh/kg 이상</span>의 이론값을 제시하기도 합니다(계산 기준에 따라 다름). 실용 셀은 <span class="num">350–600 Wh/kg</span>(실험실) 수준으로 보고됩니다 <a class="cite" href="#src-s28">S28</a>.</p>
+        <p>과제:</p>
+        <ul>
+          <li><strong>폴리설파이드 셔틀:</strong> 중간 생성물인 폴리설파이드가 전해액에 녹아 양극·음극을 오가며 용량을 급격히 떨어뜨립니다 <a class="cite" href="#src-s28">S28</a>.</li>
+          <li><strong>사이클 수명:</strong> 수백 사이클 수준으로, EV에 필요한 수천 사이클에 크게 못 미칩니다 <a class="cite" href="#src-s28">S28</a>.</li>
+          <li><strong>리튬메탈 음극 문제:</strong> 1.5절의 덴드라이트·낮은 CE 문제를 그대로 안고 있습니다.</li>
+          <li><strong>전해액 과량:</strong> 실용 셀에서는 과량의 전해액이 필요해, 코인 셀의 에너지밀도가 파우치 셀에서는 크게 떨어집니다.</li>
+        </ul>
+        <p>용도는 항공·드론·군용 등 에너지밀도가 사이클 수명보다 중요한 틈새 분야가 먼저 거론됩니다. Lyten은 약 <span class="num">300–350 Wh/kg</span>의 Li-S 시험 셀을 시연했다는 보도가 있습니다 <a class="cite" href="#src-s28">S28</a>.</p>
+        <h4>나트륨이온 (SIB)</h4>
+        <p>나트륨이온 전지는 리튬 대신 풍부하고 저렴한 나트륨을 쓰며, 리튬이온과 같은 삽입 원리로 동작합니다. 양극은 프러시안 화이트·층상 산화물 등이 쓰이며, 코발트·니켈을 쓰지 않는 경우도 있습니다 <a class="cite" href="#src-s28">S28</a>.</p>
+        <ul>
+          <li>에너지밀도: 현재 셀은 <span class="num">120–160 Wh/kg</span> 수준이며, 리튬이온(<span class="num">200–260 Wh/kg</span>)보다 약 30–40% 낮습니다 <a class="cite" href="#src-s28">S28</a>.</li>
+          <li>CATL: 1세대 제품 <span class="num">160 Wh/kg</span>(2021년 발표), Naxtra는 <span class="num">175 Wh/kg</span>에 달하며, 2세대는 <span class="num">200 Wh/kg 초과</span>를 목표로 한다는 보도가 있습니다 <a class="cite" href="#src-s28">S28</a>.</li>
+          <li>장점: 원료 풍부·저렴, 저온 성능·안전성 양호, 리튬 공급망 리스크 회피.</li>
+          <li>단점: 에너지밀도 낮음, 전압 낮아 팩 설계 변경 필요.</li>
+          <li>용도: ESS·저가 EV·단거리 차량 등 무게·부피가 덜 중요한 분야가 우선입니다. CATL·BYD·HiNa Battery 등이 상용화를 추진 중입니다 <a class="cite" href="#src-s28">S28</a>.</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] CATL Naxtra의 수명·저온 수치</p>
+          <p>Naxtra가 <span class="num">10,000 사이클</span> 이상, <span class="num">−40°C에서 90% 출력 유지</span>를 내세운다는 보도도 있으나 <a class="cite" href="#src-s28">S28</a>, 이는 업체 발표 수치로 독립 검증 자료를 확인하지 못했습니다.</p>
+        </div>
+
+        <h3>6.3 재활용 공정 — 습식·건식·직접 재활용, 블랙매스</h3>
+        <h4>전처리와 블랙매스</h4>
+        <p>폐배터리는 방전 → 해체·파쇄 → 분리 과정을 거쳐 <strong>블랙매스(black mass)</strong>를 만듭니다. 블랙매스는 양극·음극 활물질이 섞인 검은 분말로, 리튬·코발트·니켈·망간·흑연 등을 포함합니다. 블랙매스의 리튬 함량은 통상 <span class="num">2–5 wt%</span>로 보고됩니다 <a class="cite" href="#src-s29">S29</a>. 이후 블랙매스를 건식·습식·직접 재활용 중 하나로 처리합니다.</p>
+        <h4>건식 재활용 (파이로메탈러지)</h4>
+        <p>고온 용융(<span class="num">1,200–1,450°C</span> <a class="cite" href="#src-s29">S29</a>)으로 배터리를 녹여 코발트·니켈·구리 합금을 회수합니다. 장점은 다양한 화학계를 사전 분류 없이 처리할 수 있고 유기물을 파괴한다는 점입니다. 단점은 <strong>리튬이 슬래그로 손실</strong>된다는 점입니다. 표준 조건에서 리튬 회수율은 <span class="num">5% 미만</span>으로 보고되며 <a class="cite" href="#src-s29">S29</a>, 망간도 슬래그로 손실됩니다. 에너지 소비·CO₂ 배출이 큽니다. Umicore가 대표적인 건식 업체입니다.</p>
+        <h4>습식 재활용 (하이드로메탈러지)</h4>
+        <p>산(황산 등)·과산화수소로 블랙매스를 침출(leaching)한 뒤, 침전·용매추출로 금속을 분리·정제합니다. 장점은 <strong>리튬을 회수</strong>할 수 있고 전체 회수율이 높다는 점입니다. 황산 침출 최적 조건에서 코발트 회수율 <span class="num">95–99%</span>, 리튬 <span class="num">85–95%</span>가 보고됩니다 <a class="cite" href="#src-s29">S29</a>. Li-Cycle은 Rochester 허브에서 리튬·코발트 회수율 <span class="num">95–98%</span>를 주장합니다 <a class="cite" href="#src-s29">S29</a>. 단점은 산·폐수 처리 부담, 공정 복잡성, 금속 가격 민감성입니다.</p>
+        <h4>직접 재활용 (다이렉트 리사이클링)</h4>
+        <p>양극재를 원소로 분해하지 않고 <strong>결정 구조를 유지한 채 재생</strong>해 새 배터리에 직접 재사용하는 방식입니다. 이론적 에너지 절감은 습식 대비 <span class="num">40–60%</span>로 제시됩니다 <a class="cite" href="#src-s29">S29</a>. 재생 양극은 원래 용량의 약 <span class="num">97%</span>까지 회복되고, 1,100 사이클 후에도 80% 이상 용량을 유지했다는 연구 보고가 있습니다 <a class="cite" href="#src-s29">S29</a>. 다만 아직 파일럿·상용 초기 단계이며, 혼합 화학계·오염 관리가 과제입니다.</p>
+        <h4>공정 비교</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>항목</th><th>건식</th><th>습식</th><th>직접 재활용</th></tr></thead>
+            <tbody>
+              <tr><td>Li 회수율</td><td>0–50% (통상 낮음) <a class="cite" href="#src-s29">S29</a></td><td><span class="num">85–95%</span> <a class="cite" href="#src-s29">S29</a></td><td>95% 이상 (주장) <a class="cite" href="#src-s29">S29</a></td></tr>
+              <tr><td>Co·Ni 회수율</td><td>90–95% <a class="cite" href="#src-s29">S29</a></td><td>92–98% <a class="cite" href="#src-s29">S29</a></td><td>95% 이상 (주장) <a class="cite" href="#src-s29">S29</a></td></tr>
+              <tr><td>흑연 회수</td><td>0% (연소) <a class="cite" href="#src-s29">S29</a></td><td>50–80% (원할 경우) <a class="cite" href="#src-s29">S29</a></td><td>별도 스트림</td></tr>
+              <tr><td>CO₂ 배출</td><td>500–1,000 kg/t <a class="cite" href="#src-s29">S29</a></td><td>100–300 kg/t <a class="cite" href="#src-s29">S29</a></td><td>50–150 kg/t (추정) <a class="cite" href="#src-s29">S29</a></td></tr>
+              <tr><td>최소 경제 규모</td><td>10,000 t/년 이상 <a class="cite" href="#src-s29">S29</a></td><td>2,000–5,000 t/년 <a class="cite" href="#src-s29">S29</a></td><td>미확정 (파일럿 단계)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>위 수치는 2차 자료의 추정치이며, 블랙매스 조성·공장 조건에 따라 달라집니다. EU 배터리 규제의 회수율 목표(6.4장)는 습식·직접 재활용의 확산을 촉진하는 방향입니다.</p>
+
+        <h3>6.4 EU 배터리 규제 — 재활용·탄소발자국 핵심 내용</h3>
+        <p>EU 배터리 규제 <strong>Regulation (EU) 2023/1542</strong>는 2023년 8월 17일 발효되어 기존 배터리 지침(2006/66/EC)을 대체했습니다 <a class="cite" href="#src-s30">S30</a>. 전 생애주기(원료·제조·사용·폐기)를 규율하는 세계 최초의 제품 단위 지속가능성 규제입니다.</p>
+        <h4>배터리 여권 (디지털 제품 여권)</h4>
+        <ul>
+          <li><strong>2027년 2월 18일</strong>부터 EU 시장에 출시되는 <strong>산업용 배터리(2 kWh 초과)·EV 배터리·LMT(경량 이동수단) 배터리</strong>는 QR 코드로 접근 가능한 디지털 배터리 여권을 갖춰야 합니다 <a class="cite" href="#src-s30">S30</a>.</li>
+          <li>여권에는 탄소발자국(kg CO₂-eq/kWh), 재활용 함량, 성능·내구성, SOH 등이 포함됩니다 <a class="cite" href="#src-s30">S30</a>.</li>
+          <li>위원회 가이드(2026년 8월, v2.0)는 71개 데이터 포인트를 열거하며, 이 중 EV용 47개·LMT용 50개·산업용(2 kWh 초과) 32개가 2027년 2월 18일 기준 필수라는 2차 자료가 있습니다 <a class="cite" href="#src-s30">S30</a>.</li>
+        </ul>
+        <h4>탄소발자국 (제7조)</h4>
+        <ul>
+          <li>배터리 모델별·제조공장별로 탄소발자국 신고서를 작성해야 하며, 단위는 <strong>kg CO₂-eq/kWh</strong>(배터리 기대 수명 동안 제공하는 총 에너지 기준)입니다 <a class="cite" href="#src-s30">S30</a>.</li>
+          <li>이후 탄소발자국 성능 등급 표시와 최대 임계값(초과 시 시장 출시 불가)이 단계적으로 도입될 예정입니다 <a class="cite" href="#src-s30">S30</a>.</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 탄소발자국 신고의 실제 적용일</p>
+          <p>명목 신고일은 EV 배터리 2025년 2월 18일, 충전식 산업용 배터리 2026년 2월 18일로 제시되나, 위임법 발효 후 12·18·24개월 중 늦은 날짜가 적용되는 "늦은 쪽 적용(whichever is later)" 메커니즘이 있어, 실제 적용일은 위임법을 확인해야 합니다 <a class="cite" href="#src-s30">S30</a>. 명목일을 확정일로 단정하지 않습니다.</p>
+        </div>
+        <h4>재활용 함량 (제8조)</h4>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>물질</th><th>2031년 8월 18일부터</th><th>2036년 8월 18일부터</th></tr></thead>
+            <tbody>
+              <tr><td>코발트</td><td><span class="num">16%</span></td><td><span class="num">26%</span></td></tr>
+              <tr><td>납</td><td><span class="num">85%</span></td><td><span class="num">85%</span></td></tr>
+              <tr><td>리튬</td><td><span class="num">6%</span></td><td><span class="num">12%</span></td></tr>
+              <tr><td>니켈</td><td><span class="num">6%</span></td><td><span class="num">15%</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>재활용 함량 문서화는 <strong>2028년 8월 18일</strong>부터 요구되며(위임법 발효 후 24개월 중 늦은 날짜 적용), 구속력 있는 최소 함량은 2031년·2036년부터 적용됩니다 <a class="cite" href="#src-s30">S30</a>.</p>
+        <h4>회수율·공급망 실사</h4>
+        <ul>
+          <li>공급망 실사 의무는 <strong>2027년 8월 18일</strong>부터 적용되며, Regulation (EU) 2025/1561로 연기된 바 있습니다 <a class="cite" href="#src-s30">S30</a>. 대상 원료는 코발트·천연흑연·리튬·니켈 및 화합물입니다 <a class="cite" href="#src-s30">S30</a>.</li>
+          <li>탄소발자국·재활용 함량은 자기 선언이 아니라, 통보기관(notified body)이 관여하는 적합성 평가(Module D1 또는 G)가 요구된다는 2차 자료가 있습니다 <a class="cite" href="#src-s30">S30</a>.</li>
+        </ul>
+        <div class="callout warn">
+          <p class="co-title">[미확정] 리튬 회수율 80%(2031년) 목표</p>
+          <p>EU 배터리 규제 제8조와 연계된 시장 분석은 2031년까지 리튬 회수율 <span class="num">80%</span> 목표를 언급합니다 <a class="cite" href="#src-s29">S29</a>. 이는 시장 분석의 인용이며, 규제 원문의 정확한 회수율 목표는 EUR-Lex 원문으로 별도 확인이 필요합니다.</p>
+        </div>
+
+        <h3>6.5 공급망 — 리튬·코발트·니켈·흑연 현황</h3>
+        <p>배터리 공급망의 병목은 <strong>광산이 아니라 정련·중간 공정(midstream)</strong>에 있다는 것이 IEA·학계의 공통된 지적입니다 <a class="cite" href="#src-s31">S31</a>.</p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>물질</th><th>채굴 (광산)</th><th>정련·가공 (중국 비중, IEA 2025 추정)</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>리튬</td><td>호주·칠레·중국 등이 분산. 중국 기업이 세계 리튬 생산의 약 23% 차지 (기업 본사 기준) <a class="cite" href="#src-s31">S31</a></td><td>중국 <span class="num">~70–75%</span> <a class="cite" href="#src-s31">S31</a></td><td>광산은 분산됐지만, 탄산·수산화리튬 전환이 중국 집중</td></tr>
+              <tr><td>코발트</td><td>DRC(콩고민주공화국)가 2024년 세계 채굴의 약 <span class="num">76%</span> <a class="cite" href="#src-s31">S31</a></td><td>중국 <span class="num">~70–75%</span> <a class="cite" href="#src-s31">S31</a></td><td>CMOC·Glencore·ERG 3사가 세계 코발트 생산의 절반 이상 <a class="cite" href="#src-s31">S31</a></td></tr>
+              <tr><td>니켈</td><td>인도네시아가 채굴·기업 본사 모두 주도 <a class="cite" href="#src-s31">S31</a></td><td>인도네시아가 정련 성장 주도</td><td>배터리용 니켈은 인도네시아 HPAL(고압 산침출) 비중 확대</td></tr>
+              <tr><td>흑연</td><td>중국이 최대 생산국. 천연흑연 생산은 중국·모잠비크·브라질 등 분산</td><td>중국 <span class="num">&gt;90%</span> (배터리급 정련) <a class="cite" href="#src-s31">S31</a></td><td>배터리급 구형화·정제·코팅이 병목. 중국 흑연 수출 통제 시 공급 차질 가능</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>IEA는 2020–2024년 사이 핵심 광물 정련의 상위 3개국 집중도가 약 <span class="num">82% → 86%</span>로 올랐고, 정련 공급 증가분의 약 <span class="num">90%</span>가 단일 선도 공급국(니켈은 인도네시아, 코발트·흑연·희토류는 중국)에서 나왔다고 보고합니다 <a class="cite" href="#src-s31">S31</a>. 이는 다변화 정책과 반대 방향의 움직임입니다.</p>
+        <p>공급망 리스크 대응 방향: ① 채굴 다변화(호주·캐나다·아프리카 등), ② 정련 다변화(인도네시아 니켈, 북미·유럽 리튬 정련), ③ 재활용으로 2차 공급 확대(6.3장), ④ 코발트·니켈 사용을 줄이는 화학(LFP·나트륨이온)으로의 전환. 다만 정련 공장 건설은 수년이 걸리고, 배터리급 품질 인증이 병목입니다.</p>
+
+        <h3>6.6 주요 업체 동향 — CATL·LG에너지솔루션·삼성SDI·SK온·파나소닉·BYD</h3>
+        <h4>시장 점유율 (2025년, SNE Research 기준)</h4>
+        <p>2025년 세계 EV 배터리 탑재량은 <strong>1,187 GWh</strong>로 전년 대비 <span class="num">31.7%</span> 증가했습니다 <a class="cite" href="#src-s4">S4</a>. 상위 10개사 중 6개가 중국 기업이며, 중국 기업 합산 점유율은 약 <span class="num">70%</span> 수준입니다 <a class="cite" href="#src-s4">S4</a>.</p>
+        <div class="chart-card">
+          <h4>2025년 세계 EV 배터리 탑재량 점유율 — 주요 6개사</h4>
+          <p class="chart-sub">단위: % (탑재량 GWh 병기) · 출처: SNE Research, <a class="cite" href="#src-s4">S4</a> 경유</p>
+          <svg viewBox="0 0 660 262" role="img" aria-label="막대 차트: CATL 39.2%(464.7 GWh), BYD 16.4%(194.8 GWh), LG에너지솔루션 9.2%(108.8 GWh), SK온 3.7%(44.5 GWh), 파나소닉 3.7%(44.2 GWh), 삼성SDI 2.4%(28.9 GWh)">
+            <style>
+              .bar-cn { fill: var(--accent); }
+              .bar-kr { fill: var(--teal); }
+              .bar-jp { fill: var(--ink-3); }
+              .grid { stroke: var(--line); stroke-width: 1; }
+              .axis-label { fill: var(--ink-3); font-size: 11px; font-family: inherit; }
+              .co-label { fill: var(--ink); font-size: 13.5px; font-weight: 600; font-family: inherit; }
+              .val-label { fill: var(--ink); font-size: 13px; font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums; }
+              .val-sub { fill: var(--ink-3); font-size: 11.5px; font-weight: 500; }
+            </style>
+            <!-- gridlines: x = 112 + pct*11.8 → 0%:112, 10%:230, 20%:348, 30%:466, 40%:584 -->
+            <line class="grid" x1="112" y1="4" x2="112" y2="222" />
+            <line class="grid" x1="230" y1="4" x2="230" y2="222" />
+            <line class="grid" x1="348" y1="4" x2="348" y2="222" />
+            <line class="grid" x1="466" y1="4" x2="466" y2="222" />
+            <line class="grid" x1="584" y1="4" x2="584" y2="222" />
+            <!-- CATL 39.2 → w 463 -->
+            <text class="co-label" x="104" y="25" text-anchor="end">CATL</text>
+            <rect class="bar-cn" x="112" y="8" width="463" height="22" rx="3" />
+            <text class="val-label" x="583" y="24">39.2%<tspan class="val-sub"> · 464.7 GWh</tspan></text>
+            <!-- BYD 16.4 → w 194 -->
+            <text class="co-label" x="104" y="61" text-anchor="end">BYD</text>
+            <rect class="bar-cn" x="112" y="44" width="194" height="22" rx="3" />
+            <text class="val-label" x="314" y="60">16.4%<tspan class="val-sub"> · 194.8 GWh</tspan></text>
+            <!-- LGES 9.2 → w 109 -->
+            <text class="co-label" x="104" y="97" text-anchor="end" style="font-size:11.5px">LG에너지솔루션</text>
+            <rect class="bar-kr" x="112" y="80" width="109" height="22" rx="3" />
+            <text class="val-label" x="229" y="96">9.2%<tspan class="val-sub"> · 108.8 GWh</tspan></text>
+            <!-- SK On 3.7 → w 44 -->
+            <text class="co-label" x="104" y="133" text-anchor="end">SK온</text>
+            <rect class="bar-kr" x="112" y="116" width="44" height="22" rx="3" />
+            <text class="val-label" x="164" y="132">3.7%<tspan class="val-sub"> · 44.5 GWh</tspan></text>
+            <!-- Panasonic 3.7 → w 44 -->
+            <text class="co-label" x="104" y="169" text-anchor="end">파나소닉</text>
+            <rect class="bar-jp" x="112" y="152" width="44" height="22" rx="3" />
+            <text class="val-label" x="164" y="168">3.7%<tspan class="val-sub"> · 44.2 GWh</tspan></text>
+            <!-- Samsung SDI 2.4 → w 28 -->
+            <text class="co-label" x="104" y="205" text-anchor="end">삼성SDI</text>
+            <rect class="bar-kr" x="112" y="188" width="28" height="22" rx="3" />
+            <text class="val-label" x="148" y="204">2.4%<tspan class="val-sub"> · 28.9 GWh</tspan></text>
+            <!-- axis ticks -->
+            <text class="axis-label" x="112" y="240" text-anchor="middle">0%</text>
+            <text class="axis-label" x="230" y="240" text-anchor="middle">10%</text>
+            <text class="axis-label" x="348" y="240" text-anchor="middle">20%</text>
+            <text class="axis-label" x="466" y="240" text-anchor="middle">30%</text>
+            <text class="axis-label" x="584" y="240" text-anchor="middle">40%</text>
+          </svg>
+          <p class="chart-note">색상: <span style="color:var(--accent); font-weight:700;">■</span> 중국 &nbsp;<span style="color:var(--teal); font-weight:700;">■</span> 한국 &nbsp;<span style="color:var(--ink-3); font-weight:700;">■</span> 일본. 위 6개사 합계는 74.6%이며, 나머지 25.4%는 차트에 없는 기타 업체입니다. 순위는 전체 업체 기준 순위입니다.</p>
+        </div>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>순위</th><th>업체</th><th>국가</th><th>2025년 탑재량 (GWh)</th><th>점유율</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>CATL</td><td>중국</td><td>464.7</td><td>39.2%</td></tr>
+              <tr><td>2</td><td>BYD</td><td>중국</td><td>194.8</td><td>16.4%</td></tr>
+              <tr><td>3</td><td>LG에너지솔루션</td><td>한국</td><td>108.8</td><td>9.2%</td></tr>
+              <tr><td>6</td><td>SK온</td><td>한국</td><td>44.5</td><td>3.7%</td></tr>
+              <tr><td>7</td><td>파나소닉</td><td>일본</td><td>44.2</td><td>3.7%</td></tr>
+              <tr><td>9</td><td>삼성SDI</td><td>한국</td><td>28.9</td><td>2.4%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>CATL과 BYD 합산은 <strong>659.5 GWh(55.6%)</strong>로 세계 시장의 절반을 넘습니다 <a class="cite" href="#src-s4">S4</a>. 한국 3사(LG에너지솔루션·SK온·삼성SDI) 합산 점유율은 약 <span class="num">15–16%</span>로 전년 대비 하락했습니다 <a class="cite" href="#src-s32">S32</a>.</p>
+        <h4>업체별 동향</h4>
+        <p><strong>CATL (중국, 1위):</strong> Shenxing(LFP 급속충전, 10분 충전 시 400 km 주행 주장)·Qilin(CTP 3.0, 팩 에너지밀도 255 Wh/kg·체적 활용률 72% 주장)·Naxtra(나트륨이온, 175 Wh/kg, 2025년 4월 양산 개시 보도)를 앞세워 LFP·NMC·나트륨이온을 모두 아우릅니다 <a class="cite" href="#src-s32">S32</a>. 반고체 양산 2026년, 전고체 소규모 생산 2027년 목표 보도도 있습니다 <a class="cite" href="#src-s32">S32</a>. 9년 연속 세계 1위입니다.</p>
+        <p><strong>BYD (중국, 2위):</strong> 블레이드 배터리(LFP)를 앞세운 수직계열화(차량 + 배터리) 업체입니다. 배터리 사업이 자사 EV 판매와 직결되어, 배터리 단독 업체와 다른 사업 구조를 갖습니다 <a class="cite" href="#src-s4">S4</a>. 2세대 블레이드 배터리, 셀투바디(CTB) 구조로 팩 무게 절감을 추진한다는 보도가 있습니다 <a class="cite" href="#src-s32">S32</a>.</p>
+        <p><strong>LG에너지솔루션 (한국, 3위):</strong> 비중국 업체 중 1위이며, Tesla·GM·현대차 등에 파우치 NMC·원통 셀을 공급합니다 <a class="cite" href="#src-s4">S4</a>. 46시리즈 대형 원통 셀을 확대하고, ESS용 LFP 셀 생산을 늘리는 방향으로 전환 중입니다. 북미 JV(합작) 중심의 생산 구조를 갖습니다 <a class="cite" href="#src-s32">S32</a>.</p>
+        <p><strong>SK온 (한국):</strong> 고니켈 NCM9 화학을 앞세워 Ford F-150 Lightning 등에 공급했습니다 <a class="cite" href="#src-s32">S32</a>. Ford와의 BlueOval SK JV를 2025년 말 해소하고 테네시 공장을 단독 소유했다는 보도가 있습니다 <a class="cite" href="#src-s32">S32</a>. 북미 생산 확대에 집중하고 있습니다.</p>
+        <p><strong>파나소닉 (일본):</strong> Tesla의 주력 원통 셀 공급업체로, 2170 셀을 네바다 기가팩토리에서 생산하고, 4680 셀을 일본·캔자스(30 GWh)에서 확대 중입니다 <a class="cite" href="#src-s32">S32</a>. 2025년 3월 기준 누적 출하 <strong>190억 셀 이상</strong>, 약 <strong>370만 대의 EV</strong>에 공급했다는 보도가 있습니다 <a class="cite" href="#src-s32">S32</a>. Tesla 외 고객 다변화가 과제입니다.</p>
+        <p><strong>삼성SDI (한국):</strong> 프리미엄 각형 NMC 셀 중심이며, BMW·Rivian·Audi 등에 공급합니다 <a class="cite" href="#src-s32">S32</a>. 46시리즈 대형 원통 셀을 2025년 3월 한국 업체 최초로 양산했다는 보도가 있습니다 <a class="cite" href="#src-s32">S32</a>. 전고체 배터리(2027년 양산 목표)와 9분 급속충전 기술을 앞세우며, BMW·Solid Power와 황화물계 전고체 협력을 추진 중입니다 <a class="cite" href="#src-s32">S32</a>.</p>
+        <div class="callout key">
+          <p class="co-title">공통 흐름</p>
+          <p>① 중국 업체의 점유율 확대와 LFP 확산, ② 한국·일본 업체의 북미·유럽 현지화와 ESS 전환, ③ 46시리즈 대형 원통 셀 확산, ④ 전고체·나트륨이온 등 차세대 기술의 파일럿 경쟁이 동시에 진행 중입니다.</p>
+        </div>
+      </section>
+
+      <!-- ================= 용어 사전 ================= -->
+      <section class="chapter" id="glossary">
+        <div class="ch-head"><span class="ch-num">부록</span><h2>용어 사전</h2></div>
+        <p class="ch-intro">본문에 등장하는 핵심 용어 43개를 모았습니다. 검색창에 입력하면 용어명과 설명에서 바로 걸러 봅니다.</p>
+        <div class="gloss-tools">
+          <input type="search" id="glossSearch" placeholder="용어 검색 — 예: SEI, 화성, 덴드라이트" aria-label="용어 검색" />
+          <span class="gloss-count" id="glossCount">43개 용어</span>
+        </div>
+        <div class="gloss-grid" id="glossGrid">
+          <div class="term"><div class="t-name">SEI <span class="en">Solid Electrolyte Interphase</span></div><p>고체전해질 계면. 첫 충전 때 음극 표면에 생기는 이온전도·전자절연 피막. 리튬 소모의 대가로 전해액 분해를 막는다.</p></div>
+          <div class="term"><div class="t-name">CEI <span class="en">Cathode Electrolyte Interphase</span></div><p>양극전해질 계면. 양극 표면에 생기는 SEI와 유사한 피막.</p></div>
+          <div class="term"><div class="t-name">ICE / FCE <span class="en">Initial / First Cycle Efficiency</span></div><p>첫 사이클 효율. 첫 방전용량 ÷ 첫 충전용량 × 100%. SEI·전환 반응으로 소모된 리튬만큼 낮아진다.</p></div>
+          <div class="term"><div class="t-name">ICL <span class="en">Irreversible Capacity Loss</span></div><p>첫 사이클 비가역 용량 손실. 첫 충전용량 − 첫 방전용량.</p></div>
+          <div class="term"><div class="t-name">N/P비</div><p>음극 용량 ÷ 양극 용량. 1보다 약간 크게 설계해 리튬 플레이팅을 막는다.</p></div>
+          <div class="term"><div class="t-name">LiC₆</div><p>흑연에 리튬이 최대로 들어간 조성. 이론용량 372 mAh/g의 근거.</p></div>
+          <div class="term"><div class="t-name">Li₁₅Si₄</div><p>실온에서 실리콘이 리튬과 만드는 합금상. 이론용량 3,579 mAh/g의 근거.</p></div>
+          <div class="term"><div class="t-name">LTO <span class="en">Lithium Titanate</span></div><p>리튬티타네이트(Li₄Ti₅O₁₂). 1.55 V 작동, 제로 스트레인 음극.</p></div>
+          <div class="term"><div class="t-name">SLMP <span class="en">Stabilized Lithium Metal Powder</span></div><p>안정화 리튬메탈 파우더. Li₂CO₃ 코팅된 리튬 분말로 프리리튬화에 쓰인다.</p></div>
+          <div class="term"><div class="t-name">프리리튬화 <span class="en">Prelithiation</span></div><p>셀 조립 전 음극에 리튬을 미리 넣어 첫 사이클 손실을 보충하는 기술.</p></div>
+          <div class="term"><div class="t-name">덴드라이트 <span class="en">Dendrite</span></div><p>충전 시 침상·수지상으로 자라는 리튬 석출물. 분리막 관통·내부 단락의 원인.</p></div>
+          <div class="term"><div class="t-name">데드 리튬 <span class="en">Dead Lithium</span></div><p>전기적으로 고립되어 충방전에 참여하지 못하는 리튬.</p></div>
+          <div class="term"><div class="t-name">LiPF₆</div><p>리튬 헥사플루오로포스페이트. 상용 전해액의 표준 리튬염.</p></div>
+          <div class="term"><div class="t-name">EC / DMC / EMC / DEC / PC</div><p>에틸렌·디메틸·에틸메틸·디에틸·프로필렌 카보네이트. 전해액 용매.</p></div>
+          <div class="term"><div class="t-name">VC / FEC</div><p>비닐렌·플루오로에틸렌 카보네이트. SEI 형성용 첨가제.</p></div>
+          <div class="term"><div class="t-name">LiFSI / LiTFSI / LiBOB / LiDFOB</div><p>대체·보완 리튬염.</p></div>
+          <div class="term"><div class="t-name">LGPS / LLZO / LATP</div><p>황화물계·가넷 산화물계·NASICON 산화물계 고체전해질 대표 조성.</p></div>
+          <div class="term"><div class="t-name">PEO / SPE / GPE / CPE</div><p>폴리에틸렌 옥사이드 / 고체·겔·복합 고분자전해질.</p></div>
+          <div class="term"><div class="t-name">Gurley 수</div><p>분리막 투기도. 일정량 공기가 막을 통과하는 시간(s/100 mL). 낮을수록 투과성 높음.</p></div>
+          <div class="term"><div class="t-name">셧다운 <span class="en">Shutdown</span></div><p>PE층이 녹아 기공을 메워 이온 흐름을 차단하는 분리막의 자기 안전 기능.</p></div>
+          <div class="term"><div class="t-name">젤리롤 <span class="en">Jelly Roll</span></div><p>와인딩으로 만든 원통형 셀의 전극 롤.</p></div>
+          <div class="term"><div class="t-name">노칭 <span class="en">Notching</span></div><p>전극 웹에서 탭 윤곽을 미리 형성하는 공정.</p></div>
+          <div class="term"><div class="t-name">탭리스 <span class="en">Tabless</span></div><p>전극 끝단 전체를 집전체로 쓰는 설계. 탭을 여러 개 두는 것과 같은 효과.</p></div>
+          <div class="term"><div class="t-name">화성 <span class="en">Formation</span></div><p>첫 충·방전으로 SEI·CEI를 만드는 공정.</p></div>
+          <div class="term"><div class="t-name">에이징 <span class="en">Aging</span></div><p>화성 후 보관하며 OCV·자기방전을 측정해 불량을 걸러내는 공정.</p></div>
+          <div class="term"><div class="t-name">디개싱 <span class="en">Degassing</span></div><p>화성 때 발생한 가스를 빼내고 최종 밀봉하는 공정 (주로 파우치 셀).</p></div>
+          <div class="term"><div class="t-name">C-rate</div><p>충·방전 전류 ÷ 정격용량. 1C는 1시간에 만충·만방하는 전류.</p></div>
+          <div class="term"><div class="t-name">SOC / SOH / SOP</div><p>충전 상태 / 건강 상태 / 출력 상태.</p></div>
+          <div class="term"><div class="t-name">DCIR / ACIR</div><p>직류·교류 내부저항.</p></div>
+          <div class="term"><div class="t-name">EIS <span class="en">Electrochemical Impedance Spectroscopy</span></div><p>전기화학 임피던스 분광법. 주파수별 임피던스로 열화 메커니즘을 분리하는 비파괴 측정.</p></div>
+          <div class="term"><div class="t-name">HPPC <span class="en">Hybrid Pulse Power Characterization</span></div><p>하이브리드 펄스 출력 특성. SOC별 펄스 출력·저항을 재는 시험.</p></div>
+          <div class="term"><div class="t-name">RPT <span class="en">Reference Performance Test</span></div><p>기준 성능 시험. 사이클·저장 시험 중 주기적으로 수행하는 성능 측정.</p></div>
+          <div class="term"><div class="t-name">열폭주 <span class="en">Thermal Runaway</span></div><p>발열 반응이 자기 가속되어 온도가 걷잡을 수 없이 오르는 현상.</p></div>
+          <div class="term"><div class="t-name">열 전파 <span class="en">Thermal Propagation</span></div><p>한 셀의 열폭주가 이웃 셀로 번지는 현상.</p></div>
+          <div class="term"><div class="t-name">BMS <span class="en">Battery Management System</span></div><p>배터리 관리 시스템. 모니터링·보호·추정·밸런싱·통신을 수행.</p></div>
+          <div class="term"><div class="t-name">OSD / NSD / CSD</div><p>과충전·못 관통·충격 안전장치 (삼성 하드케이스 셀 등에 적용 <a class="cite" href="#src-s2">S2</a>).</p></div>
+          <div class="term"><div class="t-name">UN38.3</div><p>리튬 셀·배터리 수송 안전 시험 (유엔 시험·기준 매뉴얼 제38.3절).</p></div>
+          <div class="term"><div class="t-name">IEC 62660</div><p>EV용 리튬이온 셀 성능·신뢰성·안전 규격 (-1 성능, -2 신뢰성·남용, -3 안전).</p></div>
+          <div class="term"><div class="t-name">GB/T 31484·31485·31486</div><p>중국 EV 견인 배터리 사이클 수명·안전·전기 성능 국가표준.</p></div>
+          <div class="term"><div class="t-name">GB 38031</div><p>중국 EV 동력 배터리 안전 강제 국가표준.</p></div>
+          <div class="term"><div class="t-name">블랙매스 <span class="en">Black Mass</span></div><p>폐배터리 파쇄·분리 후 얻는 활물질 혼합 분말.</p></div>
+          <div class="term"><div class="t-name">ASSB <span class="en">All-Solid-State Battery</span></div><p>전고체 전지.</p></div>
+          <div class="term"><div class="t-name">EU 배터리 규제</div><p>Regulation (EU) 2023/1542. 배터리 여권·탄소발자국·재활용 함량·실사를 규율.</p></div>
+        </div>
+        <p class="gloss-empty" id="glossEmpty">검색 결과가 없습니다. 다른 단어로 검색해 보세요.</p>
+      </section>
+
+      <!-- ================= 미확정 항목 ================= -->
+      <section class="chapter" id="uncertain">
+        <div class="ch-head"><span class="ch-num">부록</span><h2>미확정 항목 목록</h2></div>
+        <p class="ch-intro">본문에서 [미확정]으로 표시했거나, 출처 간 편차가 커 확정 수치로 쓰지 않은 항목입니다. 이 항목들은 단정하지 말고 "출처·조건별로 다르다"는 취지로 이해해야 합니다.</p>
+        <ol class="uncertain-list">
+          <li><strong>SiO의 ICE·팽창 수치:</strong> ICE 48–65% vs 70–85%, 팽창 120–160% vs 160–200%로 출처별 편차가 크다. 조성·측정 조건에 따라 다르다. (1.3절)</li>
+          <li><strong>건식 전극 비용 절감률:</strong> 18–22% vs ~50% vs 최대 56%로 출처별 편차가 크다. 측정 기준(전극 비용 vs 셀 비용 vs 자본비)이 다르다. (4.6절)</li>
+          <li><strong>테슬라 4680 건식 전극 수율·적용 범위:</strong> 2022년 말 ~20%에서 90% 이상으로 개선했다는 보도, 2026년 1월 실적 발표에서 양극·음극 모두 건식이라고 확인했다는 보도는 2차 보도이며 원문을 직접 확인하지 못했다. (4.6절)</li>
+          <li><strong>전고체 침투율 전망:</strong> 2025년 ~0.1% → 2030년 ~4% → 2035년 ~10% 전망은 시장조사기관별 편차가 큰 예측이다. (6.1절)</li>
+          <li><strong>CATL Naxtra의 10,000 사이클·−40°C 90% 출력 유지:</strong> 업체 발표 수치이며 독립 검증 자료를 확인하지 못했다. (6.2절)</li>
+          <li><strong>EU 배터리 규제 탄소발자국·재활용 함량의 실제 적용일:</strong> 명목일(EV 2025-02-18, 산업용 2026-02-18 등)과 위임법 발효 후 경과 기간 중 늦은 날짜가 적용되는 메커니즘이 있어, 위임법 발효 시점을 확인해야 한다. (6.4절)</li>
+          <li><strong>EU 배터리 규제의 리튬 회수율 80%(2031년) 목표:</strong> 시장 분석의 인용이며, 규제 원문(EUR-Lex)으로 별도 확인이 필요하다. (6.4절)</li>
+          <li><strong>상용 전해액의 리튬이온 수송수:</strong> 업체별로 공개되지 않아 수치로 단정하지 않았다. (2.4절)</li>
+          <li><strong>업체별 열 수축·Gurley·인장강도 카탈로그 수치:</strong> 측정 조건이 달라 직접 비교가 적절하지 않다. 본문에 인용한 값은 특정 제품·특허 사례이다. (3장)</li>
+          <li><strong>LTO 25,000 사이클·10C 충전 등 제조사 사양:</strong> 특정 조건의 주장이며 셀·조건별로 달라진다. (1.4절)</li>
+          <li><strong>기가팩토리 수율·스크랩 비용 (1%p ≈ 30,000유로/일):</strong> 특정 공장·조건의 추정치이며 일반화할 수 없다. (4.7절)</li>
+          <li><strong>화성·에이징 비중 (32% vs 공장 면적 25%):</strong> 측정 기준(시간·비용·면적)이 달라 직접 비교할 수 없다. (4.4절)</li>
+        </ol>
+      </section>
+
+      <!-- ================= 출처 ================= -->
+      <section class="chapter" id="sources">
+        <div class="ch-head"><span class="ch-num">부록</span><h2>출처</h2></div>
+        <p class="ch-intro">조사일 2026-11-11 (KST). <span class="badge verified">원문 확인</span>은 원문을 직접 열어 확인한 출처, <span class="badge abstract">검색 요약</span>은 검색 결과 요약만으로 확인한 출처(원문 전문 미열람)입니다. 본문의 모든 수치는 아래 출처에 근거하며, 출처가 없는 일반적 설명은 업계 상식으로, 수치와 함께 제시된 경우에만 출처 번호를 붙였습니다.</p>
+
+        <h3>원문 확인 (verified live)</h3>
+        <ul class="src-list">
+          <li id="src-s1">
+            <div class="s-head"><span class="s-id">S1</span><span class="s-title">Chae et al., 겔 고분자전해질 리뷰 (Polymers 2023, PMC9964471)</span><span class="badge verified">원문 확인</span></div>
+            <p>고체전해질 비교표, 액체전해질 전도도 10⁻³–10⁻² S/cm, 산화물/황화물/고분자 장단점.</p>
+            <a class="src-url" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9964471/" target="_blank" rel="noopener">https://pmc.ncbi.nlm.nih.gov/articles/PMC9964471/</a>
+          </li>
+          <li id="src-s2">
+            <div class="s-head"><span class="s-id">S2</span><span class="s-title">Ziebert (KIT), 리튬이온 배터리 안전 분석 — Innovation News Network</span><span class="badge verified">원문 확인</span></div>
+            <p>열폭주 단계, 열폭주 속도 10–60 K/min, UN38.3·SAE J2464·IEC 62133·GB/T 31485, OSD/NSD/CSD.</p>
+            <a class="src-url" href="https://www.innovationnewsnetwork.com/examining-lithium-ion-battery-safety-and-how-it-can-be-enhanced/15811/" target="_blank" rel="noopener">https://www.innovationnewsnetwork.com/examining-lithium-ion-battery-safety-and-how-it-can-be-enhanced/15811/</a>
+          </li>
+          <li id="src-s3">
+            <div class="s-head"><span class="s-id">S3</span><span class="s-title">Malizia, "How to effectively test battery cells" — Cognition Energy, 2025-04-14</span><span class="badge verified">원문 확인</span></div>
+            <p>수명/성능/안전 시험 구분, HPPC·GITT·DCIR·EIS, 과충전·못 관통·단락 시험.</p>
+            <a class="src-url" href="https://www.cognition.energy/post/how-to-effectively-test-battery-cells-a-comprehensive-review" target="_blank" rel="noopener">https://www.cognition.energy/post/how-to-effectively-test-battery-cells-a-comprehensive-review</a>
+          </li>
+          <li id="src-s4">
+            <div class="s-head"><span class="s-id">S4</span><span class="s-title">Autopunditz, 세계 EV 배터리 제조사 순위 (SNE Research 인용)</span><span class="badge verified">원문 확인</span></div>
+            <p>2025년 세계 EV 배터리 탑재량 1,187 GWh(+31.7%), CATL 464.7 GWh 39.2%, BYD 194.8 GWh 16.4%, LGES 108.8 GWh 9.2%, SK온 44.5 GWh 3.7%, 파나소닉 44.2 GWh 3.7%, 삼성SDI 28.9 GWh 2.4%.</p>
+            <a class="src-url" href="https://www.autopunditz.com/post/top-ev-battery-manufacturers-world-india" target="_blank" rel="noopener">https://www.autopunditz.com/post/top-ev-battery-manufacturers-world-india</a>
+          </li>
+        </ul>
+
+        <h3>검색 요약 (search-index abstract) — 제1장 음극재</h3>
+        <ul class="src-list">
+          <li id="src-s5">
+            <div class="s-head"><span class="s-id">S5</span><span class="s-title">흑연 음극 리뷰 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>이론용량 372 mAh/g(LiC₆), 층간거리 0.335 nm, 인조흑연 흑연화 ≥2,800°C, D50 10–30 μm, 인조 350–365 mAh/g, 천연 340–360 mAh/g, ICE 인조 ≥95%.</p>
+            <a class="src-url" href="https://technology.worldbatteryhub.com/graphite-anode/" target="_blank" rel="noopener">technology.worldbatteryhub.com/graphite-anode</a> ·
+            <a class="src-url" href="https://www.aoaolab.com/new/Key-Factors-Affecting-Graphite-Anode-Performance.html" target="_blank" rel="noopener">aoaolab.com</a> ·
+            <a class="src-url" href="https://www.innovationnewsnetwork.com/125-years-synthetic-graphite-batteries/16303/" target="_blank" rel="noopener">innovationnewsnetwork.com</a>
+          </li>
+          <li id="src-s6">
+            <div class="s-head"><span class="s-id">S6</span><span class="s-title">ACS Material, "Si/C Composite Anodes"</span><span class="badge abstract">검색 요약</span></div>
+            <p>Si 이론용량 3,579 mAh/g(Li₁₅Si₄, 실온), 4,200 mAh/g는 Li₂₂Si₅·415°C, 팽창 ~280–300%, 흑연 ~10%, Si/C 650–1,200 mAh/g, 10 wt% Si 첨가 시 ~480 mAh/g.</p>
+            <a class="src-url" href="https://www.acsmaterial.com/blog-detail/sic-composites-for-battery-materials.html" target="_blank" rel="noopener">https://www.acsmaterial.com/blog-detail/sic-composites-for-battery-materials.html</a>
+          </li>
+          <li id="src-s7">
+            <div class="s-head"><span class="s-id">S7</span><span class="s-title">SiOx 음극 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>SiO 가역용량 1,200–1,600 mAh/g(범위 1,000–1,800), ICE 미개질 48–65% / 70–85% (출처별 상이), 팽창 ~120–160% (일부 160–200%), Li₂O·Li₄SiO₄ 완충.</p>
+            <a class="src-url" href="https://eureka.patsnap.com/materials/siox-anode-lib-batteries" target="_blank" rel="noopener">eureka.patsnap.com/materials/siox-anode-lib-batteries</a> ·
+            <a class="src-url" href="https://eureka.patsnap.com/materials/silicon-oxide-anode-liion" target="_blank" rel="noopener">eureka.patsnap.com/materials/silicon-oxide-anode-liion</a> ·
+            <a class="src-url" href="https://www.gminsights.com/industry-analysis/silicon-monoxide-market" target="_blank" rel="noopener">gminsights.com</a>
+          </li>
+          <li id="src-s8">
+            <div class="s-head"><span class="s-id">S8</span><span class="s-title">LTO 리뷰 (KIT/Nanomaterials 2024, 14, 1799 외)</span><span class="badge abstract">검색 요약</span></div>
+            <p>Li₄Ti₅O₁₂ 이론용량 175 mAh/g, 작동전위 ~1.55 V vs Li/Li⁺, 제로 스트레인(ΔV/V &lt;0.2%), 가스(H₂·CO₂·CO) 발생, 전자전도도 ~10⁻¹³ S/cm.</p>
+            <a class="src-url" href="https://publikationen.bibliothek.kit.edu/1000178044/156954832" target="_blank" rel="noopener">publikationen.bibliothek.kit.edu</a> ·
+            <a class="src-url" href="https://batteryswapstation.com/what-is-a-lithium-titanate-battery/" target="_blank" rel="noopener">batteryswapstation.com</a>
+          </li>
+          <li id="src-s9">
+            <div class="s-head"><span class="s-id">S9</span><span class="s-title">SEI 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>첫 사이클 비가역 손실 5–10%(흑연 셀), SEI 조성 Li₂CO₃·LiF·Li₂O·LEDC 등, 이온전도·전자절연.</p>
+            <a class="src-url" href="https://www.greenengguide.com/lithium-battery-formation-protocol-sei/" target="_blank" rel="noopener">greenengguide.com</a> ·
+            <a class="src-url" href="https://www.sciencedirect.com/topics/engineering/solid-electrolyte-interphase" target="_blank" rel="noopener">sciencedirect.com</a>
+          </li>
+          <li id="src-s10">
+            <div class="s-head"><span class="s-id">S10</span><span class="s-title">프리리튬화 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>SLMP(5–20 μm, Li₂CO₃ 코팅), SLMP 적용 시 탄소 음극 ICE 77.9%→95.4%, Li<sub>x</sub>Si 계열 ICE 99%(흑연)/94%(Si), 방법(화학·전기화학·직접접촉).</p>
+            <a class="src-url" href="https://www.sciencedirect.com/topics/materials-science/prelithiation" target="_blank" rel="noopener">sciencedirect.com</a> ·
+            <a class="src-url" href="https://eureka.patsnap.com/report-how-prelithiation-enhances-long-term-cycle-performance" target="_blank" rel="noopener">eureka.patsnap.com</a>
+          </li>
+          <li id="src-s11">
+            <div class="s-head"><span class="s-id">S11</span><span class="s-title">리튬메탈 음극 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>이론용량 3,860 mAh/g, 전위 −3.04 V vs SHE, 덴드라이트·부피변화 ~80–100%, 쿨롱효율 문제.</p>
+            <a class="src-url" href="https://eureka.patsnap.com/report-advances-in-solid-state-lithium-anode-design-for-high-energy-density" target="_blank" rel="noopener">eureka.patsnap.com</a> ·
+            <a class="src-url" href="https://d-nb.info/1371146551/34" target="_blank" rel="noopener">d-nb.info/1371146551/34</a>
+          </li>
+        </ul>
+
+        <h3>검색 요약 — 제2장 전해질·전해액</h3>
+        <ul class="src-list">
+          <li id="src-s12">
+            <div class="s-head"><span class="s-id">S12</span><span class="s-title">LiPF₆ 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>1 M 용액 전도도 ~10–10.7 mS/cm(25°C, EC/DMC), 시장점유율 90% 초과, Al 집전체 AlF₃ 부동태화, 분해 개시 ~60–80°C(~70°C), 수분 ≤20 ppm·HF ≤50 ppm, 전위창 0–4.5 V.</p>
+            <a class="src-url" href="https://www.benchchem.com/product/b025350" target="_blank" rel="noopener">benchchem.com/product/b025350</a> ·
+            <a class="src-url" href="https://www.tobmachine.com/lipf6-electrolyte-solution-for-lithium-battery_p649.html" target="_blank" rel="noopener">tobmachine.com</a> ·
+            <a class="src-url" href="https://www.smolecule.com/products/s742863" target="_blank" rel="noopener">smolecule.com/products/s742863</a>
+          </li>
+          <li id="src-s13">
+            <div class="s-head"><span class="s-id">S13</span><span class="s-title">전해액 용매 자료 (BenchChem 기술 노트)</span><span class="badge abstract">검색 요약</span></div>
+            <p>EC 고유전율·SEI 형성, 고융점·고점도라 DMC/EMC/DEC 희석, EC/DMC 9.5–11.7 mS/cm, EC/DEC 7.0–8.5, EC/EMC 8.0–11.0, PC는 흑연 공삽입·박리 문제.</p>
+            <a class="src-url" href="https://pdf.benchchem.com/133/Application_Notes_and_Protocols_Ethylene_Carbonate_as_an_Electrolyte_Solvent_for_Lithium_Ion_Batteries.pdf" target="_blank" rel="noopener">pdf.benchchem.com (EC 용매 노트)</a> ·
+            <a class="src-url" href="https://pdf.benchchem.com/25/Performance_Showdown_LiPF6_in_Carbonate_Solvent_Mixtures_for_Lithium_Ion_Batteries.pdf" target="_blank" rel="noopener">pdf.benchchem.com (LiPF₆ 용매 비교)</a>
+          </li>
+          <li id="src-s14">
+            <div class="s-head"><span class="s-id">S14</span><span class="s-title">첨가제 FEC·VC 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>1–10 wt% 사용, VC 중합성 SEI(흑연), FEC LiF 풍부 SEI(실리콘), 둘 다 1 V 이상에서 환원, FEC는 SEI 저항 증가 가능성도 보고됨.</p>
+            <a class="src-url" href="https://pdf.benchchem.com/196/Application_Notes_and_Protocols_for_the_Use_of_Cyclic_Carbonates_as_Electrolyte_Additives_in_Lithium_Ion_Batteries.pdf" target="_blank" rel="noopener">pdf.benchchem.com (첨가제 노트)</a> ·
+            <a class="src-url" href="https://iopscience.iop.org/article/10.1149/2.0581503jes/pdf" target="_blank" rel="noopener">iopscience.iop.org</a>
+          </li>
+          <li id="src-s15">
+            <div class="s-head"><span class="s-id">S15</span><span class="s-title">고체전해질 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>황화물 10⁻² S/cm(LGPS), 산화물 10⁻⁴–10⁻³ S/cm(LLZO 등), 고분자 PEO 10⁻⁷–10⁻⁵ S/cm(실온), 60–80°C 운전. S1(원문 확인)의 표와 일치.</p>
+            <a class="src-url" href="https://www.lipowergroup.com/types-sulfides-oxides-polymers/" target="_blank" rel="noopener">lipowergroup.com</a> ·
+            <a class="src-url" href="https://iestbattery.com/news/research-status-of-all-solid-state-batteries/" target="_blank" rel="noopener">iestbattery.com</a>
+          </li>
+        </ul>
+
+        <h3>검색 요약 — 제3장 분리막</h3>
+        <ul class="src-list">
+          <li id="src-s16">
+            <div class="s-head"><span class="s-id">S16</span><span class="s-title">분리막 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>PE 셧다운 ~130–135°C·용융 ~145°C, PP ~165°C, PP/PE/PP 3층, 세라믹(Al₂O₃) 코팅 2–4 μm, 200°C 수축 억제, Gurley 예시 PE 184 s/100 mL vs 코팅 250 s/100 mL. Celgard H2010 20 μm·기공률 46%·Gurley 240 s, Q20S1HX 20 μm·49%·195 s.</p>
+            <a class="src-url" href="https://youmecs.com/8-benefits-of-al2o3-ceramic-coated-battery-separator/" target="_blank" rel="noopener">youmecs.com</a> ·
+            <a class="src-url" href="https://www.thefreelibrary.com/Mechanical+Behavior+of+Lithium-Ion+Battery+Separators+under+Uniaxial...-a0793551648" target="_blank" rel="noopener">thefreelibrary.com (분리막 기계적 거동)</a>
+          </li>
+        </ul>
+
+        <h3>검색 요약 — 제4장 제조 공정</h3>
+        <ul class="src-list">
+          <li id="src-s17">
+            <div class="s-head"><span class="s-id">S17</span><span class="s-title">전극·조립 공정 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>3대 단계(전극·조립·마무리), 슬러리→슬롯다이 코팅→건조→캘린더링→슬리팅, 양극 Al·음극 Cu 집전체, 건조 과속 시 바인더 이동.</p>
+            <a class="src-url" href="https://www.xtshuoding.com/news/li-ion-cell-manufacturing-a-look-at-processes-and-equipment.html" target="_blank" rel="noopener">xtshuoding.com</a> ·
+            <a class="src-url" href="https://vectree.io/pdf/c/lithium-ion-battery-manufacturing-process" target="_blank" rel="noopener">vectree.io</a>
+          </li>
+          <li id="src-s18">
+            <div class="s-head"><span class="s-id">S18</span><span class="s-title">VDMA, "Production Process of a Lithium-Ion Battery Cell" 2026</span><span class="badge abstract">검색 요약</span></div>
+            <p>노칭·와인딩(젤리롤)·스태킹(최대 120층), 원통·각형·파우치 정의.</p>
+            <a class="src-url" href="https://www.vdma.eu/documents/34570/35405938/Production_Process_of_a_Lithium-Ion_Battery_Cell_2026.pdf" target="_blank" rel="noopener">https://www.vdma.eu/documents/34570/35405938/Production_Process_of_a_Lithium-Ion_Battery_Cell_2026.pdf</a>
+          </li>
+          <li id="src-s19">
+            <div class="s-head"><span class="s-id">S19</span><span class="s-title">화성·에이징 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>화성 C/20–C/10, 2–5 사이클, 파우치 디개싱(가스백), 에이징 최대 3주, 화성+에이징 3일–3주, 전체 공정의 ~32% / 공장 면적 최대 ~25% (출처별 상이, 본문 [미확정] 병기).</p>
+            <a class="src-url" href="https://www.batterydesign.net/manufacture/cell-manufacturing/battery-cell-manufacturing-process/formation-aging/" target="_blank" rel="noopener">batterydesign.net</a> ·
+            <a class="src-url" href="https://www.cell.com/joule/fulltext/S2542-4351(19)30532-X" target="_blank" rel="noopener">cell.com (Joule)</a> ·
+            <a class="src-url" href="https://www.petromineralscorp.com/blogs-li-ion-cell-manufacturing-a-look-at-processes-and.html" target="_blank" rel="noopener">petromineralscorp.com</a>
+          </li>
+          <li id="src-s20">
+            <div class="s-head"><span class="s-id">S20</span><span class="s-title">건식 전극 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>Maxwell/테슬라 PTFE 피브릴화, 무용매, 후막 &gt;200 μm 가능(습식 &lt;100 μm 한계 주장), 비용 절감 주장 18–56%로 출처별 큰 편차([미확정]).</p>
+            <a class="src-url" href="https://iestbattery.com/case/exploring-dry-electrode-process-technology/" target="_blank" rel="noopener">iestbattery.com</a> ·
+            <a class="src-url" href="https://www.negupmachine.com/news/dry-electrode-manufacturing-2026" target="_blank" rel="noopener">negupmachine.com</a>
+          </li>
+          <li id="src-s21">
+            <div class="s-head"><span class="s-id">S21</span><span class="s-title">수율·불량 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>초기 스크랩 15–30%(1년차), 정상 94–96%(Tier 1), 코팅이 최대 불량 기여, 버·정렬불량·용접불량, 전극 정렬불량 시 용량유지율 95%→80% 사례(연구 인용).</p>
+            <a class="src-url" href="https://www.xdage.com/business-simulations/battery-gigafactory-calculator/" target="_blank" rel="noopener">xdage.com</a> ·
+            <a class="src-url" href="https://www.theleansuite.com/industries/batteries-and-energy-storage/lean-playbook" target="_blank" rel="noopener">theleansuite.com</a> ·
+            <a class="src-url" href="https://www.metheion.com/expertise/energy-storage/battery-production" target="_blank" rel="noopener">metheion.com</a>
+          </li>
+        </ul>
+
+        <h3>검색 요약 — 제5장 셀 평가·안전</h3>
+        <ul class="src-list">
+          <li id="src-s22">
+            <div class="s-head"><span class="s-id">S22</span><span class="s-title">평가 지표 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>에너지밀도 Wh/kg·Wh/L, 출력밀도 W/kg·W/L, C-rate=I/Q, 1C=1시간, 상용 EV 셀 ~260 Wh/kg·~690 Wh/L(출처 주장).</p>
+            <a class="src-url" href="https://www.batterypowertips.com/what-to-consider-when-evaluating-battery-performance-faq/" target="_blank" rel="noopener">batterypowertips.com</a> ·
+            <a class="src-url" href="https://en.chipsourcetek.com/Technology/4097.html" target="_blank" rel="noopener">en.chipsourcetek.com</a>
+          </li>
+          <li id="src-s23">
+            <div class="s-head"><span class="s-id">S23</span><span class="s-title">EIS·DCIR·SOC/SOH 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>EIS 10 mHz–10 kHz, Nyquist, DCIR 펄스법, HPPC 30 s 펄스·최대 3C, SOH=현재용량/정격용량, 수명종료 80%(EV 70–80%). S3(원문 확인) 포함.</p>
+            <a class="src-url" href="https://en-kw.zhongxitesting.com/Automotive-Battery-Aging-Test-Analysis-Methodologies-Standards-and-Evaluation.html" target="_blank" rel="noopener">en-kw.zhongxitesting.com</a> ·
+            <a class="src-url" href="https://www.cognition.energy/post/how-to-effectively-test-battery-cells-a-comprehensive-review" target="_blank" rel="noopener">cognition.energy</a>
+          </li>
+          <li id="src-s24">
+            <div class="s-head"><span class="s-id">S24</span><span class="s-title">열폭주 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>SEI 분해 ~90–120°C, 분리막 용융 ~130–160°C, 양극 산소 방출 200°C 이상, KIT 측정 열폭주 속도 10–60 K/min(S2 원문 확인).</p>
+            <a class="src-url" href="https://en-fi.zhongxitesting.com/Thermal-Runaway-Testing-for-New-Energy-Vehicle-Batteries-Standards-Methods-and-Requirements.html" target="_blank" rel="noopener">en-fi.zhongxitesting.com</a> ·
+            <a class="src-url" href="https://www.billywu.xyz/battery-safety" target="_blank" rel="noopener">billywu.xyz/battery-safety</a>
+          </li>
+          <li id="src-s25">
+            <div class="s-head"><span class="s-id">S25</span><span class="s-title">BMS 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>4대 기능(모니터링·보호·추정·밸런싱), 패시브 밸런싱 저항 방전, 액티브 밸런싱 인덕터·DC-DC(효율 85–95% 주장), 과충전 시 리튬 플레이팅, 과방전 시 Cu 용해.</p>
+            <a class="src-url" href="https://en.wikipedia.org/wiki/Battery_management_system" target="_blank" rel="noopener">en.wikipedia.org/wiki/Battery_management_system</a> ·
+            <a class="src-url" href="https://skill-lync.com/blogs/how-does-a-battery-management-system-bms-work" target="_blank" rel="noopener">skill-lync.com</a> ·
+            <a class="src-url" href="https://www.evpulse.co.in/blog/your-ev-has-a-brain-its-called-the-bms" target="_blank" rel="noopener">evpulse.co.in</a>
+          </li>
+          <li id="src-s26">
+            <div class="s-head"><span class="s-id">S26</span><span class="s-title">시험 규격 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>UN38.3 T1–T8(고도 11.6 kPa·6시간, 열 −40~72°C, 진동·충격, 외부단락 57°C·케이스 170°C 이하, 충격·과충전·강제방전), IEC 62660-1/-2/-3, GB/T 31484·31485·31486, GB 38031-2020/2025.</p>
+            <a class="src-url" href="https://leap.hiitio.com/ev-battery-pack-certification-guide-un38-3-iec-62660-iso-26262-explained/" target="_blank" rel="noopener">leap.hiitio.com</a> ·
+            <a class="src-url" href="https://www.eurolab.net/en/sektorel/batarya-testleri/un-38-3-lityum-pil-test-gereksinimleri/" target="_blank" rel="noopener">eurolab.net</a> ·
+            <a class="src-url" href="https://www.dlp-poland.com/en/un383-tests-for-lithium-batteries" target="_blank" rel="noopener">dlp-poland.com</a>
+          </li>
+        </ul>
+
+        <h3>검색 요약 — 제6장 차세대·재활용·시장</h3>
+        <ul class="src-list">
+          <li id="src-s27">
+            <div class="s-head"><span class="s-id">S27</span><span class="s-title">전고체 전지 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>Toyota 2026 파일럿·2027–28 Lexus, Samsung SDI 2027 양산 목표, Nissan 요코하마 파일럿 2025~, 대량 상용화 2030 전후 전망이 우세, 침투율 2025 ~0.1%→2030 ~4% 전망([미확정] 예측).</p>
+            <a class="src-url" href="https://unteachablecourses.com/solid-state-batteries-2026/" target="_blank" rel="noopener">unteachablecourses.com</a> ·
+            <a class="src-url" href="https://www.exoberg.com/2026/07/solid-state-batteries-next-revolution.html" target="_blank" rel="noopener">exoberg.com</a> ·
+            <a class="src-url" href="https://www.neware.net/news/sulfide-solid-state-battery-analysis/230/206.html" target="_blank" rel="noopener">neware.net</a>
+          </li>
+          <li id="src-s28">
+            <div class="s-head"><span class="s-id">S28</span><span class="s-title">나트륨이온·리튬황 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>Na-ion 120–160 Wh/kg, CATL 1세대 160 Wh/kg·Naxtra 175 Wh/kg·2세대 200 Wh/kg 초과 목표, Li-S 이론 500–600 Wh/kg급(실용 350–600), 폴리설파이드 셔틀, 사이클 수백 회.</p>
+            <a class="src-url" href="https://ts2.tech/en/beyond-lithium-ion-sodium-ion-vs-solid-state-vs-lithium-sulfur-who-wins-the-next-battery-race/" target="_blank" rel="noopener">ts2.tech</a> ·
+            <a class="src-url" href="https://www.echoing.pro/posts/beyond-lithium-ion-the-next-generation-of-battery-technologies-shaping-our-future" target="_blank" rel="noopener">echoing.pro</a>
+          </li>
+          <li id="src-s29">
+            <div class="s-head"><span class="s-id">S29</span><span class="s-title">재활용 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>건식(용융 1,200–1,450°C, Li 슬래그 손실), 습식(산 침출, Li 85–95%·Co 95–99% 회수 주장), 직접 재활용(결정구조 유지), 블랙매스.</p>
+            <a class="src-url" href="https://www.greenengguide.com/black-mass-recycling/" target="_blank" rel="noopener">greenengguide.com/black-mass-recycling</a> ·
+            <a class="src-url" href="https://scienmag.com/toy-lithium-battery-waste-review-finds-recycling-data-gaps-and-collection-failures/" target="_blank" rel="noopener">scienmag.com</a>
+          </li>
+          <li id="src-s30">
+            <div class="s-head"><span class="s-id">S30</span><span class="s-title">EU 배터리 규제 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>Regulation (EU) 2023/1542, 2023-08-17 발효, 배터리 여권 2027-02-18(2 kWh 초과 산업·EV·LMT), 재활용 함량 2031년 Co 16%·Li 6%·Ni 6%·Pb 85%, 2036년 Co 26%·Li 12%·Ni 15%·Pb 85%, 실사 2027-08-18.</p>
+            <a class="src-url" href="https://traceable.digital/regulatory/eu-battery-regulation-2023-1542/" target="_blank" rel="noopener">traceable.digital</a> ·
+            <a class="src-url" href="https://www.roypow.com/blog/eu-battery-regulation/" target="_blank" rel="noopener">roypow.com</a> ·
+            <a class="src-url" href="https://www.arianee.com/en/regulation/battery-pass" target="_blank" rel="noopener">arianee.com</a>
+          </li>
+          <li id="src-s31">
+            <div class="s-head"><span class="s-id">S31</span><span class="s-title">공급망 자료 (IEA 2025)</span><span class="badge abstract">검색 요약</span></div>
+            <p>중국 Li·Co 정련 ~70–75%, 배터리급 흑연 정련 &gt;90%, DRC 코발트 채굴 ~76%(2024, USGS), 인도네시아 니켈.</p>
+            <a class="src-url" href="http://umatechnology.org/what-are-critical-materials-and-why-does-china-dominate-their-supply-chains/" target="_blank" rel="noopener">umatechnology.org</a> ·
+            <a class="src-url" href="https://www.isi.fraunhofer.de/en/blog/themen/batterie-update/lithium-ionen-batterien-rohstoffe-quellen-weltweit-globaler-markt.html" target="_blank" rel="noopener">isi.fraunhofer.de</a>
+          </li>
+          <li id="src-s32">
+            <div class="s-head"><span class="s-id">S32</span><span class="s-title">주요 업체 동향 자료</span><span class="badge abstract">검색 요약</span></div>
+            <p>2025년 SNE Research 수치(S4와 동일), CATL Shenxing·Qilin·Naxtra, LGES 46시리즈·ESS 전환, Samsung SDI 전고체 2027, SK온 NCM9, Panasonic 2170/4680·캔자스, BYD 블레이드 LFP·수직계열화.</p>
+            <a class="src-url" href="https://github.com/daryllgomas/bigpic-markets/blob/HEAD/research/energy-storage/02_Battery_Manufacturers.md" target="_blank" rel="noopener">github.com/daryllgomas/bigpic-markets</a> ·
+            <a class="src-url" href="https://www.evemall.eu/selection-guide/top-10-ev-battery-manufacturers-2026-2027" target="_blank" rel="noopener">evemall.eu</a>
+          </li>
+        </ul>
+
+        <div class="callout cross">
+          <p class="co-title">참고 — 1탄과의 범위 구분</p>
+          <p>양극재 심화(NCM 소성·결정구조·양이온 혼합), 화학계 지도, 열화 메커니즘 상세, 산업 동향 개요, 차세대 쟁점 개요는 1탄 범위이므로 이 공간에서는 한 줄 교차 참조만 했습니다.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p>이 페이지는 2026-11-11 조사 보고서를 지식 공간 형태로 옮긴 것입니다. 수치는 조사 시점 기준이며, [미확정] 항목과 출처 구분(원문 확인/검색 요약)은 보고서의 표기를 그대로 따릅니다.</p>
+      </footer>
+    </main>
+
+    <button class="to-top" id="toTop" aria-label="맨 위로">↑</button>
+
+    <script>
+      (function () {
+        // Mobile table header labels: copy thead text into each cell.
+        document.querySelectorAll("table").forEach(function (table) {
+          var heads = Array.prototype.map.call(
+            table.querySelectorAll("thead th"),
+            function (th) { return th.textContent.trim(); }
+          );
+          if (!heads.length) return;
+          table.querySelectorAll("tbody tr").forEach(function (row) {
+            Array.prototype.forEach.call(row.children, function (td, i) {
+              if (heads[i]) td.setAttribute("data-th", heads[i]);
+            });
+          });
+        });
+
+        // Scroll-spy for the chapter nav.
+        var links = {};
+        document.querySelectorAll(".toc a[data-spy]").forEach(function (a) {
+          links[a.getAttribute("data-spy")] = a;
+        });
+        var spy = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            Object.keys(links).forEach(function (k) { links[k].classList.remove("active"); });
+            var link = links[e.target.id];
+            if (link) link.classList.add("active");
+          });
+        }, { rootMargin: "-20% 0px -70% 0px" });
+        ["ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "glossary", "uncertain", "sources"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) spy.observe(el);
+        });
+
+        // Glossary search filter.
+        var input = document.getElementById("glossSearch");
+        var terms = Array.prototype.slice.call(document.querySelectorAll("#glossGrid .term"));
+        var count = document.getElementById("glossCount");
+        var empty = document.getElementById("glossEmpty");
+        var total = terms.length;
+        input.addEventListener("input", function () {
+          var q = input.value.trim().toLowerCase();
+          var shown = 0;
+          terms.forEach(function (t) {
+            var hit = !q || t.textContent.toLowerCase().indexOf(q) !== -1;
+            t.classList.toggle("hidden", !hit);
+            if (hit) shown++;
+          });
+          count.textContent = q ? (shown + "개 / 전체 " + total + "개") : (total + "개 용어");
+          empty.style.display = shown === 0 ? "block" : "none";
+        });
+
+        // Back to top.
+        var toTop = document.getElementById("toTop");
+        window.addEventListener("scroll", function () {
+          toTop.classList.toggle("show", window.scrollY > 900);
+        }, { passive: true });
+        toTop.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      })();
+    </script>
+  </body>
+</html>

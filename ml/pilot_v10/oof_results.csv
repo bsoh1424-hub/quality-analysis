@@ -1,0 +1,25 @@
+model,target,r2
+(a) RF hold_mean only,grain_size_nm,0.5411
+(b) RF 21 features,grain_size_nm,0.6472
+(c) RF 21+5 new,grain_size_nm,0.661
+(d) MLP 21+5 new,grain_size_nm,0.462
+(e1) CNN temp-only,grain_size_nm,0.645
+(e2) CNN temp+o2+speed,grain_size_nm,0.6215
+(a) RF hold_mean only,pre_mill_d50_um,0.6589
+(b) RF 21 features,pre_mill_d50_um,0.7521
+(c) RF 21+5 new,pre_mill_d50_um,0.7708
+(d) MLP 21+5 new,pre_mill_d50_um,0.6227
+(e1) CNN temp-only,pre_mill_d50_um,0.7358
+(e2) CNN temp+o2+speed,pre_mill_d50_um,0.7136
+(a) RF hold_mean only,d50_um,0.097
+(b) RF 21 features,d50_um,0.5889
+(c) RF 21+5 new,d50_um,0.5963
+(d) MLP 21+5 new,d50_um,0.4105
+(e1) CNN temp-only,d50_um,0.3531
+(e2) CNN temp+o2+speed,d50_um,0.3333
+(a) RF hold_mean only,ex_li_ppm,-0.3565
+(b) RF 21 features,ex_li_ppm,0.9525
+(c) RF 21+5 new,ex_li_ppm,0.9522
+(d) MLP 21+5 new,ex_li_ppm,0.9336
+(e1) CNN temp-only,ex_li_ppm,0.0419
+(e2) CNN temp+o2+speed,ex_li_ppm,0.0041

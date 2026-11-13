@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>NCM 품질 규격 문헌 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f5; --surface:#ffffff; --surface2:#eef2f0; --ink:#14201c; --muted:#5b6b66; --line:#d8e0dc;
+  --teal:#0f766e; --teal-soft:#e0f2ef; --amber:#b45309; --amber-soft:#fef3c7; --red:#b42318; --red-soft:#fef2f2;
+  --green:#027a48; --green-soft:#ecfdf3; --navy:#17324f;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0e1513; --surface:#16201d; --surface2:#1c2a26; --ink:#e6efec; --muted:#9db0a9; --line:#2a3a35;
+    --teal:#2dd4bf; --teal-soft:#12332e; --amber:#fbbf24; --amber-soft:#33270e; --red:#fda29b; --red-soft:#3a1a17;
+    --green:#32d583; --green-soft:#0f2e1f; --navy:#7fb0e6; color-scheme:dark; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:15.5px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px;word-break:break-all}
+h1,h2,h3{line-height:1.25;letter-spacing:-.02em}
+h2{font-size:26px;margin:0 0 8px}
+h3{font-size:17px;margin:22px 0 8px}
+p{margin:8px 0}
+.small{font-size:13px;color:var(--muted)}
+/* hero */
+.hero{padding:38px 0 26px;border-bottom:2px solid var(--ink)}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+.hero h1{font-size:clamp(30px,5.4vw,46px);font-weight:900;margin:10px 0 12px;max-width:16em}
+.hero .lead{font-size:17px;max-width:44em;color:var(--ink)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px}
+.chip b{color:var(--teal)}
+/* decision strip */
+.decision{margin:22px 0 0;background:var(--navy);color:#fff;border-radius:14px;padding:20px 22px}
+@media (prefers-color-scheme:dark){.decision{background:#13293f}}
+.decision h2{color:#fff;font-size:19px;margin:0 0 6px}
+.decision p{color:#cfe0f2;margin:0 0 14px;font-size:14px}
+.decision-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.dcell{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px}
+.dcell .lab{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#9fc3ea;text-transform:uppercase}
+.dcell .val{font-size:20px;font-weight:900;margin:3px 0 2px}
+.dcell .sub{font-size:12px;color:#cfe0f2;line-height:1.45}
+@media(max-width:860px){.decision-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.decision-grid{grid-template-columns:1fr}}
+/* sections */
+section{padding:34px 0 6px;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;gap:14px;align-items:flex-start}
+.sec-num{flex:0 0 auto;width:38px;height:38px;border-radius:9px;background:var(--teal);color:#fff;font-weight:900;display:grid;place-items:center;font-size:17px;margin-top:2px}
+.sec-head p{color:var(--muted);margin:2px 0 0;max-width:46em}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+@media(max-width:720px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin-top:0}
+.spec-big{font-size:32px;font-weight:900;letter-spacing:-.03em;line-height:1.1}
+.spec-big span{font-size:15px;font-weight:700;color:var(--muted)}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;letter-spacing:.03em}
+.b-pass{background:var(--green-soft);color:var(--green)} .b-warn{background:var(--amber-soft);color:var(--amber)} .b-fail{background:var(--red-soft);color:var(--red)} .b-info{background:var(--teal-soft);color:var(--teal)}
+.gauge{margin:14px 0 6px}
+.gauge-track{position:relative;height:14px;border-radius:999px;overflow:hidden;display:flex}
+.g-fail{flex:0 0 22%;background:#f04438}.g-warn{flex:0 0 18%;background:#f79009}.g-pass{flex:1;background:#12b76a}
+.gauge-labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:5px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0;font-size:14px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--surface2);font-size:12.5px;letter-spacing:.02em}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){
+  table,thead,tbody,tr,td,th{display:block}
+  thead{display:none}
+  tr{border-bottom:2px solid var(--line);padding:6px 0}
+  td{border-bottom:none;padding:5px 12px}
+  td.num{text-align:left}
+  td::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em}
+}
+.callout{border-radius:12px;padding:16px 18px;margin:16px 0;font-size:14.5px}
+.callout.warn{background:var(--amber-soft);border:1px solid var(--amber)}
+.callout.teal{background:var(--teal-soft);border:1px solid var(--teal)}
+.callout.red{background:var(--red-soft);border:1px solid var(--red)}
+.callout b.t{display:block;font-size:13px;letter-spacing:.05em;margin-bottom:4px}
+ul.tight{margin:8px 0;padding-left:20px} ul.tight li{margin:5px 0}
+/* DOE */
+.doe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
+@media(max-width:640px){.doe{grid-template-columns:repeat(2,1fr)}}
+.doe .lv{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:10px;padding:14px;text-align:center}
+.doe .lv.center{border-top-color:var(--amber);background:var(--amber-soft)}
+.doe .lv .v{font-size:24px;font-weight:900}
+.doe .lv .d{font-size:12px;color:var(--muted)}
+/* simulator */
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:720px){.sim-grid{grid-template-columns:1fr}}
+label.sl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+label.sl output{float:right;color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.verdict{border-radius:10px;padding:14px 16px;font-weight:700;text-align:center;font-size:16px}
+.verdict.pass{background:var(--green-soft);color:var(--green)} .verdict.warn{background:var(--amber-soft);color:var(--amber)} .verdict.fail{background:var(--red-soft);color:var(--red)}
+.checklist{list-style:none;margin:12px 0;padding:0}
+.checklist li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:8px 0;display:flex;gap:12px}
+.checklist .n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--teal-soft);color:var(--teal);font-weight:900;display:grid;place-items:center;font-size:13px}
+footer{padding-top:26px}
+.src{font-size:13px;color:var(--muted)} .src li{margin:7px 0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+summary{font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">MES v11 · DB 재생성 전 규격 결정 자료</div>
+  <h1>NCM 품질 규격, 문헌으로 다시 정했습니다</h1>
+  <p class="lead">빠져 있던 <b>Cation mixing</b>과 <b>수분</b>을 새로 넣고, 하나로 뭉쳐 있던 <b>잔류리튬을 Li<sub>2</sub>CO<sub>3</sub>와 LiOH로 분리</b>했습니다. DOE의 Li/Me비는 문헌 최적 구간인 <b>1.02–1.04</b>로 좁혔습니다. 아래 값은 전부 2026-11-10에 논문·특허·제조사 데이터시트를 직접 확인한 문헌값이며, 출처를 항목마다 붙였습니다.</p>
+  <div class="meta">
+    <span class="chip">조사일 <b>2026-11-10</b></span>
+    <span class="chip">기준 소재 <b>NCM811 중심</b> (622·고Ni 병기)</span>
+    <span class="chip">단위 <b>1 wt% = 10,000 ppm</b></span>
+    <span class="chip">용도 <b>가상 MES 생성기(v11) 규격 인코딩</b></span>
+  </div>
+
+  <div class="decision" role="region" aria-label="생성기 권장 설정 요약">
+    <h2>결론 먼저 — 생성기에 넣을 값</h2>
+    <p>이 표가 이 문서의 결론입니다. 세부 근거와 출처는 아래 섹션에 있습니다. 잔류리튬 상한의 최종 확정은 이 표를 보고 결정하는 단계가 남았습니다(§6).</p>
+    <div class="decision-grid">
+      <div class="dcell"><div class="lab">Cation mixing · I(003)/I(104)</div><div class="val">평균 1.5–1.6</div><div class="sub">합격 &gt; 1.2 · 경고 1.2–1.35 · 불합격 &lt; 1.2</div></div>
+      <div class="dcell"><div class="lab">Cation mixing · Ni in Li층</div><div class="val">평균 ~3%</div><div class="sub">경고 &gt; 4% · 불합격 &gt; 5–6%</div></div>
+      <div class="dcell"><div class="lab">수분 (Karl Fischer)</div><div class="val">평균 ~200 ppm</div><div class="sub">규격 상한 300 ppm · 초과 = 불합격 (규격 이탈은 무조건 불량)</div></div>
+      <div class="dcell"><div class="lab">Li/Me 몰비 (투입)</div><div class="val">1.03 중심</div><div class="sub">DOE 1.020–1.040, 5수준 · 경고 &lt;1.00 또는 &gt;1.05</div></div>
+      <div class="dcell"><div class="lab">잔류리튬 (분리)</div><div class="val">각 1,500 ppm</div><div class="sub">Li<sub>2</sub>CO<sub>3</sub> 상한 2,000–3,000 · LiOH 상한 2,000–4,000 ppm</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- 1 Cation mixing -->
+<section id="cation">
+  <div class="sec-head"><div class="sec-num">1</div><div>
+    <h2>Cation mixing — 없던 항목을 새로 추가</h2>
+    <p>지금까지 불량 유형 이름(XRD_CATION_MIXING)으로만 존재하던 항목을, 실제 측정 지표 두 개로 규격화합니다. XRD 강도비와 Rietveld 점유율은 서로 1:1로 환산되지 않으므로 <b>독립 게이트 두 개</b>로 둡니다.</p>
+  </div></div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="badge b-info">XRD 지표</span>
+      <h3>I(003) / I(104) 강도비</h3>
+      <div class="spec-big">1.5–1.6 <span>생성기 평균</span></div>
+      <p>정상 범위 <b>1.2–1.9</b>. 잘 만든 NCM811(최적 소성 ~850&nbsp;°C)은 보통 1.6–1.9, NCM622는 1.5–2.0까지도 나옵니다.</p>
+      <div class="gauge" aria-hidden="true"><div class="gauge-track"><div class="g-fail"></div><div class="g-warn"></div><div class="g-pass"></div></div>
+      <div class="gauge-labels"><span>&lt; 1.2 불합격</span><span>1.2–1.35 경고</span><span>&gt; 1.35 정상</span></div></div>
+      <p class="small">1.2 임계값은 출처 간 합의 수준입니다 — Thermo Fisher AN-41508, Kim et al. <i>Nanomaterials</i> 2022, RSC Adv. 2022, MDPI 단결정 NCM622 논문들이 모두 같은 선을 씁니다. 소성온도별 실측(NCM811): 700&nbsp;°C 1.19 → 750&nbsp;°C 1.34 → 800&nbsp;°C 1.60 → 850&nbsp;°C 1.81 → 900&nbsp;°C 1.91.</p>
+    </div>
+    <div class="card">
+      <span class="badge b-info">Rietveld 지표</span>
+      <h3>Li층 내 Ni 점유율 (g<sub>Ni</sub>)</h3>
+      <div class="spec-big">~3% <span>생성기 평균</span></div>
+      <p>정상 범위 <b>1.5–5%</b>. 보조 확인 지표로 <b>c/a &gt; 4.9</b>를 함께 봅니다.</p>
+      <p><span class="badge b-warn">경고 &gt; 4%</span> &nbsp;<span class="badge b-fail">불합격 &gt; 5–6%</span></p>
+      <p class="small">근거는 Savina &amp; Abakumov, <i>Heliyon</i> 2023 — NCM811 논문 548편·951개 기록 메타분석. g<sub>Ni</sub> 3–4%까지는 용량 저하가 작지만, percolation 임계(~4%)를 넘고 5–6%에서 꺾이는 지점(kink)이 나타나며 용량이 급격히 떨어집니다. Thermo Fisher 예시 시료는 3.6%, NCM622 실측은 2.0%였습니다.</p>
+    </div>
+  </div>
+
+  <div class="callout warn"><b class="t">⚠ 두 지표를 억지로 연결하지 말 것</b>
+  Thermo Fisher 기준(“I &gt; 1.2이고 c/a &gt; 4.9이면 mixing &lt; 2%”)과 메타분석(“3–4%가 정상·소량”)은 같은 숫자가 아닙니다. I비는 간접 프록시, g<sub>Ni</sub>는 직접 점유율이라 실험실마다 대응이 다릅니다. <i>Nature Communications</i> 2024 부록은 문헌 antisite 값이 2.14–8.76%에 걸쳐 있다고 정리합니다. 생성기에서는 <b>I &gt; 1.2를 pass/fail 게이트</b>로, <b>g<sub>Ni</sub> ~3%(경고 4%, 불합격 5–6%)를 별도 게이트</b>로 인코딩하세요.</div>
+</section>
+
+<!-- 2 Moisture -->
+<section id="moisture">
+  <div class="sec-head"><div class="sec-num">2</div><div>
+    <h2>수분 — 상한 300 ppm, 단 “투입”이 아니라 “노출”</h2>
+    <p>요청하신 상한 300 ppm은 실제 규격으로 확인됐습니다. 다만 메커니즘 정정이 먼저입니다. 공정에는 외부 습기를 투입하는 단계가 없습니다.</p>
+  </div></div>
+
+  <div class="callout red"><b class="t">정정 — MOISTURE_DOSE라는 개념 자체가 틀렸습니다</b>
+  수분을 재는 이유는 <b>투입 과정에서 전구체 + 수산화리튬 혼합품이 대기 수분에 얼마나 노출됐는지</b>를 확인하기 위해서입니다. LiOH는 흡습성이 강해 대기 중 수분과 CO<sub>2</sub>를 쉽게 흡수합니다(BenchChem 배터리급 LiOH 가이드). LiOH·H<sub>2</sub>O는 개봉 후 수 주 만에 유효 LiOH 함량이 1–2% 떨어질 수 있습니다(MFG Calcs, 2026-07-02). 그래서 생성기의 구동 변수는 “습도 도즈”가 아니라 <b>투입·취급 단계의 주변 상대습도(또는 노점) × 노출 시간</b>이어야 하고, Karl Fischer 수분(ppm)은 그 <b>결과값</b>입니다. v10의 뒤쪽 존(29–32존) 습도 기반 모델링도 투입 단계 노출 기준으로 다시 봐야 합니다.</div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="badge b-pass">규격 확정</span>
+      <h3>완제품 분말 수분 (Karl Fischer)</h3>
+      <div class="spec-big">≤ 300 <span>ppm 상한</span></div>
+      <p>신선한 분말의 전형값은 <b>100–300 ppm, 평균 ~200 ppm</b>. 인코딩은 사용자 확정 원칙을 따릅니다: <b>합격 ≤ 300 ppm · 300 초과 = 불합격</b>. σ 기준 경고와 무관하게 규격을 벗어나면 불량으로 판정합니다. (문헌이 제안한 “경고 300–500 · 불합격 &gt;500–600”의 2단계안은 아래 이견으로만 남기고, 인코딩에는 쓰지 않습니다.)</p>
+      <p class="small">300 ppm 근거: EP 4050683 B1(Ni ≥ 60 mol% NCM, ALD 전 수분 “300 ppm 이하”), 미국 특허출원 20250115489(실시예 ≤300 ppm, 비교예 642–1,027 ppm), 고Ni 양극재 시장보고서의 “moisture &lt;300 ppm”(2차 자료, 보조 근거). 측정법은 coulometric Karl Fischer가 데이터시트 표준입니다(Xwell·TOB·Kintek).</p>
+    </div>
+    <div class="card">
+      <span class="badge b-warn">주의 — 300은 엄격한 쪽</span>
+      <h3>다른 제조사 상한도 존재합니다</h3>
+      <div class="spec-big">400–600 <span>ppm (완화된 상한들)</span></div>
+      <p>같은 양인데도 Watson NCM811 ≤400 ppm, MTI 단결정 NCM811 ≤500 ppm(전형값 281 ppm), TOB NCM811-C ≤600 ppm으로 제조사마다 다릅니다. 실제 출하품 중에도 Xwell 코팅 단결정 NCM811 450.4 ppm 같은 300 초과 사례가 있습니다.</p>
+      <p class="small">즉 300 ppm을 불합격선으로 쓰면 실제 몇몇 제조사보다 엄격해지는 것은 사실입니다. 그럼에도 이 문서의 인코딩은 사용자 확정값 <b>300 ppm을 규격 상한이자 불합격선</b>으로 통일합니다 — 규격에서 벗어나면 무조건 불량이라는 원칙이 문헌의 완화된 관행보다 우선합니다. 400–600 ppm 상한은 “다른 제조사가 쓰는 값”이라는 참고 정보로만 남깁니다.</p>
+    </div>
+  </div>
+
+  <div class="callout warn"><b class="t">범위 함정 — 300 ppm이 가리키는 물이 무엇인가</b>
+  LiOH·H<sub>2</sub>O의 결정수는 약 43 wt%(18.0 / 41.96)입니다. 따라서 300 ppm은 전구체 + LiOH·H<sub>2</sub>O 혼합품의 <b>총 수분일 수 없습니다</b>. 이 숫자는 소성·건조된 완제품 분말의 <b>자유·흡착 수분(Karl Fischer)</b>이거나, 투입 단계에 붙인다면 ~450–500&nbsp;°C 예소성에서 LiOH·H<sub>2</sub>O가 탈수되기 전 혼합품이 노출로 <b>추가로 흡수한 자유수분 증가분</b>입니다. 생성기 변수명을 “free moisture, Karl Fischer, ppm”으로 명시해야 물리적으로 모순이 없습니다. 노출 반응은 빠릅니다 — NCM111 노화 연구에서 20&nbsp;°C/50% RH 48시간 노출 시 1,270 ppm, 열처리 후 250 ppm, 재노출 시 2,576 ppm이었습니다.</div>
+
+  <p class="small">미해결: 투입 단계 혼합품 전용의 “RH별 시간당 수분 흡수율(ppm/h)”을 제시한 출처는 찾지 못했습니다. 노출 메커니즘·시간 스케일(분–시간)·최종 수분값은 완제품/전극 기준으로 문서화돼 있으나, 투입 단계 전달함수는 공장 자체 RH·노출시간 로그로 보정해야 하는 <b>플랜트 고유 파라미터</b>로 두는 것이 맞습니다.</p>
+</section>
+
+<!-- 3 Residual lithium -->
+<section id="residual">
+  <div class="sec-head"><div class="sec-num">3</div><div>
+    <h2>잔류리튬 — Li<sub>2</sub>CO<sub>3</sub>와 LiOH를 각각 나눕니다</h2>
+    <p>통합 잔류리튬 하나로는 상한을 정할 수 없는 이유가 문헌에서 그대로 드러납니다. 두 성분의 전형값도, 상한도, 시간에 따른 움직임도 다릅니다.</p>
+  </div></div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="badge b-info">성분 ①</span>
+      <h3>탄산리튬 Li<sub>2</sub>CO<sub>3</sub></h3>
+      <div class="spec-big">1,500 <span>ppm 평균 (0.15 wt%)</span></div>
+      <p>전형 범위 <b>900–2,600 ppm</b> (0.09–0.26 wt%)<br>상한 규격 후보 <b>2,000–3,000 ppm</b> (0.20–0.30 wt%)</p>
+      <p class="small">공기 노출이 길어질수록 <b>증가</b>하는 쪽입니다. LiOH가 CO<sub>2</sub>와 반응해 Li<sub>2</sub>CO<sub>3</sub>로 전환되기 때문입니다(Chen et al. 2019 Fig. 7; Jung et al. 2018 — NCM811 1년 보관 시 표면층 ~10 nm, 대부분 탄산염).</p>
+    </div>
+    <div class="card">
+      <span class="badge b-info">성분 ②</span>
+      <h3>수산화리튬 LiOH</h3>
+      <div class="spec-big">1,500 <span>ppm 평균 (0.15 wt%)</span></div>
+      <p>전형 범위 <b>900–3,500 ppm</b> (0.09–0.35 wt%)<br>상한 규격 후보 <b>2,000–4,000 ppm</b> (0.20–0.40 wt%)</p>
+      <p class="small">고Ni일수록 전형값이 높습니다 — Easpring NCM83/88 응집체는 LiOH 0.33/0.35 wt%(3,300/3,500 ppm)가 전형값이라, 상한을 3,000으로 잡으면 정상품이 걸립니다. 공기 노출 시에는 Li가 계속 빠져나오면서 LiOH가 줄고 Li<sub>2</sub>CO<sub>3</sub>가 늘어나는 방향으로 움직입니다.</p>
+    </div>
+  </div>
+
+  <h3>출처별 실측·규격 대조 (화합물 질량 기준 ppm)</h3>
+  <table>
+    <thead><tr><th>출처</th><th>소재</th><th class="num">Li<sub>2</sub>CO<sub>3</sub></th><th class="num">LiOH</th><th class="num">탄산염 비중</th></tr></thead>
+    <tbody>
+      <tr><td data-l="출처">Easpring (Chen et al. 2019, Table 2)</td><td data-l="소재">NCM622 응집체 (6E)</td><td class="num" data-l="Li2CO3">1,900</td><td class="num" data-l="LiOH">1,700</td><td class="num" data-l="비중">53%</td></tr>
+      <tr><td data-l="출처">Easpring (Table 2)</td><td data-l="소재">NCM83 / NCM88 응집체</td><td class="num" data-l="Li2CO3">2,000 / 2,400</td><td class="num" data-l="LiOH">3,300 / 3,500</td><td class="num" data-l="비중">38% / 41%</td></tr>
+      <tr><td data-l="출처">Easpring (Table 3)</td><td data-l="소재">단결정 SC 83 / SC 88</td><td class="num" data-l="Li2CO3">2,500 / 2,600</td><td class="num" data-l="LiOH">1,700 / 1,700</td><td class="num" data-l="비중">60% / 60%</td></tr>
+      <tr><td data-l="출처">GELON 데이터시트 (실측 확인)</td><td data-l="소재">NCM811/111</td><td class="num" data-l="Li2CO3">≤3,000 · 전형 1,500</td><td class="num" data-l="LiOH">≤2,000 · 전형 1,400</td><td class="num" data-l="비중">52%</td></tr>
+      <tr><td data-l="출처">Kintek CL03 / TOB (실측 확인)</td><td data-l="소재">NCM622</td><td class="num" data-l="Li2CO3">≤2,000 · 전형 900</td><td class="num" data-l="LiOH">≤2,000 · 전형 1,000</td><td class="num" data-l="비중">47%</td></tr>
+      <tr><td data-l="출처">MTI Korea (인덱스만 확인)</td><td data-l="소재">단결정 NCM811</td><td class="num" data-l="Li2CO3">≤2,000 · 전형 1,770</td><td class="num" data-l="LiOH">≤2,500 · 전형 1,500</td><td class="num" data-l="비중">54%</td></tr>
+      <tr><td data-l="출처">TOB (실측 확인)</td><td data-l="소재">NCM811-S / NCM811-C</td><td class="num" data-l="Li2CO3">≤3,000 / ≤3,000</td><td class="num" data-l="LiOH">≤3,000 / ≤4,000</td><td class="num" data-l="비중">— (상한 기준)</td></tr>
+      <tr><td data-l="출처">Watson International (실측 확인)</td><td data-l="소재">NCM811</td><td class="num" data-l="Li2CO3">≤3,000</td><td class="num" data-l="LiOH">≤4,000</td><td class="num" data-l="비중">43% (상한 기준)</td></tr>
+      <tr><td data-l="출처">Kim et al., Batteries 2024</td><td data-l="소재">상용 NCM811 (L&amp;F), 합계만</td><td class="num" data-l="Li2CO3">—</td><td class="num" data-l="LiOH">합계 ~11,960 (세정 후 2,990)</td><td class="num" data-l="비중">—</td></tr>
+      <tr><td data-l="출처">Cheng et al., Chem. Sci. 2019</td><td data-l="소재">LiNi<sub>0.90</sub>Co<sub>0.07</sub>Mg<sub>0.03</sub>O<sub>2</sub> (미세정)</td><td class="num" data-l="Li2CO3">13,750</td><td class="num" data-l="LiOH">15,620</td><td class="num" data-l="비중">47%</td></tr>
+    </tbody>
+  </table>
+  <p class="small">분리 측정법: Warder 2점 적정(현행은 전위차 적정). 분말을 물에 분산해 표준 HCl로 적정하면 1차 종말점(pH ~8.2)에서 LiOH 전부 + Li<sub>2</sub>CO<sub>3</sub>의 절반이, 2차 종말점(pH ~4.5)에서 나머지 중탄산염이 중화됩니다. 두 종말점 사이 산 소모량으로 Li<sub>2</sub>CO<sub>3</sub>를, 1차 종말점에서 탄산염 기여분을 빼서 LiOH를 구합니다 (Kim et al., <i>Batteries</i> 2024; RSC Adv. 2020, 10, 13642).</p>
+
+  <div class="callout warn"><b class="t">기준(basis)을 고정하지 않으면 숫자가 5배까지 어긋납니다</b>
+  출처 간 절대값이 최대 ~10배까지 차이 납니다( RSC Adv. 2022의 647 + 520 ppm vs Chem. Sci. 2019 Ni0.9 소재의 합계 ~29,000 ppm). 가장 유력한 원인은 일부 논문이 화합물 질량이 아닌 <b>Li 환산량</b>으로 ppm을 보고한 경우입니다. 생성기는 데이터시트 관행인 <b>화합물 질량 ppm(wt% × 10,000)</b>으로 고정하고, “Li로서의 총 잔류리튬”이 필요하면 질량분율(Li<sub>2</sub>CO<sub>3</sub> 0.188, LiOH 0.290)로 환산하세요. 두 기준을 한 컬럼에 섞지 마세요.</div>
+
+  <h3>합계는 참고값으로만</h3>
+  <p>두 성분 합계(화합물 질량)는 평균 <b>~3,000 ppm(0.30 wt%)</b>, 전형 범위 <b>2,000–6,000 ppm</b>, 상한 참고선 <b>~5,000–6,000 ppm</b>입니다. 세정 분말은 합계 ~3,000 ppm 수준이고, 미세정 실험실·고Ni 분말은 ~12,000 ppm까지 갈 수 있는데, 이는 규격 이탈 꼬리로만 쓰고 평균으로 쓰지 않습니다. <b>판정은 합계가 아니라 성분별 상한으로 합니다</b> — v10에서 PASS의 13%가 통합 4,000 ppm을 넘었던 문제(PASS 평균 2,764, σ 934라 4,000은 +1.32σ에 불과)가 바로 합계 판정의 한계였습니다.</p>
+</section>
+
+<!-- 4 Li/Me DOE -->
+<section id="lime">
+  <div class="sec-head"><div class="sec-num">4</div><div>
+    <h2>Li/Me비 DOE — 1.02–1.04로 좁히고 잘게 쪼갭니다</h2>
+    <p>DOE 구간을 1.02–1.04로 좁힙니다. 이 구간이 문헌 최적 창 안에 그대로 들어가는 것도 확인됐습니다. <b>단계 표기에 대한 해석 확인이 필요합니다</b> — 요청 문구의 “0.025단계”를 0.025 간격으로 읽으면 1.020 다음 수준이 1.045가 되어 구간을 벗어나므로, 아래에서는 <b>0.005 간격 5수준(…1.025…를 포함)</b>으로 해석해 제시합니다. 만약 0.0025 간격 9수준(1.0200, 1.0225, …, 1.0400)을 의도한 것이면 DB 재생성 전에 알려주세요.</p>
+  </div></div>
+
+  <div class="doe" role="img" aria-label="Li/Me DOE 5수준: 1.020, 1.025, 1.030, 1.035, 1.040">
+    <div class="lv"><div class="v mono">1.020</div><div class="d">하한</div></div>
+    <div class="lv"><div class="v mono">1.025</div><div class="d">하한–중심</div></div>
+    <div class="lv center"><div class="v mono">1.030</div><div class="d">중심점 · 문헌 최적</div></div>
+    <div class="lv"><div class="v mono">1.035</div><div class="d">중심–상한</div></div>
+    <div class="lv"><div class="v mono">1.040</div><div class="d">상한</div></div>
+  </div>
+  <p>5수준, 간격 0.005. 중심점 <b>1.030</b>은 ACS <i>Chemistry of Materials</i> 2023의 NCM811 합성 조건(LiOH·H<sub>2</sub>O, 몰비 1:1.03)과 정확히 일치합니다. 문헌 근거: Kim et al. <i>Nanomaterials</i> 2022는 금속:Li = 1.00–1.05를 최적 조건으로 제시했고(최적 인용값 1:1.05, 850&nbsp;°C, 25 h), MFG Calcs 업계 노트는 “Ni-rich는 보통 1.02–1.05로 설정”이라고 적습니다. 즉 <b>사용자 기대 구간 1.02–1.04는 문헌으로 확인됐습니다</b>.</p>
+
+  <ul class="tight">
+    <li><b>생성기 평균 1.03, 정상 범위 1.00–1.05, 경고 &lt; 1.00 또는 &gt; 1.05</b> (다결정 NCM811 기준).</li>
+    <li><b>단결정은 별도 분기</b> — 단결정 NCM811은 1.05–1.15(시험 상한 1.25)까지 씁니다. 다결정 DOE에 섞지 마세요 (Battery Power 2022 포스터; 단결정 NCM622 Li<sub>2</sub>CO<sub>3</sub> 몰비 1.12 사례).</li>
+    <li><b>투입비 ≠ 최종 조성</b> — 투입 초과분은 소성 중 Li 휘발을 보상하는 몫이고, 완제품은 화학양론 근처(특허 조성식 Li<sub>x</sub>, 0.98 ≤ x ≤ 1.02)입니다. 격자에 들어가지 못한 초과 Li가 잔류 LiOH/Li<sub>2</sub>CO<sub>3</sub>의 주된 공급원이라(Chen et al. 2019), <b>Li/Me &gt; 1.05 구간에서는 잔류리튬 출력이 함께 오르게</b> 연동해야 합니다. v10에서 Li 투입비가 높던 LOT-2000(PASS인데 통합 잔류리튬 4,383 ppm)이 보인 현상이 이 경로입니다.</li>
+  </ul>
+</section>
+
+<!-- 5 Split ratio -->
+<section id="split">
+  <div class="sec-head"><div class="sec-num">5</div><div>
+    <h2>Li<sub>2</sub>CO<sub>3</sub> : LiOH 배분 비율</h2>
+    <p>합계를 두 성분으로 나눌 때의 시작 비율과, 보관·노출에 따른 이동 방향입니다.</p>
+  </div></div>
+  <div class="cards">
+    <div class="card"><h3>신선 분말 (출하 직후)</h3><div class="spec-big">50 : 50</div><p>탄산염 비중 <b>45–55%</b>. 명목점: 합계 3,000 ppm에서 <b>1,500 : 1,500 ppm</b>. 생성기에서는 탄산염 비중 ~ 정규분포(평균 0.50, SD 0.05, 0.40–0.60 절단)로 샘플링하는 것을 권장합니다.</p></div>
+    <div class="card"><h3>보관·공기 노출 후</h3><div class="spec-big">최대 ~65%</div><p>탄산염 비중이 <b>55–65%</b>까지 상승합니다. LiOH → Li<sub>2</sub>CO<sub>3</sub> 전환 때문이며, 수분과 <b>같은 노출 구동 변수(RH × 노출 시간)</b>에 연동해야 합니다. 권장 드리프트: 보관 일수 환산 1일당 +0.01–0.02, 상한 ~0.65. 80:20 같은 극단 고정 배분은 쓰지 마세요.</p></div>
+  </div>
+  <p class="small">관측된 탄산염 비중은 출처 전체에서 <b>38–60%</b>, 중앙값 ~52–54%입니다. 신선한 고Ni 응집체는 LiOH 우세(Easpring 83E/88E: LiOH 59–62%)일 수 있고, 단결정·보관품은 탄산염 우세(~55–60%)로 기웁니다. 시작점은 세정 여부·형상·Li/Me에 따라 달라지지만, 시간에 따라 탄산염이 늘어난다는 방향은 모든 출처가 일치합니다. 주의: 화합물 질량 50:50 배분은 Li 질량 기준으로는 탄산염 ~39% : 수산화물 ~61%에 해당합니다 — 기준을 명시하세요.</p>
+  <p class="small">반응 타임라인(MDPI <i>Batteries</i> 2026, 12, 155): 0–1일 수분이 NCM과 반응해 수산화물 형성 → 1일–1주 CO<sub>2</sub>가 수산화물과 반응해 탄산염 생성. Sicklinger et al. 2019의 “wet” 조건은 85 ± 5% RH에서 1주 노출입니다.</p>
+</section>
+
+<!-- 6 Decision -->
+<section id="decision">
+  <div class="sec-head"><div class="sec-num">6</div><div>
+    <h2>잔류리튬 규격 결정 — 이 단계에서 확정할 것</h2>
+    <p>문헌 정리가 끝났으므로, 이제 분리 규격을 확정하고 DB를 재생성하는 단계입니다. 아래는 문헌 범위 안에서 정한 <b>제안 확정안</b>입니다.</p>
+  </div></div>
+
+  <table>
+    <thead><tr><th>항목 (v11 신규·변경)</th><th>생성 중심값</th><th>경고</th><th>규격 상한 (불합격)</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td data-l="항목"><b>Li<sub>2</sub>CO<sub>3</sub></b> (신규 분리)</td><td data-l="중심값">1,500 ppm</td><td data-l="경고">2,000 ppm 초과</td><td data-l="상한"><b>3,000 ppm</b> (0.30 wt%)</td><td data-l="근거">GELON·TOB·Watson 상한 3,000과 일치</td></tr>
+      <tr><td data-l="항목"><b>LiOH</b> (신규 분리)</td><td data-l="중심값">1,500 ppm</td><td data-l="경고">3,000 ppm 초과</td><td data-l="상한"><b>4,000 ppm</b> (0.40 wt%)</td><td data-l="근거">Watson·TOB-C 상한 4,000; Easpring 고Ni 전형 3,500 수용</td></tr>
+      <tr><td data-l="항목">합계 (참고선, 판정 아님)</td><td data-l="중심값">~3,000 ppm</td><td data-l="경고">5,000 ppm 초과</td><td data-l="상한">6,000 ppm 참고</td><td data-l="근거">성분별 상한의 합이 아닌 별도 참고선</td></tr>
+      <tr><td data-l="항목"><b>Cation mixing</b> I(003)/I(104) (신규)</td><td data-l="중심값">1.55</td><td data-l="경고">1.20–1.35</td><td data-l="상한"><b>하한 1.20</b> 미만 불합격</td><td data-l="근거">Thermo Fisher AN-41508 외 다수 합의</td></tr>
+      <tr><td data-l="항목"><b>Cation mixing</b> g<sub>Ni</sub> (신규)</td><td data-l="중심값">3.0%</td><td data-l="경고">4% 초과</td><td data-l="상한"><b>6%</b> (5–6% 구간)</td><td data-l="근거">Savina &amp; Abakumov 2023 메타분석</td></tr>
+      <tr><td data-l="항목"><b>수분</b> free moisture, KF (신규)</td><td data-l="중심값">200 ppm</td><td data-l="경고">— (규격선에서 바로 판정)</td><td data-l="상한"><b>300 ppm</b> 초과 = 불합격</td><td data-l="근거">사용자 확정 상한 300 ppm + EP 4050683 B1 (§2)</td></tr>
+      <tr><td data-l="항목"><b>Li/Me</b> DOE 인자</td><td data-l="중심값">1.030</td><td data-l="경고">&lt;1.00 · &gt;1.05</td><td data-l="상한">DOE 범위 1.020–1.040</td><td data-l="근거">ACS Chem. Mater. 2023 (1.03)</td></tr>
+    </tbody>
+  </table>
+  <p class="small">수분은 <b>300 ppm 초과 = 불합격</b>으로 확정합니다. 문헌에는 400–600 ppm의 완화된 제조사 상한도 있고 리서치가 경고/불합격 2단계안을 제안했지만, 사용자가 정한 상한(300 ppm)과 “규격에서 벗어나면 무조건 불량”이라는 원칙이 우선합니다. 그 결과 기존 PASS 중 300 ppm을 넘는 LOT은 수분 불량으로 재분류되는 것이 정상입니다.</p>
+
+  <div class="sim" aria-label="잔류리튬 판정 시뮬레이터">
+    <h3 style="margin-top:0">제안 규격으로 직접 판정해보기</h3>
+    <p class="small">슬라이더를 움직이면 제안 확정안(Li<sub>2</sub>CO<sub>3</sub> 상한 3,000 · LiOH 상한 4,000 ppm, 경고는 상한의 약 2/3) 기준으로 판정이 바뀝니다. 통합값 하나로는 이 판정이 불가능하다는 것이 분리 규격의 요점입니다.</p>
+    <div class="sim-grid">
+      <div>
+        <label class="sl" for="co3">Li<sub>2</sub>CO<sub>3</sub> <output id="co3o">1,500 ppm</output></label>
+        <input type="range" id="co3" min="0" max="6000" step="50" value="1500">
+        <label class="sl" for="oh" style="margin-top:16px">LiOH <output id="oho">1,500 ppm</output></label>
+        <input type="range" id="oh" min="0" max="7000" step="50" value="1500">
+        <p class="small" id="splitOut">합계 3,000 ppm · 탄산염 비중 50%</p>
+      </div>
+      <div>
+        <div class="verdict pass" id="verdict">합격 — 두 성분 모두 경고선 이하</div>
+        <p class="small" id="verdictDetail" style="margin-top:10px">Li<sub>2</sub>CO<sub>3</sub> 1,500 / 3,000 ppm · LiOH 1,500 / 4,000 ppm</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>DB 재생성(v11) 때 함께 바뀌는 것</h3>
+  <ol class="checklist">
+    <li><span class="n">1</span><div><b>컬럼 분리:</b> 통합 잔류리튬(ex_li) 단일 컬럼을 폐기하고 <span class="mono">residual_li2co3_ppm</span>, <span class="mono">residual_lioh_ppm</span> 두 컬럼으로 생성. 합계는 파생값으로만 계산.</div></li>
+    <li><span class="n">2</span><div><b>컬럼 추가:</b> <span class="mono">cation_mixing_ratio</span> (I(003)/I(104)), <span class="mono">ni_in_li_pct</span> (g<sub>Ni</sub>), <span class="mono">moisture_kf_ppm</span> (자유수분, Karl Fischer).</div></li>
+    <li><span class="n">3</span><div><b>수분 구동 변수 교체:</b> “수분 도즈(dose_hum)”를 삭제하고 투입 단계 <b>주변 RH × 노출 시간</b>으로 교체. 수분·LiOH·Li<sub>2</sub>CO<sub>3</sub>가 같은 노출 변수에 연동되도록 생성식을 묶음.</div></li>
+    <li><span class="n">4</span><div><b>DOE 재설계:</b> Li/Me 인자를 1.020 / 1.025 / 1.030 / 1.035 / 1.040 5수준으로 재생성. Li/Me &gt; 1.05 꼬리 구간은 잔류리튬 상승 연동 확인용으로만 소수 유지할지 결정 필요.</div></li>
+    <li><span class="n">5</span><div><b>판정 로직:</b> 규격 이탈은 σ 경고와 무관하게 불량으로 판정. 수분도 예외 없이 300 ppm 초과 = 불합격.</div></li>
+  </ol>
+</section>
+
+<!-- Caveats -->
+<section id="caveats">
+  <div class="sec-head"><div class="sec-num">!</div><div>
+    <h2>확인되지 않은 것 · 출처 간 이견</h2>
+    <p>아래는 문헌 조사에서 끝내 하나로 정해지지 않은 부분입니다. 생성기에 넣을 때 임의로 메우지 마세요.</p>
+  </div></div>
+  <ul class="tight">
+    <li><b>공식 표준이 없습니다.</b> NCM811의 cation mixing·잔류리튬·수분에 대한 IEC/ISO/GB 표준값은 찾지 못했습니다. 이 문서의 상한은 “표준”이 아니라 제조사 데이터시트·특허·논문에 가장 자주 등장하는 <b>최빈(modal) 값</b>입니다.</li>
+    <li><b>MTI Korea 단결정 NCM811 데이터시트는 직접 열람에 실패</b>(2026-11-10)해 검색 인덱스 스니펫 값만 사용했습니다(수분 ≤500 ppm/전형 281, Li<sub>2</sub>CO<sub>3</sub> ≤0.20 wt%/0.177, LiOH ≤0.25 wt%/0.150). 방향은 GELON·TOB·Watson과 일치하지만 “실측 확인”이 아닌 “인덱스 확인”으로 취급하세요.</li>
+    <li><b>시장보고서 값</b>(수분 &lt;300 ppm, 잔류 &lt;0.3%)은 상업 시장조사 요약이라 1차 자료가 아닙니다. 300 ppm의 보조 근거로만 썼습니다.</li>
+    <li><b>투입 단계 수분 흡수율 곡선은 문헌에 없습니다</b>(§2 미해결 항목). RH → ppm 전달함수는 플랜트 보정 파라미터입니다.</li>
+    <li><b>I(003)/I(104) ↔ g<sub>Ni</sub> 정량 대응은 성립하지 않습니다</b>(§1 박스). 두 게이트를 독립으로 유지하세요.</li>
+  </ul>
+</section>
+
+<footer>
+  <h3>출처</h3>
+  <ul class="src">
+    <li>Thermo Fisher, Application Note AN-41508, “Performance criteria and structure refinement of LiNi<sub>0.8</sub>Mn<sub>0.1</sub>Co<sub>0.1</sub>O<sub>2</sub> (NMC811)” — <a href="https://documents.thermofisher.com/TFS-Assets/CAD/Application-Notes/an-41508-performance-criteria-and-structure-refinement-of-lini0-8M-n0-1co0-1O2-nmc-811-using-arl-x-tra-companion.pdf">documents.thermofisher.com</a></li>
+    <li>Savina &amp; Abakumov, <i>Heliyon</i> 2023, NCM811 벤치마킹 메타분석 (PMC10709181) — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10709181/">pmc.ncbi.nlm.nih.gov</a></li>
+    <li>Kim et al., <i>Nanomaterials</i> 2022, 12, 3610 (PMC9611263) — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9611263/">pmc.ncbi.nlm.nih.gov</a></li>
+    <li>Chen, Y. et al. (Beijing Easpring), <i>J. Phys.: Conf. Ser.</i> 1347 (2019) 012012 — <a href="https://iopscience.iop.org/article/10.1088/1742-6596/1347/1/012012/pdf">iopscience.iop.org</a></li>
+    <li>Kim et al., <i>Batteries</i> 2024, 10, 453, NCM811 잔류 Li 제거·Warder 적정 — <a href="https://www.mdpi.com/2313-0105/10/12/453/pdf">mdpi.com</a></li>
+    <li>GELON, NMC 양극재 데이터시트 — <a href="https://m.gelon-lib.com/sale-33501339-nmc-cathode-materials-ncm523-ncm622-ncm811-powder-for-lithium-ion-cell.html">gelon-lib.com</a></li>
+    <li>Kintek Solution, NCM622 CL03 데이터시트 — <a href="https://kinteksolution.com/products/nmc-lithium-ion-secondary-battery-cathode-material-ncm622-powder/pdf/nmc-lithium-ion-secondary-battery-cathode-material-ncm622-powder-cl03-kintek-solution-en.pdf">kinteksolution.com</a></li>
+    <li>TOB New Energy, 양극 활물질 규격 — <a href="https://www.amoytob.com/battery-materials/cathode-active-material/lithium-nickel-manganese-cobalt-oxide.html">amoytob.com</a></li>
+    <li>Watson International, NCM811 규격 — <a href="https://www.watson-int.com/ncm811/">watson-int.com</a></li>
+    <li>ACS, <i>Chem. Mater.</i> 2023, NCM 합성 싱크로트론 연구 (Li/Me 1.03) — <a href="https://pubs.acs.org/doi/abs/10.1021/acs.chemmater.2c02639">pubs.acs.org</a></li>
+    <li>Jung et al., <i>J. Electrochem. Soc.</i> 2018, 165, A132, NCM811 대기 보관 열화 — <a href="https://iopscience.iop.org/article/10.1149/2.0401802jes/pdf">iopscience.iop.org</a></li>
+    <li>Sicklinger et al., <i>J. Electrochem. Soc.</i> 2019, 166, A2322 — <a href="https://iopscience.iop.org/article/10.1149/2.0011912jes/pdf">iopscience.iop.org</a></li>
+    <li>MDPI <i>Batteries</i> 2026, 12, 155, NMC-811 표면 열화 — <a href="https://www.mdpi.com/2313-0105/12/5/155/pdf">mdpi.com</a></li>
+    <li>MFG Calcs, “CAM &amp; Precursor Manufacturing Mistakes” (2026-07-02) — <a href="https://www.mfgcalcs.com/news/cathode-active-material-and-precursor-manufacturing-common-mistakes">mfgcalcs.com</a></li>
+    <li>BenchChem, 배터리급 LiOH 물성 가이드 (Dec 2025) — <a href="https://pdf.benchchem.com/56/Physicochemical_properties_of_battery_grade_lithium_hydroxide.pdf">pdf.benchchem.com</a></li>
+  </ul>
+  <p class="small">조사: 2026-11-10 (KST) 문헌·데이터시트 딥리서치 기반. 이 문서는 가상 MES 데이터 생성기의 규격 캘리브레이션용이며, 실제 라인 규격으로 그대로 이관할 때는 자사 출하 규격과 대조가 필요합니다.</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  var co3=document.getElementById('co3'), oh=document.getElementById('oh');
+  var co3o=document.getElementById('co3o'), oho=document.getElementById('oho');
+  var splitOut=document.getElementById('splitOut'), verdict=document.getElementById('verdict'), detail=document.getElementById('verdictDetail');
+  function fmt(n){return n.toLocaleString('ko-KR');}
+  function judge(v, warn, usl){ return v>usl?2:(v>warn?1:0); }
+  function update(){
+    var a=+co3.value, b=+oh.value;
+    co3o.textContent=fmt(a)+' ppm'; oho.textContent=fmt(b)+' ppm';
+    var tot=a+b, share=tot? Math.round(a/tot*100):0;
+    splitOut.textContent='합계 '+fmt(tot)+' ppm · 탄산염 비중 '+share+'%';
+    var ja=judge(a,2000,3000), jb=judge(b,3000,4000), worst=Math.max(ja,jb);
+    var bad=[]; if(ja===2)bad.push('Li2CO3'); if(jb===2)bad.push('LiOH');
+    var warn=[]; if(ja===1)warn.push('Li2CO3'); if(jb===1)warn.push('LiOH');
+    verdict.className='verdict '+(worst===2?'fail':worst===1?'warn':'pass');
+    verdict.textContent= worst===2 ? ('불합격 — '+bad.join(' · ')+' 상한 초과')
+      : worst===1 ? ('경고 — '+warn.join(' · ')+' 경고선 초과 (상한 이내)')
+      : '합격 — 두 성분 모두 경고선 이하';
+    detail.textContent='Li2CO3 '+fmt(a)+' / 3,000 ppm · LiOH '+fmt(b)+' / 4,000 ppm · 합계 '+fmt(tot)+' ppm (참고선 6,000 ppm)';
+  }
+  co3.addEventListener('input',update); oh.addEventListener('input',update); update();
+})();
+</script>
+</body>
+</html>

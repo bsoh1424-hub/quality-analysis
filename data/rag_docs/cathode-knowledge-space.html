@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>이차전지 양극재 지식 공간</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --bg-raise: #fffdf9;
+        --bg-sink: #efece4;
+        --ink: #1d2422;
+        --ink-2: #47524d;
+        --ink-3: #71807a;
+        --line: #ddd7c9;
+        --line-strong: #c4bda9;
+        --copper: #a44a12;
+        --copper-soft: #f3e2d3;
+        --teal: #0f6655;
+        --teal-soft: #d9ebe4;
+        --amber: #8a5a00;
+        --amber-soft: #f6ead0;
+        --red: #a02c1d;
+        --red-soft: #f6ded8;
+        --chip: #ece8dc;
+        --shadow: 0 1px 2px rgba(29,36,34,.06), 0 8px 24px -12px rgba(29,36,34,.18);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171a;
+          --bg-raise: #1c2024;
+          --bg-sink: #101315;
+          --ink: #e8e6df;
+          --ink-2: #b3bab2;
+          --ink-3: #8b948c;
+          --line: #2f3538;
+          --line-strong: #454d4f;
+          --copper: #e08a4c;
+          --copper-soft: #3a2a1c;
+          --teal: #5cc2a8;
+          --teal-soft: #1d332c;
+          --amber: #e5b95c;
+          --amber-soft: #38300f;
+          --red: #ef9a8a;
+          --red-soft: #3d211c;
+          --chip: #262b2f;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+      a { color: var(--copper); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+      button, [role="button"], select, summary { min-height: 2.25rem; }
+      :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; border-radius: 4px; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Intro ---------- */
+      .intro { padding: 40px 0 8px; }
+      .intro .kicker { font-size: 13px; letter-spacing: .14em; color: var(--copper); font-weight: 700; margin: 0 0 10px; }
+      .intro h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.22; margin: 0 0 14px; font-weight: 800; letter-spacing: -0.01em; }
+      .intro .lede { font-size: 17px; color: var(--ink-2); max-width: 46em; margin: 0 0 22px; }
+      .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 26px; }
+      .stat { background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+      .stat .v { font-size: 24px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+      .stat .v small { font-size: 14px; font-weight: 600; color: var(--ink-3); }
+      .stat .k { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.45; }
+      @media (max-width: 760px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+
+      .howto { border: 1px solid var(--line); border-left: 3px solid var(--teal); background: var(--bg-raise); border-radius: 0 var(--radius) var(--radius) 0; padding: 16px 20px; margin: 0 0 34px; }
+      .howto h2 { font-size: 15px; margin: 0 0 8px; }
+      .howto ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+      .howto li { margin: 3px 0; }
+      .howto b { color: var(--ink); }
+
+      /* ---------- Sticky nav ---------- */
+      .toc { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      .toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; scrollbar-width: none; }
+      .toc .wrap::-webkit-scrollbar { display: none; }
+      .toc a { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 36px; padding: 0 13px; border-radius: 999px; color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 600; border: 1px solid transparent; }
+      .toc a:hover { color: var(--ink); background: var(--chip); }
+      .toc a.on { color: var(--ink); background: var(--bg-raise); border-color: var(--line-strong); }
+
+      /* ---------- Sections ---------- */
+      section.chapter { padding: 44px 0 10px; scroll-margin-top: 64px; }
+      .ch-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 20px; }
+      .ch-head .no { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--copper); font-weight: 700; letter-spacing: .08em; }
+      .ch-head h2 { font-size: clamp(22px, 3.6vw, 30px); margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+      h3.sub { font-size: 19px; font-weight: 750; margin: 30px 0 10px; }
+      h4.sub { font-size: 16px; font-weight: 700; margin: 22px 0 8px; }
+      p { margin: 0 0 12px; }
+      .muted { color: var(--ink-2); }
+      .small { font-size: 13.5px; }
+      .takeaways { background: var(--bg-sink); border-radius: var(--radius); padding: 16px 20px 10px; margin: 0 0 22px; }
+      .takeaways h3 { font-size: 14px; letter-spacing: .06em; margin: 0 0 8px; color: var(--copper); }
+      .takeaways ul { margin: 0 0 8px; padding-left: 18px; font-size: 15px; }
+      .takeaways li { margin: 5px 0; }
+
+      /* ---------- Badges ---------- */
+      .badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; }
+      .badge.un { background: var(--amber-soft); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); }
+      .badge.claim { background: var(--red-soft); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 30%, transparent); }
+      .badge.est { background: var(--copper-soft); color: var(--copper); border: 1px solid color-mix(in srgb, var(--copper) 30%, transparent); }
+      .badge.ok { background: var(--teal-soft); color: var(--teal); border: 1px solid color-mix(in srgb, var(--teal) 30%, transparent); }
+
+      /* ---------- Cards ---------- */
+      .grid { display: grid; gap: 12px; }
+      .grid.c2 { grid-template-columns: repeat(2, 1fr); }
+      .grid.c3 { grid-template-columns: repeat(3, 1fr); }
+      @media (max-width: 900px) { .grid.c3 { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 620px) { .grid.c2, .grid.c3 { grid-template-columns: 1fr; } }
+      .card { background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+      .card h3, .card h4 { margin: 0 0 8px; font-size: 16.5px; font-weight: 750; }
+      .card p, .card li { font-size: 14.5px; color: var(--ink-2); }
+      .card p b, .card li b { color: var(--ink); }
+      .card ul { margin: 0; padding-left: 17px; }
+      .card li { margin: 4px 0; }
+
+      /* ---------- Chemistry explorer ---------- */
+      .explorer { margin: 0 0 8px; }
+      .explorer .lbl { font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 0 0 8px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .chip { appearance: none; border: 1px solid var(--line-strong); background: var(--bg-raise); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 38px; }
+      .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .chem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      @media (max-width: 900px) { .chem-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 620px) { .chem-grid { grid-template-columns: 1fr; } }
+      .chem { background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); transition: opacity .2s, border-color .2s; }
+      .chem.dim { opacity: .38; }
+      .chem.hit { border-color: var(--copper); }
+      .chem .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .chem .name { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+      .chem .fam { font-size: 12px; font-weight: 700; color: var(--teal); }
+      .chem .formula { font-size: 12.5px; color: var(--ink-3); margin: 2px 0 10px; word-break: break-all; }
+      .chem dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; font-size: 13.5px; }
+      .chem dt { color: var(--ink-3); font-weight: 600; white-space: nowrap; }
+      .chem dd { margin: 0; font-weight: 600; }
+      .chem .note { font-size: 13.5px; color: var(--ink-2); margin: 0; }
+      .meter { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+      .meter .bar { flex: 1; height: 6px; background: var(--bg-sink); border-radius: 3px; overflow: hidden; }
+      .meter .fill { height: 100%; background: var(--copper); border-radius: 3px; }
+      .meter.safe .fill { background: var(--teal); }
+
+      /* ---------- Tables ---------- */
+      .tbl-wrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--bg-raise); box-shadow: var(--shadow); margin: 0 0 8px; }
+      table { border-collapse: collapse; width: 100%; font-size: 14px; }
+      th, td { text-align: left; padding: 10px 14px; vertical-align: top; }
+      thead th { background: var(--bg-sink); font-size: 12.5px; letter-spacing: .03em; color: var(--ink-2); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+      tbody tr + tr td { border-top: 1px solid var(--line); }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      td b { font-weight: 700; }
+      .cap { font-size: 12.5px; color: var(--ink-3); margin: 6px 2px 20px; }
+      @media (max-width: 700px) {
+        .tbl-wrap table, .tbl-wrap tbody, .tbl-wrap tr, .tbl-wrap td { display: block; width: 100%; }
+        .tbl-wrap thead { display: none; }
+        .tbl-wrap tbody tr { padding: 10px 2px; }
+        .tbl-wrap tbody tr + tr { border-top: 2px solid var(--line-strong); }
+        .tbl-wrap td { padding: 3px 14px; border-top: none; }
+        .tbl-wrap td::before { content: attr(data-label); display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); letter-spacing: .02em; }
+        .tbl-wrap td.num { text-align: left; }
+        .tbl-wrap td:first-child { font-size: 15px; }
+        .tbl-wrap td:first-child::before { display: none; }
+      }
+
+      /* ---------- Flow chain ---------- */
+      .chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 4px 0 20px; }
+      .chain .step { flex: 1 1 150px; background: var(--bg-raise); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 12px 14px; font-size: 13.5px; }
+      .chain .step b { display: block; font-size: 14.5px; margin-bottom: 2px; }
+      .chain .arrow { align-self: center; padding: 0 6px; color: var(--copper); font-weight: 800; }
+      @media (max-width: 620px) { .chain .arrow { transform: rotate(90deg); padding: 4px 0; } .chain { flex-direction: column; } .chain .step { flex: none; } }
+
+      /* ---------- Charts ---------- */
+      .chart-card { background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+      .chart-card h3 { margin: 0 0 4px; font-size: 16px; }
+      .chart-card .src { font-size: 12.5px; color: var(--ink-3); margin: 0 0 10px; }
+      .chart-card svg { width: 100%; height: auto; display: block; }
+      .legend { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin: 8px 0 0; flex-wrap: wrap; }
+      .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+      /* ---------- Timeline ---------- */
+      .timeline { border-left: 2px solid var(--line-strong); margin: 6px 0 20px 6px; padding-left: 22px; }
+      .timeline .ev { position: relative; padding: 0 0 16px; }
+      .timeline .ev::before { content: ""; position: absolute; left: -29px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--copper); }
+      .timeline .when { font-weight: 800; font-size: 14.5px; }
+      .timeline p { font-size: 14.5px; color: var(--ink-2); margin: 2px 0 0; }
+
+      /* ---------- Glossary ---------- */
+      .searchbar { display: flex; gap: 8px; margin: 0 0 14px; }
+      .searchbar input { flex: 1; font: inherit; font-size: 15px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-raise); color: var(--ink); min-height: 44px; }
+      .gloss { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      @media (max-width: 720px) { .gloss { grid-template-columns: 1fr; } }
+      .term { background: var(--bg-raise); border: 1px solid var(--line); border-radius: var(--radius); padding: 13px 16px; }
+      .term .t { font-weight: 750; font-size: 15px; }
+      .term .t .en { color: var(--ink-3); font-weight: 600; font-size: 12.5px; margin-left: 6px; }
+      .term p { font-size: 13.5px; color: var(--ink-2); margin: 4px 0 0; }
+      .term.hide { display: none; }
+      .noresult { display: none; color: var(--ink-3); font-size: 14px; padding: 8px 2px; }
+
+      /* ---------- Sources ---------- */
+      .sources h3 { font-size: 15px; margin: 22px 0 8px; }
+      .sources ul { list-style: none; margin: 0; padding: 0; }
+      .sources li { font-size: 13.5px; color: var(--ink-2); padding: 7px 0; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
+      .sources li:first-child { border-top: none; }
+      .sources .what { flex: 1; min-width: 0; }
+      .sources a { word-break: break-all; }
+
+      footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 22px 0 44px; color: var(--ink-3); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ============ INTRO ============ -->
+    <div class="wrap">
+      <div class="intro">
+        <p class="kicker">지식 아카이브 · 조사 기준 2026년 11월</p>
+        <h1>이차전지 양극재, 검증된 것만 모았습니다</h1>
+        <p class="lede">양극재는 전지의 전압·용량·수명·안전성·원가를 동시에 결정하는 핵심 소재입니다. 이 공간은 논문·기업 기술자료·산업 보고서·전문 매체를 교차 확인해, 업계와 학계에서 논리적으로 합당한 내용만 추려 쌓은 기록입니다. 과장 광고 문구와 출처 없는 주장은 빼고, 수치에는 측정 조건과 출처 연도를 함께 적었습니다.</p>
+        <div class="stat-strip">
+          <div class="stat"><div class="v">4.95 <small>Mt</small></div><div class="k">2025년 세계 양극재 출하량 (SNE Research, 전년 대비 +34%)</div></div>
+          <div class="stat"><div class="v">70<small>%</small></div><div class="k">2025년 세계 출하량 중 LFP 비중 (3.47 Mt)</div></div>
+          <div class="stat"><div class="v">50<small>% 초과</small></div><div class="k">2025년 전 세계 EV 배터리 배치량 중 LFP 비중 (IEA 코멘터리 인용 정리)</div></div>
+          <div class="stat"><div class="v">98<small>%</small></div><div class="k">중국의 NMC 양극재 생산 비중, LFP 양극재·셀도 98% 이상 (IEA 인용, 2024년)</div></div>
+        </div>
+        <div class="howto">
+          <h2>읽는 법 — 표기의 약속</h2>
+          <ul>
+            <li><b>수치에는 조건이 따라붙습니다.</b> 용량·수명·에너지밀도는 하프셀/풀셀, C-rate, 전압 범위, 온도에 따라 달라지므로 조건을 함께 적었습니다. 재료 수준 값과 셀 수준 값을 섞지 않았습니다.</li>
+            <li><span class="badge un">미확정</span> 학계에서 정설이 없거나 상용화·표준값이 확인되지 않은 내용입니다.</li>
+            <li><span class="badge claim">업체·2차 매체 주장</span> 독립적인 제3자 검증이 공개되지 않은 수치입니다. 확정 사실로 읽지 마세요.</li>
+            <li><span class="badge est">추정치</span> 시장조사 기관의 전망·집계로, 기관마다 기준이 달라 수치가 충돌할 수 있습니다.</li>
+            <li><b>출처 검증 수준</b> — ‘원문 확인’은 조사 과정에서 원문을 직접 열어 본 출처, ‘색인 확인’은 검색 결과(초록·요약·발췌)로 확인한 출처입니다. 중요한 의사결정 전에는 원문을 다시 확인하는 것이 안전합니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ NAV ============ -->
+    <nav class="toc" aria-label="장 이동">
+      <div class="wrap">
+        <a href="#ch1">1 · 화학계 지도</a>
+        <a href="#ch2">2 · NCM 심화</a>
+        <a href="#ch3">3 · 열화 메커니즘</a>
+        <a href="#ch4">4 · 산업 동향</a>
+        <a href="#ch5">5 · 차세대와 쟁점</a>
+        <a href="#conclusion">종합 결론</a>
+        <a href="#open">미확정 모아보기</a>
+        <a href="#glossary">용어 사전</a>
+        <a href="#sources">출처</a>
+      </div>
+    </nav>
+
+    <div class="wrap">
+
+    <!-- ============ CH 1 ============ -->
+    <section class="chapter" id="ch1">
+      <div class="ch-head"><span class="no">CHAPTER 1</span><h2>주요 양극재 화학계</h2></div>
+
+      <div class="takeaways">
+        <h3>핵심 요약</h3>
+        <ul>
+          <li>결정 구조 기준으로 양극재는 <b>층상(layered)·스피넬(spinel)·올리빈(olivine)</b> 세 계열로 나뉩니다.</li>
+          <li>에너지밀도는 대체로 <b>NCM/NCA &gt; LCO &gt; LMFP ≥ LFP &gt; LMO</b>, 안전성·수명은 대체로 <b>LFP &gt; LMO &gt; NCM &gt; NCA &gt; LCO</b> 순서에 가깝습니다. 단, 이 순서는 조성·충전 전압·셀 설계에 따라 바뀌므로 절대적 서열이 아닙니다.</li>
+          <li>LFP 비중이 급상승했습니다. IEA 기준 2024년 전 세계 EV 배터리 배치량의 약 42%(2021년 18%)였고, 2025년에는 50%를 넘긴 것으로 전해집니다. LFP는 NMC보다 kWh당 30%(IEA 2025년 Outlook)~40% 이상(IEA 2026년 코멘터리) 저렴하다는 평가가 있으나, 두 수치는 기준 연도·범위가 달라 직접 비교할 수 없습니다.</li>
+          <li>나트륨이온전지 양극재는 층상산화물·폴리아니온·프러시안 블루 유사체(PBA)가 경쟁 중이며, 2025년 기준 상용 셀은 160~175 Wh/kg 수준으로 LFP보다 낮습니다.</li>
+        </ul>
+      </div>
+
+      <h3 class="sub">결정 구조로 보는 세 가지 계열</h3>
+      <div class="grid c3">
+        <div class="card">
+          <h4>층상 (Layered)</h4>
+          <p><b>대표 물질</b> LCO, NCM, NCA, Li-rich Mn계<br>
+          <b>구조</b> α-NaFeO₂형, 공간군 R-3m (리튬리치계는 Li₂MnO₃ 성분 C2/m 혼합)<br>
+          <b>Li 이동</b> 2차원 층간 확산</p>
+          <p>Li층과 전이금속층이 교대로 쌓인 구조. 고용량·고전압에 유리하나, 과충전·고온에서 층상 붕괴와 산소 방출 위험이 있습니다.</p>
+        </div>
+        <div class="card">
+          <h4>스피넬 (Spinel)</h4>
+          <p><b>대표 물질</b> LMO(LiMn₂O₄), LNMO(LiNi₀.₅Mn₁.₅O₄)<br>
+          <b>구조</b> 입방 스피넬, 공간군 Fd-3m (LNMO는 규칙형 P4₃32도 존재)<br>
+          <b>Li 이동</b> 3차원 확산</p>
+          <p>출력·율속 특성이 좋고 구조가 비교적 안정하나, Mn 용출과 용량 제한이 약점입니다.</p>
+        </div>
+        <div class="card">
+          <h4>올리빈·폴리아니온 (Olivine)</h4>
+          <p><b>대표 물질</b> LFP(LiFePO₄), LMFP(LiMnₓFe₁₋ₓPO₄)<br>
+          <b>구조</b> 올리빈, 공간군 Pnma<br>
+          <b>Li 이동</b> 1차원 확산</p>
+          <p>P–O 강한 공유결합으로 열안정성이 매우 높습니다. 전자전도도·Li 확산이 느려 나노화·탄소 코팅이 필수입니다.</p>
+        </div>
+      </div>
+      <p class="cap">분류 틀: Energy Materials 리뷰(2025), 층상산화물 리뷰(2026). 같은 층상이라도 Ni 함량에 따라, 같은 올리빈이라도 Mn 치환율에 따라 성능이 크게 달라지므로 구조만으로 성능을 단정할 수 없습니다.</p>
+
+      <h3 class="sub">화학계 탐색기 — 용도로 골라 보기</h3>
+      <div class="explorer">
+        <p class="lbl">어디에 쓸 전지인가요? 용도를 고르면 맞는 화학계가 또렷해집니다. (적용 분야 정리 기준)</p>
+        <div class="chips" role="group" aria-label="용도 필터">
+          <button class="chip" data-use="all" aria-pressed="true">전체</button>
+          <button class="chip" data-use="ev-long" aria-pressed="false">장거리·고성능 EV</button>
+          <button class="chip" data-use="ev-std" aria-pressed="false">표준형 EV·상용차</button>
+          <button class="chip" data-use="ess" aria-pressed="false">ESS</button>
+          <button class="chip" data-use="it" aria-pressed="false">소형 IT</button>
+          <button class="chip" data-use="power" aria-pressed="false">출력 중시·저가</button>
+          <button class="chip" data-use="cold" aria-pressed="false">저온·자원 다변화</button>
+        </div>
+        <div class="chem-grid" id="chemGrid">
+          <article class="chem" data-uses="ev-long">
+            <div class="top"><span class="name">NCM811</span><span class="fam">층상 · 고니켈</span></div>
+            <p class="formula">LiNi₀.₈Co₀.₁Mn₀.₁O₂</p>
+            <dl>
+              <dt>실용 용량</dt><dd>190~210 mAh/g</dd>
+              <dt>평균 전압</dt><dd>~3.8 V</dd>
+              <dt>셀 에너지밀도</dt><dd>240~300 Wh/kg <span class="badge claim">2차 정리</span></dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:96%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:30%"></div></div></div>
+            <p class="note">EV용 고에너지 셀의 주력. 대가는 양이온 혼합·잔류리튬·가스·미세균열 — 2장에서 다룹니다.</p>
+          </article>
+          <article class="chem" data-uses="ev-long">
+            <div class="top"><span class="name">NCA</span><span class="fam">층상 · 고니켈</span></div>
+            <p class="formula">LiNi₀.₈Co₀.₁₅Al₀.₀₅O₂</p>
+            <dl>
+              <dt>실용 용량</dt><dd>180~200 mAh/g</dd>
+              <dt>평균 전압</dt><dd>~3.6~3.8 V</dd>
+              <dt>열분해 개시</dt><dd>~225°C (RSC 리뷰 인용)</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:90%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:28%"></div></div></div>
+            <p class="note">Al³⁺이 격자를 지지해 열안정성·사이클을 돕는 것으로 알려짐. 0.1C, 2.7~4.3V에서 초기 방전 용량 198 mAh/g 보고(2018년 코팅 연구). Al 함량 제어·수분 민감성이 과제.</p>
+          </article>
+          <article class="chem" data-uses="ev-long ev-std">
+            <div class="top"><span class="name">NCM622</span><span class="fam">층상 · 중니켈</span></div>
+            <p class="formula">LiNi₀.₆Co₀.₂Mn₀.₂O₂</p>
+            <dl>
+              <dt>실용 용량</dt><dd>~170~180 mAh/g</dd>
+              <dt>평균 전압</dt><dd>~3.7 V</dd>
+              <dt>사이클</dt><dd>1,000~2,000회 수준</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:78%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:48%"></div></div></div>
+            <p class="note">용량과 안정성의 중간 지대. 고Ni보다 온화하지만 잔류리튬·균열 관리는 여전히 필요합니다.</p>
+          </article>
+          <article class="chem" data-uses="ev-std">
+            <div class="top"><span class="name">NCM111</span><span class="fam">층상 · 저니켈</span></div>
+            <p class="formula">LiNi₁/₃Co₁/₃Mn₁/₃O₂</p>
+            <dl>
+              <dt>이론 용량</dt><dd>~280 mAh/g</dd>
+              <dt>실용 용량</dt><dd>~150~160 mAh/g</dd>
+              <dt>평균 전압</dt><dd>~3.7 V</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:62%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:55%"></div></div></div>
+            <p class="note">상대적으로 안정적이고 수명이 양호하나, Ni 함량이 낮아 용량에 한계가 있습니다.</p>
+          </article>
+          <article class="chem" data-uses="it">
+            <div class="top"><span class="name">LCO</span><span class="fam">층상</span></div>
+            <p class="formula">LiCoO₂</p>
+            <dl>
+              <dt>이론 용량</dt><dd>274 mAh/g</dd>
+              <dt>실용 용량</dt><dd>140~155 mAh/g</dd>
+              <dt>발열 개시</dt><dd>~150°C (리뷰 표)</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:72%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:18%"></div></div></div>
+            <p class="note">최초의 상용 양극재(1980년 보고, 1991년 상용화). Li를 절반 이상 빼면 구조가 불안정해져 실용 용량이 제한됩니다. 압축밀도·전압이 높아 소형 IT용. Co 고가·독성과 낮은 열안정성 때문에 대형 EV·ESS에는 거의 쓰이지 않습니다.</p>
+          </article>
+          <article class="chem" data-uses="ev-std ess">
+            <div class="top"><span class="name">LFP</span><span class="fam">올리빈</span></div>
+            <p class="formula">LiFePO₄</p>
+            <dl>
+              <dt>이론 용량</dt><dd>170 mAh/g</dd>
+              <dt>실용 용량</dt><dd>140~165 mAh/g</dd>
+              <dt>평균 전압</dt><dd>~3.2~3.45 V</dd>
+              <dt>열안정성</dt><dd>~310°C (리뷰 표, 가장 높음)</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:52%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:97%"></div></div></div>
+            <p class="note">P–O 결합이 강해 산소 방출이 어렵고 과충전·단락·관통에도 비교적 안전. Co·Ni를 쓰지 않아 싸고 수명이 깁니다(리뷰 표 2,000~5,000회). 최신 셀은 최대 205 Wh/kg까지 보고(IEA 2026). 저온 성능과 에너지밀도가 한계.</p>
+          </article>
+          <article class="chem" data-uses="ev-std ess">
+            <div class="top"><span class="name">LMFP</span><span class="fam">올리빈 · 망간 치환</span></div>
+            <p class="formula">LiMnₓFe₁₋ₓPO₄</p>
+            <dl>
+              <dt>실용 용량</dt><dd>140~160 mAh/g 수준</dd>
+              <dt>평균 전압</dt><dd>~3.6~3.8 V (Mn 평탄 ~4.1V)</dd>
+              <dt>에너지밀도</dt><dd>LFP 대비 +15~20% (이론·셀 주장)</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:62%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:90%"></div></div></div>
+            <p class="note">LFP의 Fe 일부를 Mn으로 바꿔 전압을 높인 계열. CATL M3P는 192 Wh/kg, 양산 출하 누계 8.4 GWh(2026년 3월 기준)라는 정리 <span class="badge claim">업체·2차 매체 주장</span> — 제3자 검증 자료가 공개돼 있지 않습니다. Mn 용출·전도도·양산 수율이 과제.</p>
+          </article>
+          <article class="chem" data-uses="power">
+            <div class="top"><span class="name">LMO</span><span class="fam">스피넬</span></div>
+            <p class="formula">LiMn₂O₄</p>
+            <dl>
+              <dt>이론 용량</dt><dd>148 mAh/g</dd>
+              <dt>실용 용량</dt><dd>100~120 mAh/g</dd>
+              <dt>평균 전압</dt><dd>~4.1 V</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:38%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:70%"></div></div></div>
+            <p class="note">3차원 확산 경로로 출력이 좋고 Mn이 풍부해 저렴. 고온에서 Mn³⁺ 불균등화(2Mn³⁺ → Mn⁴⁺ + Mn²⁺)와 Mn²⁺ 용출로 용량이 빠르게 감소해, 단독보다 NCM과 혼합해 저가 EV·전동공구에 쓰이는 경우가 많습니다.</p>
+          </article>
+          <article class="chem" data-uses="power">
+            <div class="top"><span class="name">LNMO</span><span class="fam">스피넬 · 고전압</span></div>
+            <p class="formula">LiNi₀.₅Mn₁.₅O₄</p>
+            <dl>
+              <dt>이론 용량</dt><dd>147 mAh/g</dd>
+              <dt>실용 용량</dt><dd>120~135 mAh/g</dd>
+              <dt>평균 전압</dt><dd>~4.7 V</dd>
+              <dt>이론 에너지</dt><dd>~650 Wh/kg (재료, 2025년 리뷰)</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:58%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:50%"></div></div></div>
+            <p class="note">Co-free 고전압 스피넬. 그런데 4.7V는 표준 카보네이트 전해액의 안정 창(약 4.3~4.5V에서 산화 시작)을 넘어 전해액 분해·Mn 용출·Jahn-Teller 왜곡이 사이클을 해칩니다. <span class="badge un">미확정</span> 대량 양산 시점과 경제성에는 정설이 없습니다.</p>
+          </article>
+          <article class="chem" data-uses="ev-long">
+            <div class="top"><span class="name">Li-rich Mn계</span><span class="fam">층상 · 리튬리치</span></div>
+            <p class="formula">Li₁.₂Mn₀.₅₄Ni₀.₁₃Co₀.₁₃O₂ 등</p>
+            <dl>
+              <dt>이론 용량</dt><dd>250 mAh/g 이상</dd>
+              <dt>이론 에너지</dt><dd>1,000 Wh/kg 이상 (2025년 논문)</dd>
+              <dt>실험 예</dt><dd>초기 247 mAh/g (0.2C), 100사이클 후 224 mAh/g</dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:100%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:35%"></div></div></div>
+            <p class="note">전이금속 산화환원에 산소 산화환원(O-redox)까지 쓰는 가장 야심 찬 계열. 그러나 첫 충전에서 Li₂O 형태로 Li·산소가 빠져나가고, 사이클마다 전압이 떨어지는 <b>전압 페이드</b>가 상용화의 최대 장벽입니다. <span class="badge un">미확정</span> 전압 페이드를 완전히 해결한 보고는 아직 없습니다.</p>
+          </article>
+          <article class="chem" data-uses="cold ess">
+            <div class="top"><span class="name">나트륨이온 양극재</span><span class="fam">SIB · 3계열 경쟁</span></div>
+            <p class="formula">NaₓMO₂ / NaFePO₄ 등 / Prussian white</p>
+            <dl>
+              <dt>층상산화물</dt><dd>140~160 mAh/g, 3.2~3.5V</dd>
+              <dt>폴리아니온</dt><dd>120~130 mAh/g, 3.0~3.5V</dd>
+              <dt>PBA</dt><dd>130~150 mAh/g, ~3.5V</dd>
+              <dt>상용 셀</dt><dd>160~175 Wh/kg <span class="badge claim">업체 발표</span></dd>
+            </dl>
+            <div class="meter"><span>에너지</span><div class="bar"><div class="fill" style="width:44%"></div></div></div>
+            <div class="meter safe"><span>안전성</span><div class="bar"><div class="fill" style="width:72%"></div></div></div>
+            <p class="note">CATL 1세대(2021)는 Prussian white로 160 Wh/kg, Naxtra(2025)는 층상산화물로 175 Wh/kg·-40°C에서 90% 가용 용량을 발표했습니다(업체 주장). 2025년 추정 비용은 LFP 52달러/kWh vs 나트륨이온 59달러/kWh로 아직 LFP보다 비쌉니다(Wood Mackenzie 인용). <span class="badge un">미확정</span> LFP 대비 원가 우위 확보 시점.</p>
+          </article>
+        </div>
+        <p class="cap">막대는 보고서의 정성적 서열(에너지밀도: NCM/NCA &gt; LCO &gt; LMFP ≥ LFP &gt; LMO / 안전성: LFP &gt; LMO &gt; NCM &gt; NCA &gt; LCO)을 눈으로 비교하기 위한 상대 표시이며, 실측값이 아닙니다. 수치는 각 카드의 표기를 보세요.</p>
+      </div>
+
+      <h3 class="sub">화학계별 특성 비교표 (재료 수준 대표값)</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>화학계</th><th class="num">이론 용량</th><th class="num">실용 용량</th><th class="num">평균 전압</th><th>수명·열안정성 경향</th><th>주요 단점</th></tr></thead>
+          <tbody>
+            <tr><td><b>LCO</b></td><td class="num">274</td><td class="num">140~155</td><td class="num">~3.8 V</td><td>500~1,000회 · 발열 개시 ~150°C</td><td>Co 고가·독성, 과충전 시 불안정, 대용량 EV 부적합</td></tr>
+            <tr><td><b>NCM111</b></td><td class="num">~280</td><td class="num">~150~160</td><td class="num">~3.7 V</td><td>비교적 양호 · 중간</td><td>Ni 함량이 낮아 용량 한계</td></tr>
+            <tr><td><b>NCM622</b></td><td class="num">~280</td><td class="num">~170~180</td><td class="num">~3.7 V</td><td>1,000~2,000회 수준 · 중간</td><td>잔류리튬·균열 관리 필요</td></tr>
+            <tr><td><b>NCM811</b></td><td class="num">~275~280</td><td class="num">190~210</td><td class="num">~3.8 V</td><td>보통~낮음 · 고Ni일수록 악화</td><td>양이온 혼합·잔류리튬·가스·미세균열</td></tr>
+            <tr><td><b>NCA</b></td><td class="num">~279</td><td class="num">180~200</td><td class="num">~3.6~3.8 V</td><td>보통 · NCM811과 비슷하거나 다소 낮음 (문헌별 상이)</td><td>Al 함량 제어, 수분 민감성, Co 의존</td></tr>
+            <tr><td><b>LMO</b></td><td class="num">148</td><td class="num">100~120</td><td class="num">~4.1 V</td><td>고온에서 나쁨 · ~250°C</td><td>고온 Mn 용출·용량 페이드</td></tr>
+            <tr><td><b>LNMO</b></td><td class="num">147</td><td class="num">120~135</td><td class="num">~4.7 V</td><td>낮음~보통</td><td>4.7V에서 전해액 산화, Mn 용출, Jahn-Teller</td></tr>
+            <tr><td><b>LFP</b></td><td class="num">170</td><td class="num">140~165</td><td class="num">~3.2~3.45 V</td><td>2,000~5,000회 · ~310°C로 가장 높음</td><td>저전압·저용량, 저온 성능·에너지밀도 한계</td></tr>
+            <tr><td><b>LMFP</b></td><td class="num">~170</td><td class="num">140~160 수준</td><td class="num">~3.6~3.8 V</td><td>LFP에 근접 (업체 주장)</td><td>Mn 용출, 전도도 저하, 양산 수율</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">용량 단위 mAh/g. 리뷰 표 값 출처: Energy Materials 2025년 리뷰 비교표. 셀 수준 에너지밀도는 음극·집전체·패키징에 따라 달라지므로 재료값과 혼동하지 마세요. 사이클 수는 셀 설계·충방전 조건에 따라 수백~수천 회로 달라집니다.</p>
+
+      <div class="card">
+        <h4>열안정성 순서에 대한 주의</h4>
+        <p>한 RSC 리뷰는 열안정성을 “LFP &gt; LMO &gt; NMC532 &gt; NMC622 &gt; NCA &gt; NCM811 &gt; LCO”로, 다른 실험 연구(Frontiers in Chemistry, 2024)는 18650 셀 열폭주 위험도를 “LCO &gt; NCA &gt; NCM811 &gt;&gt; LFP”로 정리했습니다. 측정 방법(재료 DSC vs 셀 ARC)과 조건이 달라 세부 순서는 다르지만, <b>LFP가 가장 안정적이고 고니켈 층상과 LCO가 가장 취약하다</b>는 결론은 일치합니다. 그래서 이 공간에서는 세부 서열을 확정 사실로 제시하지 않습니다.</p>
+      </div>
+
+      <h3 class="sub">NCM의 역할 분담 — 단순화된 그림</h3>
+      <p>교과서적으로는 <b>Ni = 용량, Mn = 구조 안정성, Co = 층상 질서·전도도 개선</b>으로 설명합니다. NCM111 → 523 → 622 → 811 → 90(9:0.5:0.5 등) 순으로 고니켈화가 진행됐고, Ni 90% 이상(NCM90, NCMA)도 양산·개발 대상입니다. 다만 이 역할 분담은 단순화된 그림이고, 실제로는 Ni가 올라갈수록 용량과 함께 양이온 혼합·표면 불안정성도 커집니다. Tesla·Panasonic 원통형 셀에 NCA가 쓰인 것으로 널리 알려져 있으나, 정확한 상용 셀 조성·공급 관계는 업체 비공개라 이 공간에서는 단정하지 않습니다.</p>
+    </section>
+
+    <!-- ============ CH 2 ============ -->
+    <section class="chapter" id="ch2">
+      <div class="ch-head"><span class="no">CHAPTER 2</span><h2>NCM 심화 — 고니켈화의 대가와 공정</h2></div>
+
+      <div class="takeaways">
+        <h3>핵심 요약</h3>
+        <ul>
+          <li>고니켈화는 용량과 Co 절감이라는 이익과, <b>양이온 혼합·잔류리튬·미세균열·가스·열안정성 저하</b>라는 대가를 동시에 키우는 트레이드오프입니다. Ni 60% → 80% → 90%로 갈수록 대가는 비선형적으로 커진다는 것이 다수 리뷰의 공통 결론입니다.</li>
+          <li>코팅·도핑은 만능 해결책이 아니라 목적별 처방입니다. 코팅은 계면 보호, 도핑은 격자 안정화가 주 목적이며, 두꺼운 코팅·과도한 도핑은 오히려 Li 확산을 방해합니다.</li>
+          <li><b>소성 공정에는 단일 최적값이 없습니다.</b> Li원·전구체 경로·조성에 따라 최적 온도가 700°C대에서 900°C대까지 달라집니다.</li>
+          <li>품질 지표(D50·탭밀도·BET·잔류리튬·금속 이물)의 스펙은 업체·제품별로 다릅니다. 아래 수치는 공개된 제품 스펙 예시와 시장의 일반 범위이며 보편적 표준값이 아닙니다.</li>
+        </ul>
+      </div>
+
+      <h3 class="sub">고니켈화의 4대 과제</h3>
+      <p class="muted">RSC 리뷰(Energy Environ. Sci., 2026)는 Ni-rich를 Ni 분율 x ≥ 0.8로 정의하고, 이론 방전 용량 275 mAh/g·작동 전압 3.8V를 제시했습니다. 구조 열화는 잔류리튬 생성, 계면 부반응, 표면 상전이, 미세균열·입자 파쇄, 양이온 혼합의 5종과 가스 발생(CO·CO₂·O₂)으로 재분류됩니다. 중요한 점은 이 메커니즘들이 <b>서로 연결</b>돼 있다는 것입니다. 미세균열이 생기면 전해액 접촉 면적이 늘어 부반응·가스가 늘고, 그것이 다시 표면 재구성을 촉진합니다.</p>
+      <div class="grid c2">
+        <div class="card">
+          <h4>① 양이온 혼합 (Li⁺/Ni²⁺ mixing)</h4>
+          <p>Ni²⁺(0.69 Å)과 Li⁺(0.76 Å)의 이온 반지름이 비슷해, 합성 시 Ni²⁺이 완전히 Ni³⁺으로 산화되지 못하면 Ni²⁺이 Li층으로 이동합니다. Li층에 들어간 Ni²⁺은 Li 확산 통로를 막고, 전이금속층에 남은 Li은 가역 용량에서 빠져 <b>용량 감소·분극 증가·사이클 열화</b>가 생깁니다. 과도한 혼합은 층상→스피넬→암염상 전이를 촉진한다는 설명도 있습니다.</p>
+          <p><b>측정 지표</b> — XRD의 I(003)/I(104) 피크 강도비가 1.2 미만이면 혼합이 심한 것으로 판단하는 관행이 있습니다(2022년 NCM811 합성 연구). 같은 연구에서 소성 온도를 700°C에서 900°C로 올리자 비율이 1.19 → 1.91로 증가해 층상 질서가 좋아졌습니다. 단, 이 비율은 결정 배향·입자 크기에도 영향을 받으므로 절대적 기준은 아닙니다.</p>
+          <p><b>완화책</b> — Co 첨가(Ni²⁺ 생성 억제, 단 Co 절감 추세와 충돌), Al³⁺ 도핑(Ni³⁺→Ni²⁺ 환원 억제), Mg²⁺·Na⁺의 Li층 ‘기둥(pillar)’ 역할, Zr⁴⁺ 도핑(Ni²⁺ 이동 방해·Li층 간격 확대), 소성 조건 최적화.</p>
+        </div>
+        <div class="card">
+          <h4>② 표면 잔류리튬 (LiOH·Li₂CO₃)</h4>
+          <p><b>생성 경로</b> — 소성 시 고온에서 Li이 휘발하므로 Li을 과잉 투입하고, 반응하지 않은 Li은 표면에 Li₂O로 남습니다. 공기에 노출되면 Li₂O가 H₂O·CO₂와 반응해 LiOH·LiHCO₃·Li₂CO₃가 됩니다. 냉각·저장 중 표면 격자 재구성으로 격자 내 Li⁺이 표면으로 나와 추가로 생기기도 합니다.</p>
+          <p><b>문제</b> — 절연성이라 계면 저항을 높이고, 슬러리 제조 시 PVDF 바인더와 반응해 <b>겔화</b>를 일으키며, 전해액과 부반응해 CO·CO₂ 가스를 냅니다. 그래서 고Ni 양극재는 건조 공기·불활성 분위기 보관과 수분 관리가 필수입니다.</p>
+          <p><b>관리</b> — 물 세척(washing)이 쓰이나 과도한 세척은 표면 Li을 빼앗아 용량·사이클을 해칠 수 있어 재소성·코팅과 병행합니다. 코팅 전구체가 잔류리튬과 반응해 Li₃PO₄·LiNbO₃ 보호층을 만드는 ‘잔류리튬 활용 코팅’도 연구 중입니다.</p>
+        </div>
+        <div class="card">
+          <h4>③ 미세균열과 H2→H3 상전이</h4>
+          <p>1차 입자의 이방성 부피 변화로 2차 입자 내부에 입계 균열이 생기고, 전해액이 침투해 새 계면이 계속 노출됩니다. 충전 말기(고전압·고탈리튬)에는 층상 구조가 H2상에서 H3상으로 전이하며 <b>c축이 급격히 수축</b>하는데, 이 이방성 수축이 입자 내부 응력과 균열의 직접적 원인으로 지목됩니다. Ni 함량이 높을수록 이 전이는 더 비가역적이고 부피 변화가 커집니다. (균열의 종류와 연쇄 효과는 3장)</p>
+        </div>
+        <div class="card">
+          <h4>④ 가스 발생과 열 불안정성</h4>
+          <p><b>O₂</b> — 충전 말기 고전압에서 격자 산소가 산화·방출 (Ni⁴⁺이 많은 고탈리튬 상태에서 두드러짐)<br>
+          <b>CO₂</b> — 잔류리튬(Li₂CO₃) 분해, 전해액 산화 분해<br>
+          <b>CO</b> — 전해액·바인더 분해 등과 관련</p>
+          <p>가스는 셀 팽창·내압 상승·전해액 고갈을 일으키고, O₂는 전해액과 격렬히 반응해 열폭주를 촉진합니다. 고Ni일수록 열분해 개시 온도가 낮아지고 발열량이 커지는 경향이 있습니다. 참고로 F/Al 공동 도핑 NCM은 단일 도핑 대비 열유량 71% 감소, 발열 개시 온도 70°C(63°C) 상승이 보고됐으나(2025년 열안정성 리뷰), 특정 연구 결과라 모든 조성에 일반화할 수 없습니다.</p>
+        </div>
+      </div>
+
+      <h3 class="sub">단결정 vs 다결정</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>구분</th><th>다결정 (PC)</th><th>단결정 (SC)</th></tr></thead>
+          <tbody>
+            <tr><td><b>구조</b></td><td>수 µm 1차 입자가 뭉친 10 µm 내외 2차 입자, 입계 다수</td><td>입계가 없는 수 µm 단일 입자</td></tr>
+            <tr><td><b>장점</b></td><td>Li 확산 경로가 짧아 율속 양호, 제조 온도가 상대적으로 낮음, 양산 실적 풍부</td><td>입계 균열 원천 차단, 기계적 강성 높음, 고압밀(전극 밀도 3.8 g/cm³ 주장) 가능, 전해액 접촉 면적 감소</td></tr>
+            <tr><td><b>단점</b></td><td>이방성 부피 변화로 입계 균열, 균열로 전해액 침투·부반응 확대</td><td>Li 확산 거리가 길어 율속 불리, 소성 온도가 높고 입자 크기 제어 까다로움, 제조 원가·수율 부담</td></tr>
+            <tr><td><b>사이클</b></td><td>입계 균열로 장기 사이클에 불리</td><td>입계 균열이 없어 장기 사이클에 유리한 경우가 많음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h4>실험적 비교 — 코팅 vs 단결정 (LiNi₀.₉Mn₀.₁O₂, NM91 연구)</h4>
+        <ul>
+          <li>미세균열이 율속 저하의 주범. 코팅(Li₂MoO₄)은 균열이 중심에서 표면으로 방사상으로 퍼지는 것을 막아 표면 부반응을 억제했습니다. <b>5.0C 방전 용량은 코팅 다결정 130.6 mAh/g &gt; 단결정 121.0 mAh/g</b> (7.9% 높음).</li>
+          <li>반면 <b>0.2C 100사이클 후 유지율은 단결정 80.8% &gt; 코팅 다결정 74.5%</b>. 다른 조건(1.0C 300사이클)에서는 단결정 85.3% vs 다결정 65.8%라는 보고도 같은 연구에 있습니다.</li>
+          <li><b>해석</b> — 코팅은 ‘균열 확산 억제·율속’에, 단결정은 ‘균열 생성 억제·사이클’에 상대적으로 유리합니다. 둘은 대체재가 아니라 병행 가능한 전략이며, 단결정+코팅 조합이 흔히 쓰입니다.</li>
+          <li>개질 예시 — La·Al·F 3원 도핑 + LiNbO₃ 코팅 단결정 NCM811(2026년, Inorganics): 하프셀 2.8~4.3V에서 초기 용량 208.32 mAh/g(0.1C), 1C 200사이클 후 유지율 92.21%, 5C 166.81 mAh/g(미개질 141.12). 특정 실험실 조건의 결과로 양산품 성능을 뜻하지 않습니다.</li>
+        </ul>
+      </div>
+
+      <h3 class="sub">코팅·도핑 — 목적별 처방</h3>
+      <div class="grid c2">
+        <div class="card">
+          <h4>코팅 (표면 개질)</h4>
+          <p>목적: 전해액과의 직접 접촉 차단, 부반응·산소 방출 억제, CEI 안정화.</p>
+          <ul>
+            <li><b>산화물</b> (Al₂O₃, ZrO₂, TiO₂, Co₃O₄) — 물리적 차단막, HF 포획, 잔류리튬과 반응해 저항 감소. 두꺼우면 Li 확산 저항 증가.</li>
+            <li><b>인산염·불화물</b> (Li₃PO₄, AlF₃, LiF) — HF 포획, 안정한 CEI 형성, Li 전도 보조. 균일 코팅이 어렵고 과량 시 저항 증가.</li>
+            <li><b>리튬 전도성 산화물</b> (LiNbO₃, Li₂ZrO₃, Li₃BO₃) — Li 전도를 유지하며 전해액 차단, 전고체전지 계면에도 유리. 원가·공정 복잡성.</li>
+            <li><b>스피넬·복합층</b> (LNMO 쉘) — 잔류리튬 제거, 암염상 재구성 억제, H2→H3 전이 완화(기계적 클램핑). 쉘 두께·균일성 관리 필요.</li>
+          </ul>
+          <p class="small">사례 — 4 wt% LNMO 코팅 NCM811(2026년 연구): 2.8~4.4V 200사이클 후 유지율 41.84%(미코팅 15.75%), TG-DSC 10% 질량 손실 온도 515.2°C → 716.6°C, 총 발열량 208.3 → 81.5 J/g. 단, <b>4.4V 고전압 가혹 조건의 실험실 결과</b>로 통상 전압(4.2~4.3V)의 개선폭과는 다릅니다.</p>
+        </div>
+        <div class="card">
+          <h4>도핑 (벌크 개질)</h4>
+          <p>목적: 격자 강화, 양이온 혼합 억제, 산소 안정화.</p>
+          <ul>
+            <li><b>Li 자리, 저가 이온</b> (Na⁺, Mg²⁺) — ‘기둥 효과’로 충전 시 층간 붕괴 억제.</li>
+            <li><b>TM 자리, 고가 이온</b> (Ta⁵⁺, Nb⁵⁺, W⁶⁺, Mo⁶⁺, Zr⁴⁺) — 1차 입자 미세화, 응력 완화, M–O 결합 강화로 격자 산소 안정화.</li>
+            <li><b>TM 자리, 3가 이온</b> (Al³⁺) — Ni³⁺→Ni²⁺ 환원 억제, 양이온 혼합 완화, 열안정성 개선.</li>
+            <li><b>음이온 자리</b> (F⁻) — 강한 전기음성도로 M–F 결합 형성, 구조·열안정성 개선 주장.</li>
+          </ul>
+          <p class="small"><b>원칙은 ‘소량’.</b> 과도한 도핑은 Li 자리를 차지하거나 비활성 상을 만들어 용량을 떨어뜨리고, 불균일 도핑은 Li 확산을 방해합니다. <span class="badge un">미확정</span> 특정 도핑 조합의 ‘최적 함량’은 조성·공정별로 달라 일반화할 수 없습니다.</p>
+          <p class="small"><b>농도 구배 구조</b> — 중심은 Ni이 높고 표면은 Mn·Co가 높아 중심의 고용량과 표면의 안정성을 동시에 노립니다. 내부 응력 완화·수명 개선이 보고되나, 공침 농도 제어가 까다롭고 양산 재현성이 과제입니다.</p>
+        </div>
+      </div>
+
+      <h3 class="sub">전구체 공침 · 소성 공정</h3>
+      <p><b>전체 흐름</b> — 금속 황산염(또는 질산염) 용액 + NaOH(pH 조절) + 착화제(암모니아 등) → 공침 반응조에서 Ni-Co-Mn 수산화물 전구체 [(Ni,Co,Mn)(OH)₂] 침전 → 세척·건조 → Li원(LiOH·H₂O 또는 Li₂CO₃)과 혼합 → 소성(예열 + 본소성) → 분쇄·분급 → 코팅·후처리 → 검사·포장.</p>
+      <p><b>공침의 핵심 변수</b> — pH, 온도, 교반 속도, 체류 시간, 착화제 농도, 금속 이온 농도가 2차 입자의 크기·형상·밀도·조성 균일성을 결정합니다. 탄산염 공침은 수산화물 공침의 대안으로 연구되며, 침전제(예: 요소) 농도가 조성·형상에 영향을 줍니다.</p>
+      <div class="grid c2">
+        <div class="card">
+          <h4>LiOH·H₂O</h4>
+          <p>녹는점 약 471°C, 분해 400~500°C 수준으로 Li₂CO₃보다 낮습니다. <b>고Ni(NCM811·NCA) 소성에 적합</b>하고 본소성 온도가 통상 650~750°C 수준으로 낮으며, 산소·건조 공기 분위기가 필요합니다. 단점은 흡습성이 강하고 원가가 높다는 것.</p>
+        </div>
+        <div class="card">
+          <h4>Li₂CO₃</h4>
+          <p>녹는점 약 720°C, 900°C 이상에서 분해. <b>LFP·LCO·저~중Ni NCM</b>에 주로 쓰입니다. 고Ni에는 높은 소성 온도가 층상 구조를 손상시킬 수 있다고 설명됩니다.</p>
+        </div>
+      </div>
+      <h4 class="sub">소성 조건 — 문헌 보고 범위 (단일 최적값이 아닙니다)</h4>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>연구·조건</th><th>Li원·전구체</th><th>소성 조건 (보고값)</th><th>결과·비고</th></tr></thead>
+          <tbody>
+            <tr><td>Nanomaterials 2022, 탄산염 공침 NCM811</td><td>Li₂CO₃, NiCoMnCO₃ 전구체</td><td>850°C, 25시간, Li/M = 1.00~1.05</td><td>방전 용량 160 mAh/g, 회복률 95.56% (5.0→0.1C). 탄산염 경로의 최적 조건으로 보고 — 용량이 낮은 것은 해당 연구의 합성·측정 조건에 기인</td></tr>
+            <tr><td>BenchChem 기술문서 2026.01, LiOH 경로 예시</td><td>LiOH·H₂O, 수산화물 전구체</td><td>예열 450~500°C 3~5시간 → 본소성 ~700°C 10~15시간, Li:TM = 1.03:1</td><td>2차 기술문서의 실험실 규모 공정 예시</td></tr>
+            <tr><td>특허 공개 US20200303735</td><td>Li₂CO₃ 등</td><td>700~950°C (바람직 800~950°C), 0.5~24시간 (바람직 3~12시간), Li/(Ni+Co+Mn+M) = 1.00~1.10 (바람직 1.02~1.05)</td><td>특허의 권리범위이지 최적 공정값이 아님. 실시예 Li/M = 1.03</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">같은 NCM811이라도 Li원과 전구체 경로에 따라 최적 소성 온도가 700°C와 850°C로 150°C나 달라집니다. “NCM811 소성 온도는 ○○°C”라는 단일 수치는 성립하지 않으며, 실무에서는 조성·Li원·로 형태·장입량에 따라 DOE(실험계획법)로 최적화합니다.</p>
+      <p><b>승온속도(ramp rate)</b> <span class="badge un">미확정</span> — 로 형태·장입량·도가니(sagger) 적재 방식에 따라 달라지며, 공개 문헌에서 일반화된 표준값을 확인하지 못했습니다. 이 공간에서는 수치를 제시하지 않습니다.</p>
+      <p><b>소성로 형태</b> — 롤러허스 킬른(연속식, 양산 주력), 로터리 킬른, 머플로, 푸시형 로, 튜브로(실험실) 등이 쓰입니다. 양산에서는 온도 균일성·산소 분위기 제어·연속 생산성이 중요해 롤러허스 방식이 널리 쓰이는 것으로 알려져 있으나, 업체별 설비는 비공개입니다. 소성 분위기는 고Ni의 경우 산소 또는 건조 공기, LFP는 질소·환원 분위기가 쓰입니다.</p>
+
+      <h3 class="sub">품질 관리 지표 — 무엇을, 왜 재는가</h3>
+      <p class="muted">양극재 분말의 품질은 전기화학 성능뿐 아니라 슬러리 제조·코팅·셀 조립의 수율을 결정합니다. 아래는 공개된 제품 스펙 예시와 시장 보고서의 일반 범위입니다. OEM 납품 스펙은 비공개 계약 사항이므로 보편 표준으로 오해하지 마세요.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>지표</th><th>의미·영향</th><th>공개 스펙 예시</th><th>측정법</th></tr></thead>
+          <tbody>
+            <tr><td><b>입도 D50</b></td><td>중간 입자 크기. 작으면 율속·접촉 유리, 크면 탭밀도·압밀 유리. D10/D90 분포도 함께 관리</td><td>단결정 NCM811: 4.0±0.5 µm · NCM622: 4.0±1.0 µm · 고니켈 일반 5~15 µm</td><td>레이저 회절식 입도 분석기</td></tr>
+            <tr><td><b>탭밀도</b></td><td>탭핑해 측정한 겉보기 밀도. 높을수록 체적 에너지밀도·전극 압밀에 유리</td><td>단결정 NCM811: ≥1.8 g/cm³ (실측 2.22) · NCM622: 1.8±0.2 · 고니켈 일반 1.8~2.5</td><td>탭밀도 측정기</td></tr>
+            <tr><td><b>압밀밀도</b></td><td>전극 압연 후 밀도. 전극 설계와 함께 관리</td><td>NCM622 예시 3.20~3.40 g/cm³</td><td>전극 압연·두께 측정</td></tr>
+            <tr><td><b>BET 비표면적</b></td><td>단위 질량당 표면적. 크면 전해액 접촉·율속 유리, 부반응·가스도 증가</td><td>단결정 NCM811: 0.70±0.15 m²/g · NCM622: 0.5±0.2 · 고니켈 일반 0.2~1.5</td><td>질소 흡착 BET법</td></tr>
+            <tr><td><b>잔류리튬</b></td><td>표면 잔류 알칼리. 높으면 슬러리 겔화·가스·저항 증가</td><td>단결정 NCM811: Li₂CO₃ ≤0.20 wt%, LiOH ≤0.25 wt% · NCM622: 각 ≤0.20 wt% · 고니켈 일반 &lt;0.3%</td><td>산-염기 적정법</td></tr>
+            <tr><td><b>수분</b></td><td>높으면 HF 생성·부반응·가스 증가</td><td>단결정 NCM811: ≤500 ppm (실측 281 ppm) · 고니켈 일반 &lt;300 ppm</td><td>Karl Fischer법</td></tr>
+            <tr><td><b>pH</b></td><td>잔류 알칼리의 간접 지표. 높으면 겔화 위험</td><td>NCM622: ≤11.5 · 고니켈 일반 10~12 · NCMA 예시 ≤12.5</td><td>pH 미터</td></tr>
+            <tr><td><b>금속 이물</b></td><td>Fe·Cu 등은 셀 내 석출·단락·자기방전 원인. 자성 이물은 특히 엄격 관리</td><td>단결정 NCM811: Fe ≤50 ppm, Cu ≤20 ppm, Na ≤350 ppm, S ≤2,500 ppm · NCM622: Fe ≤100 ppm, Cu ≤50 ppm · 고니켈 일반 Fe·Cu &lt;100 ppm</td><td>ICP-OES / ICP-MS</td></tr>
+            <tr><td><b>조성</b></td><td>목표 조성 이탈 시 용량·전압·수명 변화</td><td>NCM622: Li 7.0~8.0%, Ni+Co+Mn 57.0~62.0% (ICP 기준)</td><td>ICP-OES</td></tr>
+            <tr><td><b>결정성 지표</b></td><td>I(003)/I(104), c/a 비율로 층상 질서 평가</td><td>I(003)/I(104) &lt; 1.2이면 양이온 혼합 의심 (2022년 연구 관행)</td><td>XRD</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">예시 출처: 단결정 NCM811 — MTI Korea 제품 스펙 · NCM622 — Kinteksolution 제품 스펙(YS/T 798-2012 준용 표기) · 고니켈 일반 범위 — 고니켈 분말 시장 보고서 요약(2026). 금속 이물은 ppm 수치뿐 아니라 자성 이물의 개수·크기가 중요하다는 것이 업계의 일반적 설명이나, <span class="badge un">미확정</span> 자성 이물 허용 기준의 공개 통일 표준은 확인되지 않았습니다.</p>
+    </section>
+
+    <!-- ============ CH 3 ============ -->
+    <section class="chapter" id="ch3">
+      <div class="ch-head"><span class="no">CHAPTER 3</span><h2>열화·수명 메커니즘</h2></div>
+
+      <div class="takeaways">
+        <h3>핵심 요약</h3>
+        <ul>
+          <li>NCM의 열화는 단일 원인이 아니라 <b>표면 재구성·미세균열·전이금속 용출·전해액 부반응이 서로를 가속하는 연쇄 반응</b>입니다. arXiv 리뷰(2023)는 이를 “산소 방출과 표면 재구성이 전해액 열화를 촉진하고, 전이금속 용출과 CEI 성장을 일으켜 임피던스 상승·가역 용량 저하·안전성 저하·수명 단축으로 이어진다”고 정리했습니다.</li>
+          <li><b>고전압·고온은 모든 열화를 가속</b>합니다. 고전압은 전해액 산화·산소 방출을, 고온은 Mn 용출·부반응 속도를 키웁니다.</li>
+          <li>논문의 “○○사이클 후 유지율 ○○%”는 셀 형태(하프셀/풀셀)·C-rate·전압 범위·온도를 함께 봐야 하며, 양산 셀 보증 수명과 직접 비교할 수 없습니다.</li>
+        </ul>
+      </div>
+
+      <h3 class="sub">열화의 연쇄 고리</h3>
+      <div class="chain" aria-label="미세균열에서 용량 감소로 이어지는 연쇄 반응">
+        <div class="step"><b>미세균열 발생</b>이방성 부피 변화·H2→H3 전이</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="step"><b>전해액 침투</b>입자 내부 새 계면 노출</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="step"><b>부반응·가스·표면 재구성</b>새 표면에서 반복</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="step"><b>CEI 성장·임피던스 상승</b>저항층 두꺼워짐</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="step"><b>분극 증가·용량 감소</b>국부 과충전·발열</div><span class="arrow" aria-hidden="true">→</span>
+        <div class="step"><b>추가 균열</b>악순환 반복</div>
+      </div>
+
+      <div class="grid c2">
+        <div class="card">
+          <h4>표면 재구성 — 층상 → 스피넬 → 암염상</h4>
+          <ol style="margin:0; padding-left:18px; font-size:14.5px; color:var(--ink-2);">
+            <li style="margin:4px 0;">충전 시 Li이 빠지면서 전이금속이 고가(Ni⁴⁺ 등)가 되고 격자 산소와의 결합이 약해집니다.</li>
+            <li style="margin:4px 0;">표면에서 전이금속이 Li층으로 이동하고 산소가 방출되며, 층상(R-3m)이 스피넬 유사상, 나아가 <b style="color:var(--ink)">암염상(Fm-3m, NiO-like)</b>으로 바뀝니다.</li>
+            <li style="margin:4px 0;">암염상은 Li 확산이 거의 안 되는 절연성 층이라, 두꺼워질수록 임피던스가 커지고 가역 용량이 줄어듭니다.</li>
+            <li style="margin:4px 0;">표면 재구성은 입내 균열의 원인이 되기도 합니다. 충방전 시 부피가 변하는 층상 벌크와 거의 변하지 않는 단단한 암염상 표면 사이에 응력이 생기기 때문입니다.</li>
+          </ol>
+          <p><b>촉진 조건</b> — 고전압(깊은 탈리튬), 고온, 고Ni 함량, 전해액과의 직접 접촉, 미세균열로 인한 새 표면 노출. 코팅·도핑·단결정화는 이를 늦추는 방향입니다.</p>
+          <p><b>관찰 방법</b> — TEM·STEM, XPS, 연X선 흡수분광(XAS)으로 표면 수 nm의 상·원자가를 분석합니다. 고속 충전 후 NCM 파우치 셀 연구에서는 표면이 Ni²⁺이 풍부한 암염 유사 환경으로 바뀐 징후가 보고됐습니다.</p>
+        </div>
+        <div class="card">
+          <h4>미세균열 — 입계와 입내</h4>
+          <p><b>입계 균열 (intergranular)</b> — 2차 입자 내 1차 입자 사이의 경계. 1차 입자마다 결정 배향이 달라 충방전 시 이방성 팽창·수축이 다르게 일어나 경계에 응력이 집중됩니다. 1차 입자 간 전기·이온 접촉이 끊기고, 전해액이 입자 내부로 침투해 부반응 면적이 확대됩니다.</p>
+          <p><b>입내 균열 (intragranular)</b> — 1차 입자 내부. 층상 벌크와 스피넬·암염상 표면의 부피 변화 차이, H2→H3 전이의 급격한 c축 수축이 원인입니다. 입자 내부 전도 경로가 끊기고 장기 사이클 시 입자 파쇄로 진행합니다.</p>
+          <p><b>완화책</b> — 단결정화(입계 제거), 1차 입자 배향·크기 제어, 농도 구배 구조, 코팅(균열 확산 억제), 전압 상한 관리(깊은 탈리튬 회피), 전해액 첨가제(CEI 강화).</p>
+        </div>
+        <div class="card">
+          <h4>전이금속 용출과 크로스토크</h4>
+          <p>전해액 염 LiPF₆가 미량 수분과 반응하거나 분해되며 HF가 생깁니다 (LiPF₆ ⇌ LiF + PF₅, PF₅ + H₂O → … → HF). HF의 H⁺이 양극 표면을 공격해 Mn·Ni·Co를 녹입니다. 특히 Mn³⁺은 2Mn³⁺ → Mn⁴⁺ + Mn²⁺ 반응으로 잘 녹는 Mn²⁺이 됩니다.</p>
+          <p>용출된 전이금속 이온은 음극(흑연·실리콘)으로 이동해 석출되며 SEI를 손상시키고 Li을 소모해 가역 Li 재고를 줄입니다. 이 양극-음극 상호작용을 <b>크로스토크(crosstalk)</b>라고 합니다. 고온·고전압·고수분에서 가속되며 LMO·LNMO·고Mn 계열에서 특히 두드러집니다.</p>
+          <p><b>완화책</b> — HF 포획 코팅(Li₃PO₄·Al₂O₃ 등), 전해액 첨가제(HF 제거·CEI 강화), 수분 관리, Mn 용출이 적은 조성 설계, 음극 SEI 안정화.</p>
+        </div>
+        <div class="card">
+          <h4>전해액 부반응과 CEI</h4>
+          <p><b>CEI(Cathode-Electrolyte Interphase)</b>는 양극 표면에 전해액 분해 생성물이 쌓여 만드는 계면층입니다. 음극 SEI와 달리 양극의 높은 전위에서 전해액이 산화되며 생기고, 초기에는 보호막 역할을 하나 계속 자라면 저항이 커집니다.</p>
+          <ul>
+            <li><b>전해액 산화</b> — 고전압에서 카보네이트 용매(EC·EMC·DMC)가 산화 분해되며 CO·CO₂ 가스와 유기 피막 생성.</li>
+            <li><b>염 분해</b> — LiPF₆ 분해로 HF·PF₅ 생성, 표면 공격.</li>
+            <li><b>잔류리튬 반응</b> — LiOH·Li₂CO₃가 전해액과 반응해 가스·저항층 생성.</li>
+            <li><b>산소 방출과 반응</b> — 격자에서 나온 반응성 산소가 전해액을 산화시켜 가스를 만들고 CEI를 두껍게 함.</li>
+          </ul>
+          <p>NCM의 통상 상한 전압은 4.2~4.3V(흑연 음극 기준 셀 전압)이며, 4.4~4.5V 이상에서는 부반응·산소 방출이 급격히 늘어납니다.</p>
+        </div>
+      </div>
+
+      <h3 class="sub">조건별 거동</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>조건</th><th>주요 거동</th><th>결과</th></tr></thead>
+          <tbody>
+            <tr><td><b>고전압 (깊은 충전)</b></td><td>H2→H3 전이·c축 수축, Ni⁴⁺ 증가, 격자 산소 산화·방출, 전해액 산화</td><td>미세균열, 표면 재구성, 가스, CEI 성장, 열안정성 저하</td></tr>
+            <tr><td><b>고온 (45°C 이상, 특히 60°C)</b></td><td>부반응 속도 증가(Arrhenius), Mn 용출 가속, 전해액 분해·HF 생성 증가, 바인더·SEI 열화</td><td>용량 페이드 가속, 가스·팽창, 저장 수명 단축</td></tr>
+            <tr><td><b>고전압 + 고온</b></td><td>두 효과가 곱해짐</td><td>가장 가혹한 조건 — 가속 노화 시험의 기준 조건</td></tr>
+            <tr><td><b>과충전·고온 방치</b></td><td>층상→암염상 전이, O₂ 방출, 전해액과 격렬한 산화환원</td><td>열폭주 위험 증가</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><b>조성별 우세 메커니즘 (arXiv 리뷰, 2023)</b> — NCM111은 상대적으로 안정적이나 장기 사이클 시 표면 재구성·CEI 성장이 점진적으로 진행됩니다. NCM622는 Ni 관련 열화(양이온 혼합·미세균열)가 커지고, NCM811은 양이온 혼합·미세균열·가스·열불안정이 모두 두드러집니다. Ni 함량이 0.33에서 0.95까지 달라지면 우세 열화 경로도 달라져 조성별 일반화가 어렵다는 것이 리뷰의 지적입니다.</p>
+      <div class="card">
+        <h4>수명 평가의 함정</h4>
+        <p>하프셀(리튬 금속 대극) 사이클 수와 풀셀(흑연 음극) 수명은 다릅니다. 하프셀은 Li 재고가 무한에 가깝고, 풀셀은 Li 소모·음극 열화가 함께 반영됩니다. 그래서 논문의 유지율 수치는 <b>셀 형태·C-rate·전압 범위·온도</b>를 함께 읽어야 하며, 양산 셀 보증 수명과 직접 비교할 수 없습니다. 예: 고속 충전 NCM 파우치 셀 진단 연구에서는 6C 충전 시 90사이클 후 유지율 약 47%와 표면 암염 유사 재구성 징후가 보고됐습니다.</p>
+      </div>
+    </section>
+
+    <!-- ============ CH 4 ============ -->
+    <section class="chapter" id="ch4">
+      <div class="ch-head"><span class="no">CHAPTER 4</span><h2>제조·산업 동향</h2></div>
+
+      <div class="takeaways">
+        <h3>핵심 요약</h3>
+        <ul>
+          <li>양극재 생산은 <b>중국에 압도적으로 집중</b>돼 있습니다. 전구체(pCAM)도 마찬가지 — NMC 전구체 생산의 약 80%가 중국이며, GEM·화유코발트·CNGR 3사가 세계 전구체 생산의 약 72%를 차지한다는 시장 정리가 있습니다.</li>
+          <li>원료 가격은 2023~2024년 급락 후 2025~2026년 반등했습니다. IEA(2026)는 리튬 가격이 2배 이상, 코발트가 약 130% 올랐다고 밝혔습니다. 다만 이는 저점 대비 반등이지 2022년 고점 회복이 아닙니다.</li>
+          <li>재활용은 EU 배터리 규정이 회수율·재활용 함량을 법으로 강제하면서 제도화됐습니다. 습식제련이 건식제련보다 Li 회수율이 높고, 직접 재활용은 아직 파일럿~초기 상용 단계입니다.</li>
+        </ul>
+      </div>
+
+      <p class="muted"><b>읽기 주의</b> — 생산능력은 ‘능력(capacity)’·‘생산량(output)’·‘출하량(shipment)’이 다르고 조사기관마다 집계 기준이 달라 수치가 충돌합니다. 아래는 출처와 기준을 명시한 정리이며 단일 확정 수치로 단정하지 않습니다.</p>
+
+      <div class="grid c2">
+        <div class="card">
+          <h4>세계 출하 구조 <span class="badge est">추정치</span></h4>
+          <ul>
+            <li>2025년 세계 양극재 출하량 약 <b>4.95 Mt</b>(전년 대비 +34%), 수요 4.79 Mt(+42%) — SNE Research(2026년 6월 인용 정리).</li>
+            <li>그중 <b>LFP 3.47 Mt</b>로 약 70%. 삼원계(NCM/NCA) 약 0.83 Mt, LCO 0.125 Mt는 중국 GGII 기준이라 집계 기준이 달라 세계 총계와 직접 비교할 수 없습니다.</li>
+            <li>중국 GGII의 별도 조사는 중국 생산량 5.025 Mt(LFP 3.87 Mt)로, SNE 세계 총계와 기준이 달라 <b>두 수치를 합산·비교하지 말아야 합니다.</b></li>
+            <li>Hunan Yuneng은 2025년 1.14 Mt 출하(대부분 LFP, CATL 공급)로 세계 최대 양극재 업체로 꼽힙니다(SNE 인용 정리).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>국가별 구조와 전구체</h4>
+          <ul>
+            <li><b>중국</b> — NMC 양극재 약 98%, LFP 양극재·셀 98% 이상(IEA 인용, 2024년). 상위 6대 양극재 업체가 모두 중국 업체.</li>
+            <li><b>한국</b> — EcoPro BM·L&F·POSCO Future M이 삼원계 각 50~80 kt(2025년) 수준으로 중국 외 최대 생산국. 두 회사(POSCO Future M + EcoPro BM) 합산 NMC 생산능력 약 180,000 t/년이라는 정리(Faradex, 2026)와, POSCO Future M이 2025년 12월 포항 증설로 총 110,000 t/년이 됐다는 정리가 있으나, 기준이 달라 직접 대조할 수 없습니다.</li>
+            <li><b>일본·유럽</b> — Nichia·Sumitomo Metal Mining, Umicore·BASF 등이 프리미엄·특수 양극재를 생산하나 규모는 중국·한국보다 작습니다. BASF는 중국 Shanshan과 합작으로 중국 내 생산을 병행합니다.</li>
+            <li><b>전구체</b> — GEM·화유코발트·CNGR·Ronbay 4사가 세계 전구체 생산능력의 약 72%, GEM 단독 280,000 t/년(2026년 2월 Jingmen 증설 후)이라는 시장 정리가 있습니다. 업체 공시와 대조가 필요합니다.</li>
+            <li><b>LFP 과잉 설비</b> — 중국 LFP 가동률 약 50%, 상위 업체는 70% 이상(SMM, 2025년 4월 인용). 수요보다 설비가 빠르게 늘어난 과잉 국면이라는 것이 2025~2026년 다수 보도의 공통 설명입니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sub">숫자로 보는 두 가지 변화</h3>
+      <div class="grid c2">
+        <div class="chart-card">
+          <h3>배터리 광물 가격 변화 — 2025년 1월 → 2026년 1월</h3>
+          <p class="src">Benchmark Mineral Intelligence 가격 스냅샷 (Visual Capitalist, 2026년 6~7월). 1월 가격끼리의 비교이며 연중 가격은 크게 변동합니다.</p>
+          <div id="priceChart" role="img" aria-label="코발트 13,007달러에서 57,320달러로 341% 상승, 리튬 10,100달러에서 13,750달러로 36% 상승, 니켈 25,965달러에서 32,800달러로 26% 상승, 천연 흑연 435달러에서 412달러로 5% 하락"></div>
+          <div class="legend"><span><span class="sw" style="background:var(--copper)"></span>상승</span><span><span class="sw" style="background:var(--teal)"></span>하락</span><span class="muted">막대 = 변동률(%), 라벨 = 실제 가격 $/t</span></div>
+          <p class="small muted" style="margin-top:10px;">참고 — 리튬(탄산리튬) 가격은 2022년 12월 고점 81,375 $/t와 비교하면 2026년 초에도 고점의 20%에 못 미칩니다. 코발트 급등의 주 원인으로는 콩고민주공화국(DRC)의 수출 제한이 지목됐습니다(IEA, 2026). DRC는 세계 코발트 생산의 70% 이상을 차지하고, 2026~2027년 연간 약 96,600 t의 수출 상한을 설정했다는 2차 보도가 있습니다.</p>
+        </div>
+        <div class="chart-card">
+          <h3>LFP의 EV 배터리 배치 비중</h3>
+          <p class="src">IEA Global EV Outlook 2025 및 IEA 2026년 2월 코멘터리 인용 정리. 2025년 값은 “50% 초과”로 전해진 것을 하한으로 표시했습니다.</p>
+          <div id="lfpChart" role="img" aria-label="LFP 비중 2021년 18%, 2024년 42%, 2025년 50% 초과"></div>
+          <div class="legend"><span><span class="sw" style="background:var(--teal)"></span>LFP 비중 (%)</span></div>
+          <p class="small muted" style="margin-top:10px;">함께 읽을 수치 — 2025년 ESS 배터리의 90% 이상이 LFP였다는 정리(IEA 2026년 코멘터리 인용). 리튬 수요는 2022년 약 0.8 Mt(LCE)에서 2025년 약 1.4 Mt로 75% 증가했고 배터리가 리튬 수요의 약 90%를 차지합니다. 2025년 전 세계 승용 EV 판매는 2,000만 대를 넘었고 ESS는 배터리 수요의 15%를 차지했습니다(IEA 인용).</p>
+        </div>
+      </div>
+
+      <h3 class="sub">공급망 리스크의 구조 (IEA Global Critical Minerals Outlook 2026)</h3>
+      <div class="grid c2">
+        <div class="card">
+          <h4>집중 심화</h4>
+          <ul>
+            <li>정제 집중도 — 상위 정제국의 평균 점유율이 2023년 70%에서 2025년 <b>72%</b>로 상승(희토류 제외). 지난 2년간 정제 공급 증가분의 4분의 3 이상이 인도네시아(니켈)와 중국(기타 핵심 광물)에서 나왔습니다.</li>
+            <li>중국은 2025년 10월 양극재·전구체·흑연 음극재·배터리 제조 장비·기술에 대한 <b>수출 통제</b>를 발표했습니다. IEA는 배터리급 흑연 무역이 완전히 중단될 경우 중국 외 연간 3,000억 달러 이상의 다운스트림 생산이 위험에 처할 수 있다고 밝혔습니다.</li>
+            <li>계획된 양극재 생산능력은 예상 리튬 채굴 능력의 약 3분의 1 수준에 불과합니다. 정제·가공 단계의 지역 다변화가 채굴보다 뒤처져 있습니다.</li>
+            <li>황산 공급도 변수입니다. 리튬 공급의 59%가 황·황산 공급 차질에 노출돼 있다는 추정(Benchmark, 2026)이 있습니다.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>투자 위축과 전망</h4>
+          <ul>
+            <li>핵심 광물 투자는 2025년 <b>9% 감소</b>해 수년간의 증가세가 꺾였습니다. 배터리 금속 자본지출은 20% 이상 줄었고(10년 만에 최대 감소), 리튬 기업 투자는 약 40%, 리튬·니켈 탐사는 약 45% 줄었습니다.</li>
+            <li>구리·리튬의 2035년 공급 부족은 지속될 전망이나 전년 전망보다 다소 개선됐습니다. 반면 코발트는 DRC 수출 쿼터로 신규 공급갭이 생겼다고 IEA는 밝혔습니다.</li>
+            <li>코발트 수요는 2022년 187,000 t에서 2026년 276,000 t으로 48% 증가, 배터리 비중은 70% 초과에서 75%로 상승(CME·Cobalt Institute 인용 보도).</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sub">재활용 — EU 규제가 만든 제도</h3>
+      <p>EU Battery Regulation (EU) 2023/1542는 2023년 7월 12일 제정돼 2024년 2월 18일부터 적용됐습니다(일부 규정 제외). 배터리 여권(디지털)은 2027년 2월 18일부터 2 kWh 이상 EV·산업용·LMT 배터리에 의무화되는 것으로 정리돼 있습니다.</p>
+      <div class="timeline">
+        <div class="ev"><span class="when">2025년 말까지</span><p>리튬계 배터리 재활용 효율 65% (중량 기준)</p></div>
+        <div class="ev"><span class="when">2027년 말까지</span><p>물질 회수율 — 리튬 50%, 코발트·구리·납·니켈 90% · 휴대용 배터리 수거 목표 63%</p></div>
+        <div class="ev"><span class="when">2031년 8월 18일부터</span><p>신규 배터리 최소 재활용 함량 — 코발트 16%, 납 85%, 리튬 6%, 니켈 6%</p></div>
+        <div class="ev"><span class="when">2031년 말까지</span><p>물질 회수율 상향 — 리튬 80%, 코발트·구리·납·니켈 95% · LMT 배터리 수거 목표 61%</p></div>
+        <div class="ev"><span class="when">2036년 8월 18일부터</span><p>재활용 함량 상향 — 코발트 26%, 리튬 12%, 니켈 15%</p></div>
+      </div>
+
+      <h4 class="sub">공정별 비교 — 회수율은 ‘경향’으로 읽으세요</h4>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>공정</th><th>원리</th><th>Li 회수</th><th>Ni·Co 회수</th><th>흑연 회수</th><th>장단점</th></tr></thead>
+          <tbody>
+            <tr><td><b>건식제련</b></td><td>고온 용융, 합금(matte)으로 Ni·Co·Cu 회수</td><td>낮음 (0~50%)</td><td>높음 (90~96%)</td><td>0% (연소)</td><td>혼합 원료에 강하고 설비가 단순하나 Li·Mn·흑연 손실이 큼</td></tr>
+            <tr><td><b>습식제련</b></td><td>블랙매스 침출 → 용매 추출·침전으로 황산염 등 분리</td><td>높음 (85~95% 주장)</td><td>높음 (92~99% 주장)</td><td>50~80% (회수 시)</td><td>Li까지 회수해 배터리급 소재 재생산 가능, 산·폐수 처리 부담</td></tr>
+            <tr><td><b>직접 재활용</b></td><td>양극재 결정 구조를 유지하며 Li 보충·재생</td><td>95% 이상 주장 (파일럿 기준)</td><td>95% 이상 주장</td><td>별도 스트림</td><td>에너지 절감 이론치 40~60% 주장. 구조 유지가 장점이나 선별·품질 균일성이 과제</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">회수율 출처: 2차 기술 정리(GreenEngGuide, 2026; Sentiention 정리). 업체·공정별 실측값이 아니라 정리된 범위입니다. 한 정리에서는 습식 직접 침출 Ni 98.2%·Co 98.0%·Li 92.5%, 건식+슬래그 회수 Ni 96.5%·Co 96.0%·Li 45.0%, 직접 재활용 Ni·Co 99.5%·Li 98.0%를 제시했으나 특정 문헌·추정치의 조합으로 보여, 단일 공정의 실측 회수율로 단정하지 않습니다.</p>
+      <div class="grid c2">
+        <div class="card">
+          <h4>블랙매스 (black mass)</h4>
+          <p>폐배터리를 파쇄·건조해 얻는 검은 분말로 Ni·Co·Li·Mn·흑연이 농축돼 있습니다. 조성 범위는 Co 5~15 wt%, Ni 5~17 wt%, Mn 6~15 wt%로 정리되며 원료 화학계·연식에 따라 크게 달라집니다. Co 함량이 블랙매스의 경제적 가치를 좌우하는데, NCM811·LFP 같은 저Co·무Co 화학계가 늘면 금속 가치가 떨어져 <b>재활용 경제성이 악화된다</b>는 지적이 있습니다.</p>
+        </div>
+        <div class="card">
+          <h4>시장과 업체</h4>
+          <p>EV 배터리 재활용·물질 회수 시장은 2025년 35억 달러에서 2035년 461억 달러로 연평균 30.5% 성장한다는 추정 <span class="badge est">시장조사 예측치</span> (GM Insights)이 있습니다. 실제 폐배터리 발생량·수거율·금속 가격에 따라 크게 달라지며, 2025년 기준 수익은 아직 제조 스크랩·전처리 비중이 크고 본격적인 폐차 배터리 유입은 이후로 예상됩니다. 자주 거론되는 업체는 CATL/Brunp, GEM, Huayou(이상 중국), Umicore(벨기에), Glencore, Redwood Materials, Ascend Elements(미국), Li-Cycle(캐나다) 등이나, 업체별 실제 처리량·회수율은 공시마다 달라 확정 수치로 제시하지 않습니다.</p>
+          <p><span class="badge un">미확정</span> 직접 재활용의 상용 규모 경제성과 품질 균일성은 아직 검증 단계입니다. 재활용이 쉬운 설계(Design for Recycling)도 통일된 설계 표준이 없습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CH 5 ============ -->
+    <section class="chapter" id="ch5">
+      <div class="ch-head"><span class="no">CHAPTER 5</span><h2>차세대 방향과 미확정 쟁점</h2></div>
+
+      <div class="takeaways">
+        <h3>핵심 요약</h3>
+        <ul>
+          <li>차세대 양극재는 <b>‘더 높은 에너지밀도’와 ‘더 낮은 원가·공급 리스크·더 높은 안전성’을 동시에</b> 추구합니다. 단일 기술이 모든 목표를 만족하지 못해 용도별 분화가 심해지고 있습니다.</li>
+          <li>이 장의 주제 상당수는 아직 검증 단계입니다. 각 항목의 <span class="badge un">미확정</span> 표시를 확인하세요.</li>
+        </ul>
+      </div>
+
+      <div class="grid c2">
+        <div class="card">
+          <h4>고전압 LFP <span class="badge un">미확정</span></h4>
+          <p>LFP의 통상 충전 상한(셀 기준 3.65V 내외)을 4.0V 수준까지 올려 용량을 더 뽑는 시도입니다. 다만 LFP의 평탄 전압이 3.2~3.4V라 상한을 올려도 용량 증가폭은 제한적이고, 전해액 산화·Fe 용출·수명 저하의 대가가 따릅니다. 일부 업체가 ‘고전압 LFP’를 제품명으로 쓰나 전압 기준·셀 스펙·수명 데이터가 공개돼 있지 않아, 정의·에너지밀도·수명 개선폭·전해액 요구사항은 업체별로 달라 정설이 없습니다.</p>
+          <p><b>혼동 주의</b> — LMFP는 Mn 평탄(4.1V) 자체가 전압을 높이는 것이고, 고전압 LFP는 LFP 자체를 더 높은 전압까지 충전하는 것으로, 서로 다른 접근입니다.</p>
+        </div>
+        <div class="card">
+          <h4>건식 전극 (Dry Electrode) <span class="badge un">미확정</span></h4>
+          <p>습식 공정은 활물질·도전재·바인더를 NMP 같은 독성 용매에 풀어 슬러리로 만들고 코팅 후 건조 오븐에서 용매를 날립니다. 건식 전극은 용매 없이 분말을 직접 필름·포일에 압착·코팅하는 방식으로, NMP 회수·건조 에너지 절감, 두꺼운 전극(고로딩), 공정 단순화가 장점으로 거론됩니다.</p>
+          <p>Tesla가 4680 셀에 건식 전극을 적용하기 시작했다는 보도, AM Batteries가 NMC 건식 전극 롤을 검증용으로 출하했다는 보도 등이 있으나, <b>양산 수율·전극 균일성·장기 신뢰성의 공개 정량 데이터는 부족</b>합니다. 건식 전극이 습식 대비 우위를 입증했는지, 어느 화학계·두께에서 유리한지는 공개 검증이 부족합니다.</p>
+          <p>이 기술은 양극재 화학계 자체가 아니라 <b>전극 제조 공정</b>입니다. NCM·LFP 모두 적용 가능하나 입자 크기·형상·바인더(PTFE 등)와의 궁합이 달라 화학계별 최적화가 필요합니다.</p>
+        </div>
+      </div>
+
+      <h3 class="sub">무코발트(Co-free) — 다섯 가지 경로</h3>
+      <p class="muted">Co는 비싸고 DRC 집중도(70% 이상)가 높으며 윤리·공급 리스크가 큽니다. 다만 Co가 층상 질서·전도도·안정성에 기여하므로 빼면 성능이 떨어지는 것이 과제입니다.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>경로</th><th>예시</th><th>현황·과제</th></tr></thead>
+          <tbody>
+            <tr><td><b>Co-free 층상 (Ni-Mn)</b></td><td>LiNi₀.₉Mn₀.₁O₂ (NM91), LiNi₀.₉₅Mn₀.₀₅O₂</td><td>고용량이나 양이온 혼합·미세균열·율속이 NCM보다 심함. 코팅·단결정으로 보완 연구 중</td></tr>
+            <tr><td><b>Co-free 고전압 스피넬</b></td><td>LNMO</td><td>4.7V, Co-free이나 전해액·Mn 용출 문제 (1장 참조)</td></tr>
+            <tr><td><b>Co-free 올리빈</b></td><td>LFP, LMFP</td><td>이미 상용화. 에너지밀도가 과제</td></tr>
+            <tr><td><b>Co-free 복합상 LiNiO₂</b></td><td>층상 LiNiO₂ + 암염상 LiₓNi₂₋ₓO₂ 복합</td><td>Nature Commun. 2025 연구에서 4.8V까지 안정, 2C 1,000사이클 후 88% 유지 보고 — 단, 코인셀 실험실 결과로 양산 조건이 아님</td></tr>
+            <tr><td><b>Li-rich Mn계</b></td><td>Li₁.₂Mn₀.₅₄Ni₀.₁₃Co₀.₁₃O₂ 등</td><td>Co를 줄인 변형 연구 중이나 전압 페이드가 미해결</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h4>복합상 LiNiO₂ 연구를 읽는 법</h4>
+        <p>층상과 암염상이 같은 산소 격자 안에서 맞물린(topotaxial) 구조가 화학-기계적 열화를 완화해 고전압(4.8V)에서도 1,000사이클을 버텼다는 결과는 학술적으로 주목할 만합니다. 그러나 전극 조성이 활물질 90 wt%·도전재 5%·바인더 5%인 코인셀, 4.6V용 고전압 전해액 조건이며 풀셀·양산·원가·안전성 검증은 남아 있습니다. 이를 “무코발트 상용화”로 해석해서는 안 됩니다.</p>
+      </div>
+
+      <h3 class="sub">전고체전지용 양극재</h3>
+      <div class="grid c2">
+        <div class="card">
+          <h4>기본 문제 — 고체-고체 계면</h4>
+          <p>전고체전지는 액체 전해액을 고체 전해질(황화물·산화물·고분자·할라이드)로 대체합니다. 양극재는 기존 NCM·LCO를 쓸 수 있으나, <b>고체-고체 계면의 점접촉</b> 때문에 접촉 면적이 작고 계면 저항이 크며, 충방전 시 부피 변화로 접촉이 끊어지기 쉽습니다.</p>
+          <p>2025년 Advanced Science 리뷰의 지적 — 전고체용 양극은 액체전지보다 <b>더 얇고 활물질 함량이 낮아</b>(전도도 부족 때문) 에너지밀도가 제한되고, 양극 미세구조·계면 공학이 성능을 결정합니다. 보호 코팅으로 Li₃PO₄·LiTi₂(PO₄)₃·Li₃BO₃ 같은 인산염·붕산염이 황화물 전해액 분해를 억제하고 사이클을 개선했다고 보고됐습니다.</p>
+        </div>
+        <div class="card">
+          <h4>황화물 전해액과의 계면 문제</h4>
+          <p>황화물 고체전해질(Li₆PS₅Cl, Li₁₀GeP₂S₁₂ 등)은 이온전도도가 높고 기계적으로 부드러우나 전기화학 안정 창이 좁아, 고전압 산화물 양극과 접촉하면 분해돼 고저항 생성물(Li₂SO₄·P₂S₅ 등)을 만듭니다. 고Ni NCM은 4.2V 이상에서 황화물을 산화시켜 계면 저항이 수천 Ω·cm²까지 오를 수 있다는 2차 정리(SMM, 2025)가 있으나, 전해질·코팅에 따라 달라지는 특정 조건의 주장입니다.</p>
+          <p><b>완화책</b> — LiNbO₃·Li₃BO₃ 복합 코팅(≤10 nm), Li₃PO₄ 코팅, 할라이드 전해질(Li₃InCl₆) 버퍼층, 농도 구배 계면 등이 연구됩니다. 예: 15% Li₃InCl₆ 코팅 NCM이 초기 용량 189 mAh/g, 250사이클 후 114 mAh/g (2025년 연구). LCO에 CoO/Li₂CO₃ 표면 재구성층을 만든 연구(Adv. Mater., 2024)는 149.7 mAh/g, 400사이클 후 84.63% 유지를 보고했으나 역시 실험실 셀 조건입니다.</p>
+          <p>산화물 전해질(LLZO 등)은 안정하나 단단해 접촉이 어렵고, 고분자 전해질은 유연하나 이온전도도·전압 안정성이 낮아 전해질 종류마다 다른 코팅·복합 설계가 필요합니다.</p>
+        </div>
+      </div>
+      <p><b>현실적 평가</b> — 2025~2026년 기준 전고체전지는 파일럿·시범 양산 단계이며, 양극재 자체보다 계면·복합 양극 제조·Li 금속 음극·제조 원가가 더 큰 병목이라는 것이 다수 리뷰의 공통 평가입니다. <span class="badge un">미확정</span> 전고체전지의 양산 시점·양극재 최종 스펙·원가에는 정설이 없습니다.</p>
+
+      <h3 class="sub">고망간·리튬리치계의 재평가</h3>
+      <p>Li-rich Mn계는 이론 에너지밀도가 가장 높으나 전압 페이드·산소 방출·초기 비가역 용량·낮은 쿨롱 효율이 상용화를 막고 있습니다. 2025년 연구들은 산소 공공 조절, 표면 스피넬상 형성, 칼코게나이드(Na₂Se 등) 첨가로 산소 방출을 억제해 500사이클 후 96.2% 유지·225 mAh/g을 보고했으나 특정 조건의 실험실 결과입니다. Nature Materials 2024년 논문이 제시한 <b>포획 O₂ 메커니즘</b> — 첫 충전에서 Li₂O 형태로 Li와 산소가 빠져나가고, O₂ 분자가 나노 공극에 포획됐다가 사이클이 진행되며 가역성이 떨어지고 공극이 커져 균열·O₂ 방출로 이어진다는 설명 — 은 전압 페이드의 근본 원인이 O₂ 형성의 열역학적 구동력에 있어, 재료 설계만으로 완전히 해결하기 어려운 본질적 문제일 수 있음을 시사합니다. <span class="badge un">미확정</span> Li-rich계 전압 페이드의 완전 해결 여부는 학계에서도 결론이 나지 않았습니다.</p>
+
+      <h3 class="sub">나트륨이온전지의 위치</h3>
+      <p>나트륨이온전지는 리튬이온을 대체하기보다 <b>저가·ESS·저온용 보완재</b>로 자리 잡는 흐름입니다. 전 세계 생산능력은 2025년 70 GWh/년, 2030년 그 5배 수준에 이를 수 있다는 IRENA 인용 보도가 있으나, 수요 전망은 2030년 50~600 GWh/년으로 범위가 매우 넓어 전망의 불확실성이 큽니다. 철 기반 염화물(FeCl₃) 같은 신규 양극재는 고체전해질과 결합할 때만 가능하다는 연구가 있으나 초기 탐색 단계입니다. <span class="badge un">미확정</span> LFP 대비 원가 우위 확보 시점과 대규모 ESS 채택 규모.</p>
+    </section>
+
+    <!-- ============ CONCLUSION ============ -->
+    <section class="chapter" id="conclusion">
+      <div class="ch-head"><span class="no">CONCLUSION</span><h2>종합 결론 — 화학계 선택의 판단 틀</h2></div>
+      <p class="muted">양극재 선택은 단일 ‘최고’ 화학계가 아니라 용도·원가·안전·공급의 트레이드오프입니다.</p>
+      <div class="grid c2">
+        <div class="card"><h4>1. 에너지밀도가 최우선이면 고니켈 NCM/NCA</h4><p>단, 양이온 혼합·잔류리튬·미세균열·가스·열안정성의 대가를 코팅·도핑·단결정·전압 관리로 지불해야 합니다. 고Ni일수록 대가는 커집니다.</p></div>
+        <div class="card"><h4>2. 원가·안전·수명이 최우선이면 LFP (또는 LMFP)</h4><p>2024~2025년 시장이 LFP로 급격히 이동한 것은 이 판단이 시장에서 검증됐음을 보여줍니다. 다만 장거리·고출력에는 에너지밀도 한계가 있습니다.</p></div>
+        <div class="card"><h4>3. 중간 지대는 LMFP·NCM622·중Ni</h4><p>LMFP는 LFP의 안전성을 유지하며 에너지밀도를 15~20% 높인다고 보고되나, Mn 용출·양산 수율은 아직 검증 중입니다.</p></div>
+        <div class="card"><h4>4. 고전압·고출력 특수 용도는 전제가 필요</h4><p>LNMO 같은 재료는 전해액·코팅이 전제되지 않으면 상용화가 어렵습니다. 재료의 이론 에너지밀도만 보고 선택해서는 안 됩니다.</p></div>
+        <div class="card"><h4>5. 차세대는 유망하나 장벽이 본질적</h4><p>Li-rich·전고체·무코발트 복합상은 학술적으로 유망하나 전압 페이드·계면·양산 수율이라는 장벽이 남아 있습니다. 상용화 시점을 단정하는 보도는 경계해야 합니다.</p></div>
+        <div class="card"><h4>6. 가장 큰 리스크는 공급망의 중국 집중</h4><p>양극재·전구체·LFP·정제 모두 중국 비중이 80~98%에 이르고, 2025년 중국의 수출 통제와 DRC의 코발트 쿼터가 이를 현실화했습니다. 재활용(EU 규제)과 다변화는 중장기 대응책입니다.</p></div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <h4>7. 수치 해석의 원칙</h4>
+        <p>용량·수명·에너지밀도는 반드시 <b>측정 조건(하프셀/풀셀, C-rate, 전압, 온도)</b>과 함께 읽어야 하며, 시장 전망치·업체 발표치는 확정 사실이 아니라 추정치·주장으로 구분해야 합니다.</p>
+      </div>
+    </section>
+
+    <!-- ============ OPEN QUESTIONS ============ -->
+    <section class="chapter" id="open">
+      <div class="ch-head"><span class="no">OPEN</span><h2>미확정·확인 못 한 것 모아보기</h2></div>
+      <p class="muted">이 공간의 신뢰는 “모르는 것을 모른다고 적는 것”에서 나옵니다. 아래 항목들은 조사 과정에서 정설이나 공개 표준값을 확인하지 못한 것들입니다.</p>
+      <div class="grid c2">
+        <div class="card"><h4>소성 승온속도의 표준값</h4><p>공개 문헌에서 신뢰할 만한 일반 표준값을 찾지 못했습니다. 로 형태·장입량·조성에 따라 달라진다고만 확인해, 이 공간에서는 수치를 제시하지 않습니다.</p></div>
+        <div class="card"><h4>업체별 정확한 현재 생산능력</h4><p>공개 공시·조사기관 수치가 서로 다르고 능력·생산량·출하량 기준이 혼재합니다. 예: POSCO Future M 총능력에 대한 정리(110,000 t/년 vs 합산 180,000 t/년)는 기준이 달라 직접 비교할 수 없어, 출처·기준을 명시한 범위 제시로 한정했습니다.</p></div>
+        <div class="card"><h4>자성 이물 허용 기준</h4><p>Fe·Cu ppm 스펙은 제품 스펙에서 확인했으나, 자성 이물의 개수·크기에 대한 공개 통일 표준은 확인하지 못했습니다.</p></div>
+        <div class="card"><h4>‘고전압 LFP’의 정의·상용 스펙</h4><p>업체별 정의가 달라 단일 기준으로 정리할 수 없었습니다.</p></div>
+        <div class="card"><h4>직접 재활용의 경제성·품질 균일성</h4><p>파일럿~초기 상용 단계로 회수율 수치의 편차가 커, 경향으로만 제시했습니다.</p></div>
+        <div class="card"><h4>건식 전극의 양산 수율·원가 우위</h4><p>공개된 정량 검증 데이터가 부족합니다.</p></div>
+        <div class="card"><h4>전고체전지 양산 시점·최종 양극재 스펙</h4><p>2025~2026년 기준 파일럿 단계로 정설이 없습니다.</p></div>
+        <div class="card"><h4>Li-rich계 전압 페이드의 완전 해결</h4><p>학계에서도 결론이 나지 않았습니다.</p></div>
+        <div class="card"><h4>LNMO의 대량 양산 시점·경제성</h4><p>정설이 없습니다. 나트륨이온전지가 LFP 대비 원가 우위를 실제로 확보할 시점도 마찬가지입니다.</p></div>
+        <div class="card"><h4>시장 전망치의 편차</h4><p>양극재·LMFP·나트륨이온·재활용 시장 규모 전망치는 기관마다 수 배까지 달라 단일 전망치를 확정 사실로 제시하지 않았습니다. 예: 나트륨이온 양극재 시장 전망은 QY Research(2024년 87.86M 달러 → 2031년 1,116M 달러)와 Data Horizzon(2025년 287M 달러 → 2033년 1,642M 달러)으로 기준·범위가 다릅니다.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ GLOSSARY ============ -->
+    <section class="chapter" id="glossary">
+      <div class="ch-head"><span class="no">GLOSSARY</span><h2>용어 사전</h2></div>
+      <div class="searchbar">
+        <input type="search" id="glossSearch" placeholder="용어 검색 — 예: 잔류리튬, CEI, 탭밀도" aria-label="용어 검색" />
+      </div>
+      <div class="gloss" id="glossList">
+        <div class="term"><span class="t">양이온 혼합<span class="en">cation mixing</span></span><p>Ni²⁺(0.69 Å)과 Li⁺(0.76 Å)의 크기가 비슷해 Ni²⁺이 Li층으로 이동하는 현상. Li 확산을 막아 용량 감소·분극 증가·사이클 열화를 일으킵니다. XRD I(003)/I(104) &lt; 1.2이면 심한 것으로 판단하는 관행이 있습니다.</p></div>
+        <div class="term"><span class="t">잔류리튬<span class="en">residual lithium</span></span><p>소성 후 양극재 표면에 남는 LiOH·Li₂CO₃ 등. Li 휘발 보충을 위한 과잉 투입에서 비롯되며, 슬러리 겔화·가스 발생·계면 저항 증가의 원인입니다.</p></div>
+        <div class="term"><span class="t">전구체<span class="en">precursor, pCAM</span></span><p>양극재를 만들기 전 단계의 니켈·코발트·망간 수산화물 [(Ni,Co,Mn)(OH)₂]. 공침 공정으로 만들며, 입자 크기·형상·조성 균일성이 최종 양극재 품질을 좌우합니다.</p></div>
+        <div class="term"><span class="t">공침<span class="en">co-precipitation</span></span><p>금속염 용액에 NaOH와 착화제를 넣어 여러 금속을 함께 침전시키는 공정. pH·온도·교반·체류 시간·착화제 농도가 핵심 변수입니다.</p></div>
+        <div class="term"><span class="t">소성<span class="en">calcination</span></span><p>전구체와 Li원을 섞어 고온에서 열처리해 층상 구조를 만드는 공정. 최적 온도는 Li원·전구체 경로·조성에 따라 700~900°C대까지 달라집니다.</p></div>
+        <div class="term"><span class="t">단결정 / 다결정<span class="en">single / polycrystalline</span></span><p>단결정은 입계가 없는 단일 입자로 균열에 강하고, 다결정은 작은 1차 입자가 뭉친 2차 입자로 율속이 좋습니다. 둘은 대체재가 아니라 병행 가능한 전략입니다.</p></div>
+        <div class="term"><span class="t">H2→H3 상전이</span><p>고Ni 층상산화물이 충전 말기에 겪는 상전이로, c축이 급격히 수축합니다. 이방성 수축이 입자 내부 응력과 미세균열의 직접 원인으로 지목됩니다.</p></div>
+        <div class="term"><span class="t">표면 재구성<span class="en">surface reconstruction</span></span><p>양극 표면이 층상 → 스피넬 → 암염상(NiO-like)으로 바뀌는 현상. 암염상은 Li 확산을 막는 절연층이라 임피던스 상승과 용량 감소를 부릅니다.</p></div>
+        <div class="term"><span class="t">CEI<span class="en">cathode-electrolyte interphase</span></span><p>양극 표면에 전해액 분해 생성물이 쌓인 계면층. 초기에는 보호막이지만 계속 자라면 저항이 커집니다. 음극의 SEI와 짝을 이룹니다.</p></div>
+        <div class="term"><span class="t">크로스토크<span class="en">crosstalk</span></span><p>양극에서 용출된 전이금속 이온이 음극으로 이동해 SEI를 손상시키고 Li을 소모하는 양극-음극 상호작용.</p></div>
+        <div class="term"><span class="t">전압 페이드<span class="en">voltage fade</span></span><p>Li-rich 양극재에서 사이클이 진행될수록 평균 전압이 조금씩 떨어져 에너지밀도가 계속 손실되는 현상. 포획된 O₂ 메커니즘이 원인으로 제시됐습니다(Nature Materials, 2024).</p></div>
+        <div class="term"><span class="t">산소 산화환원<span class="en">O-redox</span></span><p>전이금속뿐 아니라 격자 산소도 산화환원에 참여해 추가 용량을 내는 메커니즘. Li-rich계 고용량의 원천이자 산소 방출·전압 페이드의 원인이기도 합니다.</p></div>
+        <div class="term"><span class="t">Jahn-Teller 왜곡</span><p>Mn³⁺ 등 특정 전자 배치를 가진 이온이 결합 길이를 불균일하게 만들어 격자를 찌그러뜨리는 효과. LNMO·LMO·LMFP의 열화를 가속합니다.</p></div>
+        <div class="term"><span class="t">탭밀도<span class="en">tap density</span></span><p>분말을 일정 횟수 탭핑해 측정한 겉보기 밀도. 높을수록 체적 에너지밀도와 전극 압밀에 유리합니다. 고니켈 일반 범위 1.8~2.5 g/cm³.</p></div>
+        <div class="term"><span class="t">BET 비표면적</span><p>질소 흡착으로 재는 단위 질량당 표면적. 크면 전해액 접촉·율속에 유리하지만 부반응·가스도 늘어납니다. 고니켈 일반 범위 0.2~1.5 m²/g.</p></div>
+        <div class="term"><span class="t">D50</span><p>입도 분포의 중앙값(부피 기준 누적 50% 지점의 입자 크기). 단결정 NCM811 제품 스펙 예시 4.0±0.5 µm.</p></div>
+        <div class="term"><span class="t">블랙매스<span class="en">black mass</span></span><p>폐배터리를 파쇄·건조해 얻는 검은 분말. Ni·Co·Li·Mn·흑연이 농축돼 있으며, 재활용 공정의 출발 원료입니다.</p></div>
+        <div class="term"><span class="t">건식 전극<span class="en">dry electrode</span></span><p>용매(NMP) 없이 분말을 직접 필름·포일에 압착·코팅하는 전극 제조 공정. 건조 에너지 절감과 고로딩이 장점으로 거론되나 양산 검증은 진행 중입니다.</p></div>
+        <div class="term"><span class="t">하프셀 / 풀셀<span class="en">half / full cell</span></span><p>하프셀은 리튬 금속을 대극으로 쓰는 평가 셀(Li 재고가 사실상 무한), 풀셀은 흑연 등 실제 음극과 짝지은 셀. 같은 재료라도 두 셀의 사이클 수명은 다르게 나옵니다.</p></div>
+        <div class="term"><span class="t">C-rate</span><p>충방전 속도를 정격 용량 대비 배율로 나타낸 값. 1C는 1시간 만에 전 용량을 충·방전하는 속도. 용량·유지율 수치는 C-rate 조건과 함께 읽어야 합니다.</p></div>
+      </div>
+      <p class="noresult" id="glossNone">검색어와 맞는 용어가 없습니다.</p>
+    </section>
+
+    <!-- ============ SOURCES ============ -->
+    <section class="chapter sources" id="sources">
+      <div class="ch-head"><span class="no">SOURCES</span><h2>출처 목록</h2></div>
+      <p class="muted"><span class="badge ok">원문 확인</span> 조사 과정에서 원문을 직접 열어 확인한 출처 &nbsp;·&nbsp; <span class="badge est">색인 확인</span> 검색 결과(초록·요약·발췌)로 확인한 출처</p>
+
+      <h3>논문·리뷰 (1차 학술 출처)</h3>
+      <ul>
+        <li><span class="what">Liu et al., “Addressing the fundamental issues in Ni-rich cathodes: degradation mechanisms and mitigation strategies”, Energy Environ. Sci., 2026, 19, 84–125 — <a href="https://pubs.rsc.org/en/content/articlehtml/2026/ee/d5ee04213e" target="_blank" rel="noopener">pubs.rsc.org</a></span><span class="badge ok">원문 확인</span></li>
+        <li><span class="what">Zheng et al., “Challenges and Advancements in High-Nickel Layered Oxides Cathode Material for Lithium-Ion Batteries”, Energy Environ. Mater., 2026 — <a href="https://onlinelibrary.wiley.com/doi/10.1002/eem2.70152" target="_blank" rel="noopener">onlinelibrary.wiley.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Electrode-level strategies for high-Ni cathodes in high-energy-density batteries beyond material design”, Energy Materials, 2025 (LCO/LFP/NCM 비교표·결정 구조 분류) — <a href="https://f.oaes.cc/xmlpdf/published/article/2c9adf1bb1c3b01aaf70e425ac7b6d48/em5057_down.pdf?v=59" target="_blank" rel="noopener">f.oaes.cc (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Research Progress on Challenges and Modification Strategies for Layered Oxide Cathode Materials”, 2026년 3월 — <a href="https://pdfs.semanticscholar.org/d5f7/73259e03b51d32788f3b8237280d85f77f6e.pdf" target="_blank" rel="noopener">semanticscholar.org (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“A Review of the Degradation Mechanisms of NCM Cathodes and Corresponding Mitigation Strategies”, arXiv, 2023 — <a href="https://arxiv.org/pdf/2309.07681" target="_blank" rel="noopener">arxiv.org (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Marie et al., “Trapped O2 and the origin of voltage fade in layered Li-rich cathodes”, Nature Materials, 2024, 23, 818–825 — <a href="https://www.nature.com/articles/s41563-024-01833-z" target="_blank" rel="noopener">nature.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Surface Oxygen Vacancy Modulation of Nanostructured Li-Rich Mn-Based Oxides”, Materials, 2025, 18, 2537 — <a href="https://mdpi-res.com/d_attachment/materials/materials-18-02537/article_deploy/materials-18-02537.pdf?version=1748428588" target="_blank" rel="noopener">mdpi-res.com (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Progress on the Attenuation Mechanism and Modification of the Cobalt-Free Spinel LiNi0.5Mn1.5O4”, Advanced Science, 2025, 12, e08121 — <a href="https://pubmed.ncbi.nlm.nih.gov/40686467/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Topotaxially grown composite cathodes for cobalt-free high-energy long-life Li-ion batteries”, Nature Communications, 2025, 16, 10199 — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12635235/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Recent Progress in Solid-State Lithium Batteries through Cathode Microstructure Engineering”, Advanced Science, 2025, 12, e13455 — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12752667/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Thermal Stability of Lithium-Ion Batteries: A Review of Materials and Strategies”, Energies, 2025 — <a href="https://mdpi-res.com/d_attachment/energies/energies-18-04240/article_deploy/energies-18-04240-v2.pdf?version=1754894297" target="_blank" rel="noopener">mdpi-res.com (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Electrochemical Performance of Layer-Structured Ni0.8Co0.1Mn0.1O2 Cathode Active Materials Synthesized by Carbonate Co-Precipitation”, Nanomaterials, 2022, 12, 3610 — <a href="https://www.mdpi.com/2079-4991/12/20/3610" target="_blank" rel="noopener">mdpi.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Facile Synthesis of Modified Single-Crystal NCM811 Cathode Materials”, Inorganics, 2026년 3월 — <a href="https://mdpi-res.com/d_attachment/inorganics/inorganics-14-00086/article_deploy/inorganics-14-00086.pdf" target="_blank" rel="noopener">mdpi-res.com (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Spinel-Encapsulated Ni-Rich Cathodes for Enhanced Thermal Safety”, Nano, 2026년 1월 — <a href="https://www.mdpi.com/2079-4991/16/3/183/pdf" target="_blank" rel="noopener">mdpi.com (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Insights into the effects of coating and single crystallization on the rate performance and cycle life of LiNi0.9Mn0.1O2 cathode”, J. Colloid Interface Sci. — <a href="https://www.sciencedirect.com/science/article/abs/pii/S0021979724012396" target="_blank" rel="noopener">sciencedirect.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Degradation mechanisms and modification strategies of nickel-rich NCM cathode in lithium-ion batteries”, IOP, 2024 — <a href="https://beta.iopscience.iop.org:443/article/10.1088/2053-1591/ad1f96/meta" target="_blank" rel="noopener">iopscience.iop.org</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Influence of cathode materials on thermal characteristics of lithium-ion batteries”, Frontiers in Chemistry, 2024, 12, 1324840 — <a href="https://www.frontiersin.org/journals/chemistry/articles/10.3389/fchem.2024.1324840/pdf" target="_blank" rel="noopener">frontiersin.org (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“The thermal runaway and thermal propagation challenge of lithium-ion batteries”, RSC 리뷰 (열안정성 순서·NCA 분해 개시 225°C) — <a href="https://pubs.rsc.org/eb/article/doi/10.1039/d6eb00122j/1377167/The-thermal-runaway-and-thermal-propagation?searchresult=1" target="_blank" rel="noopener">pubs.rsc.org</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Constructing stable cathode interfaces with halide–sulfide dual electrolytes”, Sustainable Energy Fuels, 2025, 9, 6455–6463 — <a href="https://pubs.rsc.org/en/content/articlelanding/2025/se/d5se01037c" target="_blank" rel="noopener">pubs.rsc.org</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Reducing Gases Triggered Cathode Surface Reconstruction for Stable Cathode–Electrolyte Interface in Practical All-Solid-State Lithium Batteries”, Advanced Materials, 2024, 36, 2305748 — <a href="https://magce.pkusz.edu.cn/uploads/upload/files/20251117/14d70829492d0563f8689237bb0ca2e2.pdf" target="_blank" rel="noopener">pkusz.edu.cn (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">“Enhanced cycling stability and rate capability of LiNi0.80Co0.15Al0.05O2 cathode material by a facile coating method”, 2018 (NCA 초기 용량 198 mAh/g) — <a href="https://www.sciencedirect.com/science/article/abs/pii/S1572665718300559" target="_blank" rel="noopener">sciencedirect.com</a></span><span class="badge est">색인 확인</span></li>
+      </ul>
+
+      <h3>기관·규제·산업 보고서</h3>
+      <ul>
+        <li><span class="what">IEA, Global Critical Minerals Outlook 2026, Executive Summary (가격 반등·정제 집중도·투자·수출 통제) — <a href="https://www.iea.org/reports/global-critical-minerals-outlook-2026/executive-summary" target="_blank" rel="noopener">iea.org</a></span><span class="badge ok">원문 확인</span></li>
+        <li><span class="what">Regulation (EU) 2023/1542, EUR-Lex 요약 (회수율·재활용 함량·수거 목표) — <a href="https://eur-lex.europa.eu/legal-content/EN/LSU/?uri=CELEX:32023R1542" target="_blank" rel="noopener">eur-lex.europa.eu</a></span><span class="badge ok">원문 확인</span></li>
+        <li><span class="what">Material Insights, “Battery cathode materials: Production” (SNE Research 2026년 6월, SMM 2025년 4월 인용) — <a href="https://www.materialinsights.org/chemicals/cathode_materials/production/" target="_blank" rel="noopener">materialinsights.org</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Faradex Partners, Cathode Active Materials Market / LFP Battery / LMFP Insight (2025~2026 정리) — <a href="https://www.faradexpartners.com/reports/cam" target="_blank" rel="noopener">faradexpartners.com/reports/cam</a> · <a href="https://www.faradexpartners.com/reports/lfp-battery" target="_blank" rel="noopener">/reports/lfp-battery</a> · <a href="https://www.faradexpartners.com/insights/insight-lmfp" target="_blank" rel="noopener">/insights/insight-lmfp</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Mordor Intelligence, LMFP Battery Materials Market (2026년 1월 기준) — <a href="https://www.mordorintelligence.com/industry-reports/lithium-manganese-iron-phosphate-lmfp-battery-materials-market" target="_blank" rel="noopener">mordorintelligence.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Visual Capitalist / Benchmark Mineral Intelligence, “The Boom, Bust, and Rebound of Battery Material Prices” (2026년 6~7월) — <a href="https://elements.visualcapitalist.com/the-boom-bust-and-rebound-of-battery-material-prices/" target="_blank" rel="noopener">elements.visualcapitalist.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">GM Insights, EV Battery Recycling and Material Recovery Market (2025) — <a href="https://gminsights.com/industry-analysis/electric-vehicle-ev-battery-recycling-and-material-recovery-market" target="_blank" rel="noopener">gminsights.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">The Model Year, IEA 문서 정리 “LFP battery chemistry shift and China supply chains” (2025년 LFP 50% 초과·ESS 90% 이상) — <a href="https://themodelyear.com/how/lfp-overtakes-what-three-iea-documents-record-about-the/" target="_blank" rel="noopener">themodelyear.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Jualin News, 배터리 금속 반등 보도 (Reuters·CME 인용, 2026 — DRC 쿼터·코발트/리튬 수요) — <a href="https://news.jualin.id/post/battery-metals-rebound-in-2026-lithium-cobalt-and-nickel-climb-off-multi-year-lows" target="_blank" rel="noopener">news.jualin.id</a></span><span class="badge est">색인 확인</span></li>
+      </ul>
+
+      <h3>기업 기술자료·제품 스펙·전문 매체</h3>
+      <ul>
+        <li><span class="what">MTI Korea, 단결정 NCM811 제품 스펙 (D50·BET·탭밀도·잔류리튬·금속 이물) — <a href="https://www.mtikorea.co.kr/product/detail.html?product_no=8127&cate_no=676&display_group=1" target="_blank" rel="noopener">mtikorea.co.kr</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Kinteksolution, NCM622 제품 스펙 — <a href="https://kinteksolution.com/products/nmc-lithium-ion-secondary-battery-cathode-material-ncm622-powder/pdf/nmc-lithium-ion-secondary-battery-cathode-material-ncm622-powder-cl03-kintek-solution-en.pdf" target="_blank" rel="noopener">kinteksolution.com (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">BenchChem, LiOH vs Li₂CO₃ 기술문서 (2026년 1월) — <a href="https://pdf.benchchem.com/76/comparison_of_lithium_hydroxide_and_lithium_carbonate_in_battery_applications.pdf" target="_blank" rel="noopener">pdf.benchchem.com (PDF)</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">특허 공개 US20200303735 (소성 조건·로 형태) — <a href="https://patexia.com/us/publication/20200303735" target="_blank" rel="noopener">patexia.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Neware, “Sodium-Ion Battery Cathodes Materials” (2025) — <a href="https://www.neware.net/news/sodium-ion-battery-cathodes-materials-a-critical-key-to-advancement/230/147.html" target="_blank" rel="noopener">neware.net</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Rinnovabili, “Sodium-ion batteries, market outlook and global production trends” (2025) — <a href="https://www.rinnovabili.net/tech-innovations-and-startups/energy-tech-innovations-and-startups/sodium-ion-batteries-market-outlook-global-trends/" target="_blank" rel="noopener">rinnovabili.net</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">GreenEngGuide, “Black Mass Recycling: Pyrometallurgical vs Hydrometallurgical Routes” (2026) — <a href="https://www.greenengguide.com/black-mass-recycling/" target="_blank" rel="noopener">greenengguide.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Sentiention, 배터리 재활용 정리 (공정별 회수율·블랙매스 조성) — <a href="https://battery.sentiention.com/format/end-of-life-battery-recycling-liability-allocation-under-extended-producer-responsibility-regulations/" target="_blank" rel="noopener">battery.sentiention.com</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">Undecided.tech, 건식 전극·신규 양극재 보도 정리 (Tesla·AM Batteries·Sakuu) — <a href="https://undecided.tech/why-this-ultra-cheap-battery-breakthrough-matters/" target="_blank" rel="noopener">undecided.tech</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">고속 충전 NCM 파우치 셀 진단 연구 (ResearchGate 인용 — 6C 90사이클 유지율 ~47%) — <a href="https://www.researchgate.net/figure/Electrochemical-behavior-of-LiNCM622-batteries-with-different-electrolytes-a-Cycling_fig1_368476560" target="_blank" rel="noopener">researchgate.net</a></span><span class="badge est">색인 확인</span></li>
+        <li><span class="what">고니켈 분말 시장 보고서 요약, MarketResearch / Bosson Research (2026 — D50·탭밀도·BET 일반 범위) — <a href="https://www.marketresearch.com/Bosson-Research-v4252/Global-High-Nickel-Cathode-Powders-44399485/" target="_blank" rel="noopener">marketresearch.com</a></span><span class="badge est">색인 확인</span></li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>이 공간은 2026년 11월 11일 기준 공개 웹 자료(논문·기업 기술자료·산업 보고서·전문 매체)를 교차 확인해 정리한 정적 아카이브입니다. 가격·생산능력·시장 전망은 변동성이 크므로, 투자·조달·설계 의사결정 전에는 원문 공시와 최신 자료를 다시 확인하세요. 게시 시점 이후의 새 연구나 가격 변동은 이 페이지에 자동 반영되지 않습니다.</p>
+    </footer>
+    </div>
+
+    <script>
+      (function () {
+        var css = getComputedStyle(document.documentElement);
+        function v(name) { return css.getPropertyValue(name).trim(); }
+        var C = {
+          copper: v('--copper'), teal: v('--teal'), ink: v('--ink'),
+          ink3: v('--ink-3'), line: v('--line-strong')
+        };
+        function el(tag, attrs, text) {
+          var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+          for (var k in attrs) n.setAttribute(k, attrs[k]);
+          if (text != null) n.textContent = text;
+          return n;
+        }
+
+        /* ---- Chart 1: mineral price change, Jan 2025 -> Jan 2026 ($/t) ---- */
+        var prices = [
+          { name: '코발트', from: 13007, to: 57320 },
+          { name: '리튬 (탄산리튬)', from: 10100, to: 13750 },
+          { name: '니켈', from: 25965, to: 32800 },
+          { name: '천연 흑연', from: 435, to: 412 }
+        ];
+        prices.forEach(function (d) { d.pct = (d.to - d.from) / d.from * 100; });
+        (function drawPrice() {
+          var host = document.getElementById('priceChart');
+          if (!host) return;
+          var W = 520, rowH = 62, top = 26, bottom = 30, left = 108, right = 52;
+          var H = top + prices.length * rowH + bottom;
+          var maxPct = 360; // axis ceiling above the largest value (340.7%)
+          var plotW = W - left - right;
+          var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+          // axis ticks: 0 / 100 / 200 / 300 %
+          [0, 100, 200, 300].forEach(function (t) {
+            var x = left + plotW * t / maxPct;
+            svg.appendChild(el('line', { x1: x, y1: top - 6, x2: x, y2: H - bottom, stroke: C.line, 'stroke-width': 1, 'stroke-dasharray': t === 0 ? 'none' : '3 4' }));
+            svg.appendChild(el('text', { x: x, y: H - bottom + 20, fill: C.ink3, 'font-size': 11, 'text-anchor': 'middle' }, t + '%'));
+          });
+          prices.forEach(function (d, i) {
+            var y = top + i * rowH;
+            var up = d.pct >= 0;
+            var w = Math.abs(d.pct) / maxPct * plotW;
+            svg.appendChild(el('text', { x: left - 10, y: y + 17, fill: C.ink, 'font-size': 13.5, 'font-weight': 700, 'text-anchor': 'end' }, d.name));
+            svg.appendChild(el('rect', { x: left, y: y + 4, width: Math.max(w, 2), height: 20, rx: 4, fill: up ? C.copper : C.teal }));
+            var pctTxt = (up ? '+' : '') + Math.round(d.pct) + '%';
+            svg.appendChild(el('text', { x: left + Math.max(w, 2) + 8, y: y + 19, fill: C.ink, 'font-size': 13, 'font-weight': 800 }, pctTxt));
+            svg.appendChild(el('text', { x: left, y: y + 44, fill: C.ink3, 'font-size': 12 }, d.from.toLocaleString('en-US') + ' → ' + d.to.toLocaleString('en-US') + ' $/t'));
+          });
+          host.appendChild(svg);
+        })();
+
+        /* ---- Chart 2: LFP share of global EV battery deployment ---- */
+        var lfp = [
+          { year: '2021', val: 18, label: '18%' },
+          { year: '2024', val: 42, label: '42%' },
+          { year: '2025', val: 50, label: '50% 초과' }
+        ];
+        (function drawLfp() {
+          var host = document.getElementById('lfpChart');
+          if (!host) return;
+          var W = 520, H = 252, left = 44, right = 14, top = 30, bottom = 34;
+          var plotW = W - left - right, plotH = H - top - bottom, maxV = 60;
+          var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img' });
+          [0, 20, 40, 60].forEach(function (t) {
+            var y = top + plotH - plotH * t / maxV;
+            svg.appendChild(el('line', { x1: left, y1: y, x2: W - right, y2: y, stroke: C.line, 'stroke-width': 1, 'stroke-dasharray': t === 0 ? 'none' : '3 4' }));
+            svg.appendChild(el('text', { x: left - 8, y: y + 4, fill: C.ink3, 'font-size': 11, 'text-anchor': 'end' }, t + '%'));
+          });
+          var bw = 74, gap = (plotW - bw * lfp.length) / (lfp.length + 1);
+          lfp.forEach(function (d, i) {
+            var x = left + gap + i * (bw + gap);
+            var h = plotH * d.val / maxV;
+            var y = top + plotH - h;
+            svg.appendChild(el('rect', { x: x, y: y, width: bw, height: h, rx: 5, fill: C.teal }));
+            svg.appendChild(el('text', { x: x + bw / 2, y: y - 8, fill: C.ink, 'font-size': 14, 'font-weight': 800, 'text-anchor': 'middle' }, d.label));
+            svg.appendChild(el('text', { x: x + bw / 2, y: H - bottom + 22, fill: C.ink3, 'font-size': 12.5, 'text-anchor': 'middle' }, d.year));
+          });
+          host.appendChild(svg);
+        })();
+
+        /* ---- Table header labels for the mobile stacked layout ---- */
+        document.querySelectorAll('.tbl-wrap table').forEach(function (table) {
+          var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim(); });
+          table.querySelectorAll('tbody tr').forEach(function (tr) {
+            Array.prototype.forEach.call(tr.children, function (td, i) {
+              td.setAttribute('data-label', heads[i] || '');
+            });
+          });
+        });
+
+        /* ---- Chemistry explorer filter ---- */
+        var chips = document.querySelectorAll('.chip[data-use]');
+        var chems = document.querySelectorAll('#chemGrid .chem');
+        chips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+            chip.setAttribute('aria-pressed', 'true');
+            var use = chip.getAttribute('data-use');
+            chems.forEach(function (card) {
+              var uses = (card.getAttribute('data-uses') || '').split(' ');
+              var hit = use === 'all' || uses.indexOf(use) !== -1;
+              card.classList.toggle('dim', !hit);
+              card.classList.toggle('hit', hit && use !== 'all');
+            });
+          });
+        });
+
+        /* ---- Glossary search ---- */
+        var input = document.getElementById('glossSearch');
+        var terms = document.querySelectorAll('#glossList .term');
+        var none = document.getElementById('glossNone');
+        if (input) {
+          input.addEventListener('input', function () {
+            var q = input.value.trim().toLowerCase();
+            var shown = 0;
+            terms.forEach(function (t) {
+              var hit = !q || t.textContent.toLowerCase().indexOf(q) !== -1;
+              t.classList.toggle('hide', !hit);
+              if (hit) shown++;
+            });
+            none.style.display = shown === 0 ? 'block' : 'none';
+          });
+        }
+
+        /* ---- TOC active state ---- */
+        var links = document.querySelectorAll('.toc a');
+        var map = {};
+        links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+        if ('IntersectionObserver' in window) {
+          var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                links.forEach(function (a) { a.classList.remove('on'); });
+                var a = map[e.target.id];
+                if (a) a.classList.add('on');
+              }
+            });
+          }, { rootMargin: '-20% 0px -70% 0px' });
+          document.querySelectorAll('section.chapter').forEach(function (s) { obs.observe(s); });
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,208 @@
+{
+  "probe_items": [
+    "li2co3_ppm",
+    "d50_um",
+    "grain_size_nm",
+    "eds_ni_pct"
+  ],
+  "grid": {
+    "n_estimators": [
+      100,
+      200
+    ],
+    "max_leaf_nodes": [
+      63,
+      127,
+      255
+    ],
+    "min_samples_leaf": [
+      2,
+      5
+    ]
+  },
+  "results": [
+    {
+      "config": {
+        "n_estimators": 100,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 2
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.673,
+        "d50_um": 0.582,
+        "grain_size_nm": 0.582,
+        "eds_ni_pct": -0.023
+      },
+      "mean_r2": 0.453
+    },
+    {
+      "config": {
+        "n_estimators": 100,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 5
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.664,
+        "d50_um": 0.582,
+        "grain_size_nm": 0.581,
+        "eds_ni_pct": -0.023
+      },
+      "mean_r2": 0.451
+    },
+    {
+      "config": {
+        "n_estimators": 100,
+        "max_leaf_nodes": 127,
+        "min_samples_leaf": 2
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.671,
+        "d50_um": 0.585,
+        "grain_size_nm": 0.578,
+        "eds_ni_pct": -0.029
+      },
+      "mean_r2": 0.452
+    },
+    {
+      "config": {
+        "n_estimators": 100,
+        "max_leaf_nodes": 127,
+        "min_samples_leaf": 5
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.663,
+        "d50_um": 0.585,
+        "grain_size_nm": 0.578,
+        "eds_ni_pct": -0.023
+      },
+      "mean_r2": 0.45
+    },
+    {
+      "config": {
+        "n_estimators": 100,
+        "max_leaf_nodes": 255,
+        "min_samples_leaf": 2
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.672,
+        "d50_um": 0.586,
+        "grain_size_nm": 0.576,
+        "eds_ni_pct": -0.033
+      },
+      "mean_r2": 0.45
+    },
+    {
+      "config": {
+        "n_estimators": 100,
+        "max_leaf_nodes": 255,
+        "min_samples_leaf": 5
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.663,
+        "d50_um": 0.585,
+        "grain_size_nm": 0.578,
+        "eds_ni_pct": -0.023
+      },
+      "mean_r2": 0.45
+    },
+    {
+      "config": {
+        "n_estimators": 200,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 2
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.675,
+        "d50_um": 0.583,
+        "grain_size_nm": 0.582,
+        "eds_ni_pct": -0.021
+      },
+      "mean_r2": 0.455
+    },
+    {
+      "config": {
+        "n_estimators": 200,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 5
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.666,
+        "d50_um": 0.584,
+        "grain_size_nm": 0.581,
+        "eds_ni_pct": -0.018
+      },
+      "mean_r2": 0.453
+    },
+    {
+      "config": {
+        "n_estimators": 200,
+        "max_leaf_nodes": 127,
+        "min_samples_leaf": 2
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.675,
+        "d50_um": 0.587,
+        "grain_size_nm": 0.58,
+        "eds_ni_pct": -0.024
+      },
+      "mean_r2": 0.455
+    },
+    {
+      "config": {
+        "n_estimators": 200,
+        "max_leaf_nodes": 127,
+        "min_samples_leaf": 5
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.665,
+        "d50_um": 0.587,
+        "grain_size_nm": 0.578,
+        "eds_ni_pct": -0.018
+      },
+      "mean_r2": 0.453
+    },
+    {
+      "config": {
+        "n_estimators": 200,
+        "max_leaf_nodes": 255,
+        "min_samples_leaf": 2
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.674,
+        "d50_um": 0.589,
+        "grain_size_nm": 0.579,
+        "eds_ni_pct": -0.027
+      },
+      "mean_r2": 0.454
+    },
+    {
+      "config": {
+        "n_estimators": 200,
+        "max_leaf_nodes": 255,
+        "min_samples_leaf": 5
+      },
+      "probe_items": {
+        "li2co3_ppm": 0.665,
+        "d50_um": 0.587,
+        "grain_size_nm": 0.578,
+        "eds_ni_pct": -0.018
+      },
+      "mean_r2": 0.453
+    }
+  ],
+  "selected": {
+    "config": {
+      "n_estimators": 200,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 2
+    },
+    "probe_items": {
+      "li2co3_ppm": 0.675,
+      "d50_um": 0.583,
+      "grain_size_nm": 0.582,
+      "eds_ni_pct": -0.021
+    },
+    "mean_r2": 0.455
+  },
+  "partial": false
+}

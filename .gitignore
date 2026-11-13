@@ -1,0 +1,68 @@
+# MES 품질 분석 대시보드 — GitHub용 제외 목록
+# 코드·문서·생성기·덤프(SQL)는 올리고, 재생성되는 것·바이너리 백업은 뺀다.
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
+
+# Java / Gradle
+auth-service/build/
+auth-service/.gradle/
+
+# 데이터 원본·로그 (무겁거나 재생성 가능)
+# 단, RAG 지식 베이스 문서·인덱스는 커밋한다 (PC가 git pull만으로 받음).
+data/*
+!data/rag_docs/
+!data/rag_docs/*
+!data/rag_index.json
+logs/
+mes-data*.zip
+frontend-vite-backup/
+
+# 25MB 원본 CSV (생성기로 다시 만들 수 있음)
+mes_synthetic_v8.csv
+mes_synthetic_v9.csv
+mes_synthetic_v10.csv
+mes_synthetic_v11.csv
+mes_synthetic_v12.csv
+
+# SQLite 백업 사본 (MariaDB 덤프 SQL이 정본, build_sqlite_*.py로 재생성 가능)
+*.db
+
+# 옛날 예측 모델 (현재 predict_models.pkl만 유지)
+backend/predict_models_v9.pkl
+backend/predict_models_v10.pkl
+backend/predict_models_v11.pkl
+backend/predict_meta_v9.json
+backend/predict_meta_v10.json
+backend/predict_meta_v11.json
+backend/predict_metrics_v9.json
+
+# v13 재학습 버전 백업·후보 pkl (로컬만, 용량 큼 — GitHub에 안 올림)
+backend/model_versions/
+backend/predict_models_candidate_*.pkl
+
+# 옛날 덤프 (현재 mes_quality_v12.sql·mes_auth_v11.sql만 유지)
+mes_quality.sql
+mes_quality_v10.sql
+mes_quality_v11.sql
+mes_auth_v10.sql
+
+# 비밀·환경 설정
+.env
+.env.*
+
+# 공개 저장소 제외 — 정답키·모델 바이너리·인증 덤프·포트폴리오
+data_v13/answer_key_v13.csv
+validation_seed2/answer_key_v8.csv
+backend/predict_models.pkl
+backend/model_versions/*/predict_models.pkl
+mes_auth_v11.sql
+portfolio/

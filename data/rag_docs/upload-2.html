@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>수분 노출과 잔류리튬 문헌 검증</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f2f4f3; --surface:#ffffff; --surface2:#eef2f0;
+  --ink:#17212b; --ink2:#43505d; --muted:#6b7a88; --line:#d9e0dc;
+  --teal:#0d6e63; --teal-soft:#e2f1ee; --amber:#9a5b00; --amber-soft:#fdf0d5;
+  --red:#a92c22; --red-soft:#fdecea; --blue:#1d4e7e; --blue-soft:#e6eef6;
+  --green:#1f6b3a; --green-soft:#e4f2e7;
+  --shadow:0 1px 3px rgba(20,30,40,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#11161c; --bg2:#161e26; --surface:#1a222c; --surface2:#212b36;
+    --ink:#eef2f4; --ink2:#c3ced6; --muted:#93a3b1; --line:#2e3b47;
+    --teal:#3ec9b6; --teal-soft:#173a36; --amber:#f0b95a; --amber-soft:#3a2f14;
+    --red:#ff8a7a; --red-soft:#3d2220; --blue:#7db3e8; --blue-soft:#1d2f45;
+    --green:#7ed492; --green-soft:#1c3325;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px;word-break:break-all}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 72px}
+h1,h2,h3{line-height:1.35;letter-spacing:-.02em}
+h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(28px,5vw,44px);margin:0 0 14px}
+h2{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(22px,3.4vw,30px);margin:0 0 8px}
+h3{font-size:17px;font-weight:900;margin:0 0 6px}
+p{margin:0 0 12px;color:var(--ink2)}
+p strong, li strong{color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.lead{font-size:17.5px;color:var(--ink2);max-width:760px}
+.lead strong{color:var(--ink)}
+
+/* hero */
+.hero{padding:38px 0 26px;border-bottom:2px solid var(--ink)}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--teal);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-bottom:18px;background:var(--surface)}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted);margin-top:16px}
+.meta b{color:var(--ink2);font-weight:700}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:8px}
+nav.toc .inner{display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{color:var(--ink2);text-decoration:none;font-size:13.5px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+nav.toc a:hover{border-color:var(--teal);color:var(--teal)}
+
+section{padding:34px 0 6px;scroll-margin-top:64px}
+.sec-head{margin-bottom:18px}
+.sec-head .no{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--teal);letter-spacing:.1em}
+.sec-head p{max-width:780px}
+
+/* verdict */
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.verdicts{grid-template-columns:1fr}}
+.vcard{border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:14px;background:var(--surface);padding:20px;box-shadow:var(--shadow)}
+.vcard.warn{border-top-color:var(--amber)}
+.vcard .q{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:6px}
+.vcard h3{font-size:19px;margin-bottom:8px}
+.badge{display:inline-block;font-size:12.5px;font-weight:900;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.part{background:var(--amber-soft);color:var(--amber)}
+.badge.gap{background:var(--red-soft);color:var(--red)}
+.badge.info{background:var(--blue-soft);color:var(--blue)}
+.vcard p{font-size:14.5px}
+.vcard ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--ink2)}
+.vcard li{margin-bottom:6px}
+
+.callout{border-radius:12px;padding:16px 18px;margin:16px 0;font-size:14.5px}
+.callout.key{background:var(--teal-soft);border:1px solid var(--teal)}
+.callout.warn{background:var(--amber-soft);border:1px solid var(--amber)}
+.callout.red{background:var(--red-soft);border:1px solid var(--red)}
+.callout p:last-child{margin-bottom:0}
+
+/* stage compare */
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.stage{grid-template-columns:1fr}}
+.stage .col{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.stage .col header{padding:14px 18px;color:#fff}
+.stage .col.a header{background:#7a4a12}
+.stage .col.b header{background:var(--teal)}
+@media (prefers-color-scheme: dark){.stage .col.a header{background:#5c3a10}.stage .col.b header{background:#14534b}}
+.stage .col header .tag{font-size:12px;font-weight:700;opacity:.85}
+.stage .col header h3{color:#fff;margin:2px 0 0;font-size:18px}
+.stage .col .body{padding:16px 18px}
+.stage dl{margin:0}
+.stage dt{font-size:12.5px;font-weight:900;color:var(--muted);letter-spacing:.04em;margin-top:12px}
+.stage dt:first-child{margin-top:0}
+.stage dd{margin:2px 0 0;font-size:14.5px;color:var(--ink2)}
+.stage dd strong{color:var(--ink)}
+.eq{font-family:"IBM Plex Mono",monospace;font-size:13.5px;background:var(--surface2);border-radius:8px;padding:10px 12px;margin:8px 0;color:var(--ink);line-height:1.9;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+
+/* chart */
+.chartbox{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px;box-shadow:var(--shadow)}
+.chart-controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);font:inherit;font-size:13.5px;font-weight:700;padding:7px 13px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--surface)}
+.chip:focus-visible, button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart .grid{stroke:var(--line);stroke-width:1}
+svg.chart .axis-label{font-size:11px;fill:var(--muted);font-family:"IBM Plex Mono",monospace}
+svg.chart .pt-label{font-size:11.5px;font-weight:700;fill:var(--ink);font-family:"IBM Plex Mono",monospace}
+.legend-note{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* tables */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px;background:var(--surface)}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--surface2);font-size:12.5px;letter-spacing:.03em;color:var(--ink2)}
+tr:last-child td{border-bottom:none}
+td.num{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.up{color:var(--red);font-weight:700}.flat{color:var(--muted);font-weight:700}.down{color:var(--blue);font-weight:700}
+
+/* timeline */
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+@media(max-width:760px){.timeline{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.timeline{grid-template-columns:1fr}}
+.tstep{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--surface)}
+.tstep .when{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--teal)}
+.tstep h4{margin:5px 0 5px;font-size:15px}
+.tstep p{font-size:13.5px;margin:0}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.sliderbox{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px;margin:14px 0}
+.sliderbox .readout{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-top:10px}
+.sliderbox .readout .big{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600;color:var(--ink)}
+
+/* interaction grid */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.igrid{grid-template-columns:1fr}}
+.icard{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:18px;box-shadow:var(--shadow)}
+.icard .ix{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:600;color:var(--ink)}
+.icard .ix span{color:var(--teal)}
+.icard h3{margin-top:6px}
+.icard p{font-size:14px}
+.icard .foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+.pill.lit{background:var(--green-soft);color:var(--green);border-color:transparent}
+.pill.inf{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.pill.v11{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+
+/* test design */
+.steps{counter-reset:st;display:grid;gap:10px;margin:14px 0}
+.step{display:flex;gap:14px;border:1px solid var(--line);border-radius:12px;padding:15px 17px;background:var(--surface)}
+.step::before{counter-increment:st;content:counter(st);flex:0 0 30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step h4{margin:0 0 3px;font-size:15.5px}
+.step p{font-size:14px;margin:0}
+
+ul.tight{padding-left:19px;color:var(--ink2);font-size:14.5px}
+ul.tight li{margin-bottom:7px}
+.src{border-top:1px solid var(--line);padding:13px 0}
+.src:first-of-type{border-top:none}
+.src b{display:block;font-size:14.5px;color:var(--ink)}
+.src .stage-tag{font-size:12px;font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;font-size:13px;color:var(--muted)}
+@media print{nav.toc{position:static}.chartbox,.icard,.vcard{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="kicker"><i></i>문헌 검증 · NCM 양극재 공정</span>
+  <h1>수분에 노출되면<br>잔류리튬이 오르고, 리튬 삽입이 나빠지는가</h1>
+  <p class="lead">재직 당시의 현장 기억 — <strong>“전구체+LiOH 혼합품이 수분에 많이 노출되면 잔류리튬이 올랐고, 리튬 삽입도 잘 안 된 것 같다”</strong> — 를 논문·특허 문헌으로 대조한 결과입니다. 결론부터 말하면, 방향은 맞습니다. 다만 문헌이 직접 증명한 범위와, 아직 아무도 측정하지 않은 범위를 나눠서 봐야 합니다.</p>
+  <div class="meta">
+    <span><b>조사일</b> 2026-11-10</span>
+    <span><b>대상 공정</b> 전구체 + LiOH 혼합·투입 → 롤러킬른 소성</span>
+    <span><b>핵심 구분</b> (a) 소성 전 혼합품 노출 vs (b) 소성 후 완성 분말 노출</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="inner">
+    <a href="#verdict">① 결론</a>
+    <a href="#mechanism">② 기전 — 두 단계는 다르다</a>
+    <a href="#numbers">③ 정량 데이터</a>
+    <a href="#lattice">④ 리튬 삽입·격자</a>
+    <a href="#time">⑤ 시간 척도와 건조</a>
+    <a href="#interaction">⑥ 교호작용 후보</a>
+    <a href="#gaps">⑦ 문헌이 답하지 못하는 것</a>
+    <a href="#test">⑧ 직접 검증 설계</a>
+    <a href="#sources">출처</a>
+  </div>
+</nav>
+
+<!-- 1 VERDICT -->
+<section id="verdict">
+  <div class="sec-head">
+    <div class="no">01 — VERDICT</div>
+    <h2>결론: 기억의 방향은 맞고, 증명 범위는 완성 분말 쪽이다</h2>
+  </div>
+  <div class="verdicts">
+    <article class="vcard">
+      <div class="q">가설 1</div>
+      <h3>수분 노출 → 잔류리튬 상승</h3>
+      <span class="badge ok">완성 분말에서는 지지됨</span>
+      <span class="badge gap">소성 전 혼합품에서는 직접 측정 없음</span>
+      <p>완성 NCM811 분말을 습도에 노출하면 표면 오염물, 특히 <strong>탄산염(Li<sub>2</sub>CO<sub>3</sub> 쪽)이 실제로 오릅니다.</strong> 65% RH에서 7일간 탄산염 577 → 919 ppm (+59%), 수산화물(OH)은 오히려 소폭 감소했습니다 (Schuer et al. 2022).</p>
+      <ul>
+        <li>오르는 것은 <strong>수산화물이 아니라 탄산염</strong> — OH가 CO<sub>2</sub>와 반응해 탄산염으로 바뀌기 때문입니다.</li>
+        <li>다만 소성 <em>전</em> 혼합품을 습도에 노출한 뒤 소성해 잔류리튬을 잰 논문·특허는 <strong>이번 조사에서 찾지 못했습니다.</strong></li>
+      </ul>
+    </article>
+    <article class="vcard warn">
+      <div class="q">가설 2</div>
+      <h3>수분 노출 → 리튬 삽입 저하</h3>
+      <span class="badge part">기전으로는 부분 지지</span>
+      <span class="badge gap">소성 전 혼합품에서는 미증명</span>
+      <p>완성 분말에서는 수분이 격자 <em>안의</em> 리튬을 빼내는 것이 확인됩니다 — 격자 수축, 양이온 혼합 증가. 하지만 그건 <strong>“이미 들어간 리튬이 나오는”</strong> 현상이고, 소성 때 <strong>“리튬이 못 들어가는”</strong> 현상과는 다릅니다.</p>
+      <ul>
+        <li>소성 전 쪽은 추론 사슬로만 성립합니다: LiOH가 탄산화되면 <strong>반응성이 낮은 Li<sub>2</sub>CO<sub>3</sub></strong>가 되고, Ni-rich 소성 온도에서는 녹지도 분해되지도 않아 격자로 가기 어렵다는 것입니다.</li>
+        <li>그 효과를 수치(ΔI<sub>(003)</sub>/I<sub>(104)</sub>, 격자상수, 초회 용량)로 잰 연구는 없습니다.</li>
+      </ul>
+    </article>
+  </div>
+  <div class="callout key">
+    <p><strong>현장 적용 한 줄 요약.</strong> 가설은 기전적으로 타당하고 방향도 맞지만, 소성 전 혼합품(a단계)에 대한 ppm 수치는 문헌에 없습니다. 문헌에서 가져다 쓸 수 있는 건 <strong>시간 척도(수화는 시간 단위, 탄산화는 일 단위)</strong>와 <strong>건조로 되돌릴 수 있는 부분과 없는 부분의 구분</strong>입니다. a단계의 수치는 사내에서 직접 재는 수밖에 없습니다 — ⑧에 설계안을 넣었습니다.</p>
+  </div>
+</section>
+
+<!-- 2 MECHANISM -->
+<section id="mechanism">
+  <div class="sec-head">
+    <div class="no">02 — MECHANISM</div>
+    <h2>왜 두 단계를 나눠야 하나 — 리튬이 어디서 오는지가 다르다</h2>
+    <p>흔히 뭉뚱그려 말하는 “수분 → 잔류리튬”은 단계마다 전혀 다른 반응입니다. 완성 분말에서는 리튬이 <strong>격자에서 빠져나오고</strong>, 소성 전 혼합품에서는 <strong>투입한 LiOH 자체가 변질</strong>됩니다.</p>
+  </div>
+  <div class="stage">
+    <div class="col a">
+      <header><div class="tag">단계 (a) · 사용자의 경우</div><h3>소성 전 — 전구체 + LiOH 혼합품</h3></header>
+      <div class="body">
+        <dl>
+          <dt>위험에 노출된 리튬</dt>
+          <dd>격자가 아직 없습니다. 투입한 <strong>LiOH 전량</strong>(Li:TM ≈ 1.03 수준)이 대상입니다.</dd>
+          <dt>반응 순서</dt>
+          <dd>
+            <div class="eq">LiOH + H₂O → LiOH·H₂O&nbsp;&nbsp;(수화, 시간 단위)<br>2LiOH·H₂O + CO₂ → Li₂CO₃ + 3H₂O&nbsp;&nbsp;(탄산화, 일 단위)</div>
+            무수 LiOH는 건조한 CO<sub>2</sub>와는 천천히 반응합니다. <strong>먼저 수화돼야 탄산화가 진행</strong>됩니다 — 수분이 탄산화의 “점화” 역할을 하는 셈입니다 (Takeuchi et al. 2021).
+          </dd>
+          <dt>왜 문제가 되나</dt>
+          <dd>Li<sub>2</sub>CO<sub>3</sub>는 녹는점 ~723 °C, 분해 &gt;725 °C. Ni-rich 소성은 그보다 낮게(특허 기준 650–850 °C, 문헌상 &lt;700 °C 언급) 잡히므로, 탄산화된 리튬은 <strong>덜 반응하는 형태</strong>로 남을 수 있습니다.</dd>
+          <dt>문헌 상태</dt>
+          <dd><span class="badge gap">직접 실험 없음</span> 순수 LiOH의 수화·탄산화 화학 + Li<sub>2</sub>CO<sub>3</sub> 잔류 사실 + 혼합 습도 ≤25% RH로 제한하는 양산 특허가 간접 근거의 전부입니다.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="col b">
+      <header><div class="tag">단계 (b) · 문헌 대부분</div><h3>소성 후 — 완성 NCM 분말 보관·취급</h3></header>
+      <div class="body">
+        <dl>
+          <dt>위험에 노출된 리튬</dt>
+          <dd>이미 형성된 산화물의 <strong>격자 리튬</strong>입니다. 잔류리튬 증가는 격자 리튬 감소와 맞바꾼 결과입니다.</dd>
+          <dt>반응 순서</dt>
+          <dd>
+            <div class="eq">Li⁺ + H₂O → H⁺ + LiOH&nbsp;&nbsp;(Li⁺/H⁺ 교환)<br>2LiOH + CO₂ → Li₂CO₃ + H₂O</div>
+            병행 경로로 Ni<sup>3+</sup> → Ni<sup>2+</sup> 환원과 활성산소 반응도 거론되며, 초기 지배 경로는 아직 논쟁 중입니다.
+          </dd>
+          <dt>주의 — 적정값의 정체</dt>
+          <dd>Sicklinger et al. (2019)은 습윤 NCM811의 주 오염물이 리튬염만이 아니라 <strong>염기성 탄산니켈 NiCO<sub>3</sub>·2Ni(OH)<sub>2</sub>·2H<sub>2</sub>O (추정 ~2.2 wt%)</strong>라고 봅니다. Warder 적정은 음이온 기준이라 Li와 Ni 종을 구분하지 못합니다 — “LiOH+Li<sub>2</sub>CO<sub>3</sub> ppm”을 순수 리튬종 값으로 읽으면 안 됩니다.</dd>
+          <dt>문헌 상태</dt>
+          <dd><span class="badge ok">정량 데이터 풍부</span> 아래 ③의 수치가 전부 이 단계의 값입니다.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="callout warn">
+    <p><strong>흔한 오독 주의.</strong> Schuer나 Sicklinger의 ppm을 “혼합품이 습도에 노출되면 잔류리튬이 이만큼 오른다”는 근거로 인용하면 안 됩니다. 그 값들은 완성 분말의 값이고, 혼합품은 g당 리튬량이 잔류분의 10–20배 수준이라 같은 습도에서 탄산화될 수 있는 리튬량 자체가 다릅니다. 반대로 킬른의 탈수·예소 단계가 수화분을 지워버릴 가능성도 문헌은 배제하지 못합니다.</p>
+  </div>
+</section>
+
+<!-- 3 NUMBERS -->
+<section id="numbers">
+  <div class="sec-head">
+    <div class="no">03 — QUANTITATIVE EVIDENCE</div>
+    <h2>정량 데이터: 오르는 건 탄산염, 수분은 첫 24시간에 포화</h2>
+    <p>두 종을 분리해 시간 경과로 잰 유일한 연구(Schuer et al. 2022, 완성 NMC811 분말, 65% RH·25 °C·7일, Warder 적정)입니다. 버튼으로 항목을 켜고 끌 수 있습니다.</p>
+  </div>
+
+  <div class="chartbox">
+    <div class="chart-controls" role="group" aria-label="그래프 항목 선택">
+      <button class="chip" data-series="co3" aria-pressed="true"><span class="dot" style="background:#c2410c"></span>탄산염 CO₃²⁻ (ppm)</button>
+      <button class="chip" data-series="oh" aria-pressed="true"><span class="dot" style="background:#1d4e7e"></span>수산화물 OH⁻ (ppm)</button>
+      <button class="chip" data-series="h2o" aria-pressed="false"><span class="dot" style="background:#0d6e63"></span>수분 H₂O (ppm, Karl Fischer)</button>
+    </div>
+    <div id="chartHost"></div>
+    <p class="legend-note">출처: Schuer et al. 2022 (KIT), J. Power Sources 525, 231111 — 완성 NMC811 분말, 단계 (b). 적정값은 음이온 기준 ppm으로 논문이 보고한 그대로이며, LiOH/Li₂CO₃ 화합물 기준으로 환산하지 않았습니다(환산하면 CO₃²⁻→Li₂CO₃ 약 ×1.23, OH⁻→LiOH 약 ×1.41이 달라집니다). 수산화물은 적정 과정(물에 2분 교반) 중 Li⁺/H⁺ 교환으로 약간 과대평가될 수 있다고 저자들이 밝힙니다.</p>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>항목</th><th>초기 (pristine)</th><th>1일</th><th>3일</th><th>7일</th><th>변화</th></tr></thead>
+      <tbody>
+        <tr><td><strong>탄산염</strong> (ppm)</td><td class="num">577 ± 46</td><td class="num">668 ± 31</td><td class="num">691 ± 42</td><td class="num">919 ± 44</td><td class="num up">+342 · +59%</td></tr>
+        <tr><td><strong>수산화물</strong> (ppm)</td><td class="num">2,722 ± 47</td><td class="num">2,654 ± 35</td><td class="num">2,629 ± 61</td><td class="num">2,611 ± 37</td><td class="num flat">−111 · 사실상 일정</td></tr>
+        <tr><td><strong>합계</strong> OH⁻+CO₃²⁻ (ppm)</td><td class="num">3,299</td><td class="num">—</td><td class="num">—</td><td class="num">3,530</td><td class="num">+231 · 탄산염 비중 17.5% → 26.0%</td></tr>
+        <tr><td><strong>수분</strong> (ppm, Karl Fischer)</td><td class="num">71 ± 31</td><td class="num">362 ± 43</td><td class="num">368 ± 94</td><td class="num">379 ± 36</td><td class="num">흡수의 대부분이 첫 24시간</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:22px">다른 연구의 노출점들 — 전부 단계 (b), 하나의 법칙으로 이을 수 없음</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>연구</th><th>노출 조건</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>Sicklinger et al. 2019</td><td>NCM811, 85±5% RH, 25 °C, ~400 ppm CO₂, 1주</td><td>TGA 질량손실(125–525 °C) <strong>~0.1% → ~0.7%</strong> (약 7배). 증가는 주로 CO₂ 신호가 견인, H₂O 신호는 거의 불변. <strong>NCM111은 건조·습윤 모두 ~0.2%로 변화 없음</strong></td></tr>
+        <tr><td>Sicklinger et al. 2019</td><td>소성 직후 NCM811, 상온 공기 35±5% RH 재노출</td><td><strong>20분에 +0.09 wt%</strong>, 1주에 +0.41 wt% 질량 증가 — “전극 제조 중의 최소 노출만으로 이미 눈에 띄는 오염이 쌓인다”</td></tr>
+        <tr><td>MDPI Batteries 2026</td><td>NMC811 전극, 80% RH, 25 °C, 단 <strong>5시간</strong></td><td>XPS 표면 M–CO₃/M–OH 비 1.18 → <strong>1.90</strong> (순수 CO₂ 노출은 1.63). 격자 수축과 양이온 무질서가 이미 측정 가능</td></tr>
+        <tr><td>Takeuchi et al. 2021</td><td>순수 무수 LiOH, 60% RH, 상온</td><td>수화는 <strong>수 시간</strong>에 걸쳐 진행. Li₂CO₃의 XRD 피크는 공기 노출 <strong>7시간 초과</strong> 후에야 관찰</td></tr>
+        <tr><td>Zhang et al. (MDPI 2026에서 인용)</td><td>LiNi₀.₈₅Co₀.₁Mn₀.₀₅O₂, 63% RH 고정</td><td>단계적 진행: 0–1일 수산화물 → 1일–1주 탄산염 → 1주–1개월 층 두꺼워짐·수화 → 1개월 이후 표면 포화로 둔화 (ppm 값은 2차 인용에 없음)</td></tr>
+        <tr><td>Lechner et al. 2025 (Fenske 2025 요약 경유)</td><td>Ni ~91% 전극, 노점 ~−25 °C, 수일 / 상온 1시간</td><td><strong>측정 가능한 전기화학 열화 없음</strong> — 낮은 습도·짧은 노출에서는 임계(threshold)가 있음을 시사. 완성·표면처리 전극 기준이며 혼합품으로 외삽 불가</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout red">
+    <p><strong>ppm-per-%RH 법칙은 존재하지 않습니다.</strong> 습도를 기울기(gradient)로 바꿔가며 잔류리튬을 잰 연구는 없습니다. 있는 건 65% / 80% / 85% RH 같은 discrete한 점들뿐이며, 반응 양상도 수분 흡수는 “빠르고 포화”, 탄산화는 “느리고 계속”이라 직선으로 이으면 틀립니다.</p>
+  </div>
+</section>
+
+<!-- 4 LATTICE -->
+<section id="lattice">
+  <div class="sec-head">
+    <div class="no">04 — LITHIUM INCORPORATION</div>
+    <h2>“리튬 삽입이 잘 안 됐다” — 문헌이 보여주는 것과 못 보여주는 것</h2>
+  </div>
+  <h3>완성 분말 (b): 리튬이 격자에서 “빠져나오는” 것은 빠르고 분명합니다</h3>
+  <ul class="tight">
+    <li><strong>격자 수축 + 양이온 혼합 증가 (5시간 만에도).</strong> 80% RH 5시간 노출에서 XRD 피크가 큰 각도 쪽으로 이동(격자 수축, Li 용출과 c축 수축으로 해석), 질서 지표 R<sub>cm</sub> = I<sub>(003)</sub>/I<sub>(104)</sub>가 pristine &gt; CO₂ 노출 &gt; 80% RH 노출 순으로 감소했습니다. 빈 Li 자리에 Ni²⁺가 들어가는 양이온 혼합으로 해석됩니다. <em>단, 수치값은 그림에만 있고 본문에 없어 인용할 수 없습니다</em> (MDPI 2026).</li>
+    <li><strong>용량·수명 영향은 “초회 붕괴”보다 임피던스·페이드 쪽.</strong> 같은 연구에서 2회차 방전용량은 RH 1.39 mAh vs pristine 1.56 mAh (−11%), 수명(80% 유지) 도달이 약 20사이클 빨랐고, ~50사이클 쿨롱 효율은 99.12% vs 99.2%로 차이가 작았습니다.</li>
+    <li><strong>풀셀 장기 영향은 큽니다.</strong> Sicklinger 2019: NCM811//흑연, 1C, 45 °C, 250사이클 유지율 wet 55% vs dry 85% vs 재산화(calcined) 92%; 250사이클 후 용량 94 vs 160 vs 176 mAh/g, 평균 방전전압도 wet이 약 190 mV 낮았습니다. 그러나 <strong>초회 전압 프로파일 차이는 미미</strong>했고, 저자들은 실패 원인을 사이클링 중 임피던스 성장으로 봅니다.</li>
+    <li><strong>Schuer 2022도 같은 양상:</strong> 7일 노화 시료의 초회 프로파일은 거의 겹치고(충전 시 ~3.75 V 활성화 장벽 추가), 50사이클 유지율 87% vs 90%, 풀셀 80% 도달 ~110 vs ~140사이클.</li>
+  </ul>
+  <h3 style="margin-top:20px">소성 전 혼합품 (a): “삽입 저하”는 추론 사슬로만 서 있습니다</h3>
+  <div class="steps">
+    <div class="step"><div><h4>LiOH를 쓰는 이유 자체가 저온 반응성</h4><p>LiOH·H₂O는 ~100 °C에서 탈수, 462–471 °C에서 용융합니다. 반면 Li₂CO₃는 ~720–723 °C에서 녹고 &gt;725 °C에서야 CO₂를 내며 분해합니다(MDPI 2026은 “750 °C에 근접해야 완전 분해”). Ni-rich 소성은 열안정성 때문에 온도를 높이기 어렵습니다.</p></div></div>
+    <div class="step"><div><h4>그래서 탄산화된 리튬은 “덜 쓸 수 있는 리튬”</h4><p>소성 전에 LiOH의 일부가 Li₂CO₃로 바뀌면, 그 분율은 Ni-rich 소성 온도에서 아직 녹지도 분해되지도 않은 화합물에 묶입니다. 표면 잔류로 남거나 격자 리튬 부족으로 이어질 수 있다는 것이 가설의 핵심 추론입니다.</p></div></div>
+    <div class="step"><div><h4>과잉 리튬이라는 완충이 깎인다</h4><p>공장들이 Li:TM ≈ 1.00–1.05 (특허 CN119822421A는 1–1.035)를 쓰는 이유가 소성 중 리튬 손실을 보상하고 Ni²⁺의 Li 자리 침입을 막기 위해서인데, 탄산화는 이 3–5% 과잉분부터 잠식합니다 (Chen et al. 2020 리뷰의 잔류리튬 기원 설명과 일치).</p></div></div>
+    <div class="step"><div><h4>온도 증거는 “Li원을 바꾼” 연구에서 온다</h4><p>Li₂CO₃를 Li원으로 쓴 NCM811의 I<sub>(003)</sub>/I<sub>(104)</sub>는 700 °C에서 1.19 (&lt;1.2는 양이온 혼합 구간) → 750 °C 1.34 → 800 °C 1.60 → 850 °C 1.81 → 900 °C 1.91로, 온도가 올라야 질서가 잡힙니다(MDPI 2022, 탄산염 공침 연구). 즉 Li₂CO₃는 더 높은 온도가 필요하다는 방향은 지지되지만, 이 연구는 습도 노출이 아니라 <em>Li원 선택과 온도</em>를 바꾼 것입니다.</p></div></div>
+    <div class="step"><div><h4>휘발 경로는 주범이 아니다</h4><p>킬른 분위기의 수분이 LiOH(g) 휘발을 돕는 경로는 최근 재검토(RSC 2026)에서도 예측 증발 손실 &lt;0.1 mol%로 작고, 지배적 손실은 소성용기(Al₂O₃, SiO₂)와의 반응입니다. 소성 전 노출 효과를 휘발로 설명하면 안 됩니다.</p></div></div>
+  </div>
+  <div class="callout warn">
+    <p><strong>현장 관찰과의 정합성.</strong> 습한 혼합 뒤 소성한 분말에서 I<sub>(003)</sub>/I<sub>(104)</sub>가 낮거나 초회 용량이 낮게 나왔다면, 문헌은 그것을 Li₂CO₃ 형성과 <em>양립 가능(consistent)</em>하다고 말해줄 뿐 인과를 증명하지는 않습니다. 오히려 완성 분말 문헌은 수분의 주된 관측 효과가 초회 격자 실패보다 임피던스·사이클 페이드 쪽이라고 경고합니다.</p>
+  </div>
+</section>
+
+<!-- 5 TIME -->
+<section id="time">
+  <div class="sec-head">
+    <div class="no">05 — TIMESCALE &amp; REVERSIBILITY</div>
+    <h2>시간 척도: 수화는 시간, 탄산화는 일 — 그리고 건조의 한계</h2>
+    <p>실무에서 가장 쓸모 있는 문헌 결론입니다. 슬라이더를 움직이면 노출 시간에 따라 어떤 반응 단계에 있는지를 문헌의 단계 구분으로 볼 수 있습니다. <strong>ppm 예측이 아니라 반응 단계의 개략도</strong>입니다.</p>
+  </div>
+  <div class="sliderbox">
+    <label for="expSlider" style="font-weight:700;font-size:14px">노출 시간 (60–65% RH, 상온 기준 문헌 조건)</label>
+    <input type="range" id="expSlider" min="0" max="100" value="18" aria-describedby="expReadout">
+    <div class="readout" id="expReadout">
+      <span class="big" id="expTime">8시간</span>
+      <span class="badge info" id="expPhase">수화 진행 중</span>
+    </div>
+    <p class="small" id="expDesc" style="margin-top:8px"></p>
+  </div>
+  <div class="timeline">
+    <div class="tstep"><div class="when">~20분 – 수 시간</div><h4>수화 시작</h4><p>소성 직후 NCM811은 상온 공기 20분에 +0.09 wt%. 순수 LiOH는 60% RH에서 수 시간에 걸쳐 LiOH·H₂O로 수화 (Takeuchi 2021).</p></div>
+    <div class="tstep"><div class="when">7시간 – 1일</div><h4>탄산화 개시</h4><p>순수 LiOH에서 Li₂CO₃ XRD 피크가 7시간 초과 후 관찰. 완성 분말 수분 흡수는 24시간에 대부분 완료(71→362 ppm), 탄산염은 1일에 +91 ppm (Schuer 2022).</p></div>
+    <div class="tstep"><div class="when">1일 – 1주</div><h4>탄산염 축적</h4><p>탄산염 668 → 919 ppm으로 계속 상승, 수산화물은 소모되며 감소. Zhang 단계 구분에서도 이 구간이 “수산화물 → 탄산염” 전환기 (63% RH).</p></div>
+    <div class="tstep"><div class="when">1주 – 1개월+</div><h4>층 성장 후 포화</h4><p>열화층이 두꺼워지고 수화되다가 표면 포화로 둔화 (Zhang 단계 구분, 2차 인용). 35% RH에서도 1주면 소성 분말 +0.41 wt% (Sicklinger 2019).</p></div>
+  </div>
+  <div class="verdicts">
+    <article class="vcard">
+      <h3>건조로 되돌릴 수 있는 것 — 수화</h3>
+      <span class="badge ok">가역</span>
+      <p>LiOH·H₂O는 ~100 °C에서 탈수합니다(Takeuchi는 무수 LiOH 제조에 150 °C/24 h 또는 400 °C/1 h 사용). NCM 합성의 통상 예소(400–500 °C, 3–5 h) 구간이면 수화분은 지워집니다. <strong>혼합품을 건조하면 수화 부분은 회복됩니다.</strong></p>
+    </article>
+    <article class="vcard warn">
+      <h3>건조로 되돌릴 수 없는 것 — 탄산화</h3>
+      <span class="badge part">비가역 (저온 건조 기준)</span>
+      <p>Li₂CO₃는 건조로 분해되지 않습니다. CO₂ 방출은 &gt;725 °C부터입니다. 완성 NCM811을 525 °C로 열처리하면 전이금속 수산화물·탄산염은 제거돼도 <strong>Li₂CO₃ 밴드는 그대로 남았습니다</strong> (Sicklinger 2019). 즉, 손상의 핵심은 탄산화된 분율이고, 그 시계는 분이 아니라 <strong>일 단위</strong>로 돕니다.</p>
+    </article>
+  </div>
+  <p class="small">참고(완성 분말): 습윤 NCM811을 Ar 중 525 °C, 6 h 처리하면 전이금속 오염물이 제거되며 풀셀 유지율이 55% → 92%로 회복됐습니다. 단, 이는 “건조”가 아니라 불활성 분위기 재소성이며 Li₂CO₃는 제거되지 않습니다.</p>
+</section>
+
+<!-- 6 INTERACTION -->
+<section id="interaction">
+  <div class="sec-head">
+    <div class="no">06 — INTERACTION CANDIDATES</div>
+    <h2>교호작용 후보: 수분은 혼자 작용하지 않는다</h2>
+    <p>추가로 요청하신 “여러 요인이 교호작용으로 작용할 수 있는 것”을, 이번 문헌들에서 근거를 찾을 수 있는 조합으로 정리했습니다. 각 후보에 근거 수준을 표시했습니다 — <span class="pill lit">문헌에서 직접 확인</span> 은 두 요인을 함께 바꾼 데이터가 있다는 뜻이고, <span class="pill inf">기전 추론</span> 은 반응 기전상 엮이지만 함께 잰 데이터는 없다는 뜻입니다.</p>
+  </div>
+  <div class="igrid">
+    <article class="icard">
+      <div class="ix">습도 <span>×</span> CO₂</div>
+      <h3>수분이 탄산화를 “점화”한다</h3>
+      <p>무수 LiOH는 건조 CO₂와 천천히 반응하지만, 수화된 층이 있어야 탄산화가 진행됩니다. 반대로 완성 분말에서는 순수 CO₂ 노출보다 <strong>습한 공기 노출이 더 해롭고</strong>(XPS 비 1.90 vs 1.63; R<sub>cm</sub> 감소 순서도 RH가 최악), CO₂만 노출된 셀은 초회 후 CV가 회복됐지만 RH 셀은 회복되지 않았습니다 (MDPI 2026). 습도와 CO₂는 더해지는 게 아니라 곱해지는 쪽에 가깝습니다.</p>
+      <div class="foot"><span class="pill lit">문헌에서 직접 확인</span><span class="pill">단계 a·b 공통 기전</span></div>
+    </article>
+    <article class="icard">
+      <div class="ix">습도 <span>×</span> 노출 시간</div>
+      <h3>빠른 포화와 느린 축적이 겹친다</h3>
+      <p>수분 흡수는 24시간에 포화(71→362→379 ppm)하는데 탄산염은 7일 내내 오릅니다(577→919 ppm). 같은 “노출 시간”이라도 어느 반응을 보느냐에 따라 곡선 모양이 완전히 다릅니다. 짧은 노출의 무해함(Lechner: 노점 −25 °C 수일 무열화)을 긴 노출로 외삽하면 안 되는 이유입니다.</p>
+      <div class="foot"><span class="pill lit">문헌에서 직접 확인</span><span class="pill">Schuer 2022 · Zhang 단계 구분</span></div>
+    </article>
+    <article class="icard">
+      <div class="ix">습도 <span>×</span> Ni 함량</div>
+      <h3>Ni-rich일수록 수분에 약하다</h3>
+      <p>동일 조건(85% RH, 1주)에서 NCM811의 TGA 손실은 ~0.1% → ~0.7%로 뛰었지만 <strong>NCM111은 건조·습윤 모두 ~0.2%로 변하지 않았습니다</strong> (Sicklinger 2019). Ni³⁺ 환원 경로가 얽혀 있어, 조성(단결정/다결정, Ni분율)이 다르면 수분 민감도 자체가 달라집니다. 조성 간 ppm 비교는 이 교호작용을 빼고 하면 무의미합니다.</p>
+      <div class="foot"><span class="pill lit">문헌에서 직접 확인</span><span class="pill">단계 b</span></div>
+    </article>
+    <article class="icard">
+      <div class="ix">Li원 형태 <span>×</span> 소성 온도</div>
+      <h3>탄산화 × 온도가 격자 질서를 가른다</h3>
+      <p>Li₂CO₃원 NCM811의 I<sub>(003)</sub>/I<sub>(104)</sub>는 700 °C 1.19 → 900 °C 1.91로 온도 의존성이 큽니다. 소성 전 탄산화는 사실상 <strong>“Li원의 일부가 LiOH에서 Li₂CO₃로 바뀐 것”</strong>이므로, 그 피해 크기는 소성 온도가 정합니다 — 온도가 낮을수록( Ni-rich일수록) 같은 탄산화량에서도 피해가 커지는 구조입니다. 단, 습도로 Li원 조성을 바꾼 실험은 없습니다.</p>
+      <div class="foot"><span class="pill inf">기전 추론</span><span class="pill">온도 축은 MDPI 2022 실측</span><span class="pill v11">v11 설계 시 온도 조건과 묶어 봐야 함</span></div>
+    </article>
+    <article class="icard">
+      <div class="ix">Li 과잉량 <span>×</span> 탄산화 분율</div>
+      <h3>과잉 리튬 완충의 잠식</h3>
+      <p>Li:TM 1.03–1.05의 과잉분은 소성 손실 보상과 양이온 혼합 억제를 위한 완충입니다. 탄산화가 이 완충부터 소모한다면, <strong>같은 노출에서도 Li/Me가 낮은 배합이 먼저 격자 질서 붕괴로 나타날</strong> 수 있습니다. 반대로 Li/Me가 높으면 잔류리튬 총량 자체가 커서 “노출 때문인지 과잉 때문인지” 분리가 어려워집니다 — 잔류리튬 해석 때 Li 투입비를 반드시 같이 봐야 하는 이유입니다.</p>
+      <div class="foot"><span class="pill inf">기전 추론</span><span class="pill">Li:TM 범위 1.00–1.05는 문헌·특허 확인</span><span class="pill v11">DOE Li/Me 5수준(1.020–1.040)과 직결</span></div>
+    </article>
+    <article class="icard">
+      <div class="ix">수분 <span>×</span> 건조·예소</div>
+      <h3>건조가 지우는 부분과 남기는 부분</h3>
+      <p>노출 뒤 건조/예소를 거치면 수화분은 사라지지만 탄산염은 남습니다(525 °C에서도 Li₂CO₃ 잔류). 따라서 <strong>“노출 시간 × 그 뒤 건조 조건”</strong>이 실제 피해를 정합니다 — 짧게 노출되고 바로 예소된 LOT과, 주말 동안 습한 곳에 방치된 LOT은 같은 누적 습도라도 결과가 달라야 합니다. 노출 이력을 시간축으로 기록해야 하는 근거입니다.</p>
+      <div class="foot"><span class="pill lit">문헌에서 직접 확인</span><span class="pill">가역성 분리 (Q5)</span></div>
+    </article>
+    <article class="icard">
+      <div class="ix">킬른 수분 <span>×</span> 소성용기</div>
+      <h3>휘발보다 사가(sagger) 반응이 지배적</h3>
+      <p>소성 분위기의 수분은 LiOH(g) 휘발을 돕지만 예측 손실은 &lt;0.1 mol%로 작고, 지배적 리튬 손실은 소성용기(Al₂O₃·SiO₂)와의 고상 반응입니다 (RSC 2026). 즉 킬른 쪽 수분 효과를 보려면 분위기보다 <strong>용기 재질·접촉 조건과 함께</strong> 봐야 하고, 혼합 단계 노출(a)과 킬른 분위기 노출은 서로 다른 변수로 분리해야 합니다.</p>
+      <div class="foot"><span class="pill lit">문헌에서 직접 확인</span><span class="pill">단계 a 소성 국면</span></div>
+    </article>
+    <article class="icard">
+      <div class="ix">표면 처리 <span>×</span> 노출</div>
+      <h3>코팅·표면처리가 임계를 바꾼다</h3>
+      <p>표면처리된 Ni ~91% 전극은 노점 ~−25 °C에서 수일 노출돼도, 상온 1시간 노출에서도 측정 가능한 열화가 없었습니다 (Lechner 2025). 건조실 노점 +6 °C 수준의 상온 생산에서도 코팅·도핑 재료는 영향이 미미했다는 보고가 있습니다(Mayer/Heck 2022). <strong>“노출량 → 피해” 곡선은 재료 표면 상태에 따라 통째로 이동</strong>합니다.</p>
+      <div class="foot"><span class="pill lit">문헌에서 직접 확인</span><span class="pill">단계 b · 완성 전극 기준</span></div>
+    </article>
+  </div>
+  <div class="callout key">
+    <p><strong>정리하면,</strong> 우선순위가 높은 교호작용은 ① 습도×CO₂(탄산화 점화), ② Li원 형태(탄산화 분율)×소성 온도, ③ Li/Me×탄산화 분율입니다. 셋 다 “수분 노출량” 하나만으로는 잔류리튬도 격자 질서도 예측할 수 없고, <strong>노출 시 CO₂·온도·배합을 함께 기록해야</strong> 나중에 원인 분리가 가능하다는 뜻입니다. 반대로 Pearson 상관처럼 직선 관계만 보는 분석은 포화·임계가 있는 이 계열의 효과를 잘 못 잡습니다.</p>
+  </div>
+</section>
+
+<!-- 7 GAPS -->
+<section id="gaps">
+  <div class="sec-head">
+    <div class="no">07 — OPEN QUESTIONS</div>
+    <h2>문헌이 답하지 못하는 것 — 없는 건 없다고 적는다</h2>
+  </div>
+  <ul class="tight">
+    <li><strong>단계 (a) 직접 실험 부재.</strong> 전구체+LiOH 혼합품을 정해진 습도·시간으로 노출 → 소성 → 잔류 LiOH/Li₂CO₃(ppm), I<sub>(003)</sub>/I<sub>(104)</sub>, 격자상수, 초회 용량까지 잰 논문·특허를 찾지 못했습니다. 여러 표현으로 검색한 결과이며, “없음의 증명”은 아니지만 정량 문헌이 압도적으로 (b)에 몰려 있는 것과 정합적입니다.</li>
+    <li><strong>습도 기울기 데이터 부재.</strong> RH를 변수로 연속 변화시킨 연구가 없어 ppm-per-%RH 관계식은 만들 수 없습니다.</li>
+    <li><strong>습도 노출 시료의 격자 수치 부재.</strong> MDPI 2026의 I<sub>(003)</sub>/I<sub>(104)</sub> 수치는 그림에만 있고, 습도 효과에 대한 a축·c축 수치(Å)를 본문에 준 출처가 없습니다. 격자상수 변화량을 숫자로 인용하지 마세요.</li>
+    <li><strong>적정 ppm의 기준 모호성.</strong> Schuer 값은 OH⁻/CO₃²⁻ 음이온 기준인지 화합물 기준인지 추출 본문에서 확정할 수 없어, 논문이 보고한 그대로 실었습니다.</li>
+    <li><strong>LiHCO₃ 고체상 논쟁.</strong> Sicklinger는 고체 LiHCO₃의 알려진 결정구조가 없다고 보고, KIT는 중간체로 다룹니다. 안정한 잔류종으로 세지 마세요.</li>
+    <li><strong>특허의 정량 근거 부재.</strong> CN119822421A는 혼합 습도 ≤25% RH라는 규격은 주지만, 그 단계의 잔류 알칼리 수치는 본문에 없습니다. “습도를 잡으면 잔류리튬이 X ppm 준다”는 근거로 쓸 수 없습니다.</li>
+    <li><strong>산업계 간접 신호.</strong> 그럼에도 양산 특허가 배합(≤25 °C, ≤25% RH, Li비 1–1.035) → 롤러킬른 소성(650–850 °C, O₂ ≥94%, 16–30 h) 공정을 습도 규격과 함께 제시하고, 선별·포장도 ≤20% RH로 묶은 것은, 업계가 혼합·투입 단계를 습도 관리 대상으로 본다는 정황 근거입니다.</li>
+  </ul>
+</section>
+
+<!-- 8 TEST -->
+<section id="test">
+  <div class="sec-head">
+    <div class="no">08 — DECISIVE TEST</div>
+    <h2>문헌에 없는 수치는 이렇게 재면 된다 — 제안 실험</h2>
+    <p>보고서가 제안하는 결정적 검증 설계입니다. 한 로트를 쪼개 노출 조건만 바꾸고 나머지를 고정하면, Q1–Q3(잔류리튬·격자·정량 관계)를 a단계 기준으로 한 번에 답할 수 있습니다.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div><h4>동일 로트 분할</h4><p>같은 전구체+LiOH 혼합 로트를 나눠, 한쪽은 ≤25% RH(특허 규격 수준), 다른 쪽은 65–80% RH로 둡니다.</p></div></div>
+    <div class="step"><div><h4>노출 시간 4점</h4><p>0 / 8 / 24 / 72시간 — 수화(시간)와 탄산화(일)의 시간 척도가 갈리는 지점들을 포함합니다. 노출 중 RH·온도·가능하면 CO₂를 함께 기록합니다(교호작용 ①).</p></div></div>
+    <div class="step"><div><h4>동일 조건 소성</h4><p>온도 프로파일, 체류시간, 소성용기까지 전부 동일하게 소성합니다. 소성 온도를 바꾸면 교호작용 ②와 섞이므로 이 실험에서는 고정합니다.</p></div></div>
+    <div class="step"><div><h4>측정 3종 세트</h4><p>① Warder/산 적정으로 잔류 알칼리를 LiOH·Li₂CO₃로 분리 측정, ② XRD I<sub>(003)</sub>/I<sub>(104)</sub>와 c/a, ③ 초회 용량과 초회 쿨롱 효율. 이 셋이 같이 있어야 “잔류 증가”와 “삽입 저하”를 같은 시료에서 판정할 수 있습니다.</p></div></div>
+  </div>
+  <div class="callout warn">
+    <p><strong>판정 기준을 먼저 정할 것.</strong> 탄산염 비중(Li₂CO₃/(LiOH+Li₂CO₃))이 노출 시간과 함께 오르는지, I<sub>(003)</sub>/I<sub>(104)</sub>가 노출군에서 일관되게 낮아지는지를 주 지표로 삼고, 초회 효율만으로 결론내지 마세요 — 문헌상 수분의 주 효과는 초회보다 임피던스·페이드 쪽이었습니다.</p>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section id="sources">
+  <div class="sec-head">
+    <div class="no">SOURCES</div>
+    <h2>출처 — 2026-11-10 직접 열람</h2>
+    <p>각 주장의 근거 논문·특허입니다. “단계” 표시는 그 출처가 어느 단계의 증거인지를 나타냅니다.</p>
+  </div>
+  <div class="src"><b>Sicklinger et al. 2019, J. Electrochem. Soc. 166, A2322–A2335</b><span class="stage-tag">단계 (b) · 완성 분말 보관 + 합성 맥락</span><br><a href="https://iopscience.iop.org/article/10.1149/2.0011912jes/pdf">https://iopscience.iop.org/article/10.1149/2.0011912jes/pdf</a></div>
+  <div class="src"><b>Schuer et al. 2022 (KIT), J. Power Sources 525, 231111 — 습도 유래 표면 오염물 진단</b><span class="stage-tag">단계 (b) · 정량 분리 데이터의 핵심 출처</span><br><a href="https://publikationen.bibliothek.kit.edu/1000143263/153072716">https://publikationen.bibliothek.kit.edu/1000143263/153072716</a></div>
+  <div class="src"><b>Investigation of NMC-811 Surface Degradation in Pure CO₂ and Humid Air, Batteries 2026, 12, 155</b><span class="stage-tag">단계 (b) · 5시간 노출, 격자·XPS·전기화학</span><br><a href="https://www.mdpi.com/2313-0105/12/5/155">https://www.mdpi.com/2313-0105/12/5/155</a></div>
+  <div class="src"><b>Takeuchi et al. 2021, ACS Omega 6, 33075 — LiOH 수화 (NIR)</b><span class="stage-tag">순수 LiOH · 수화/탄산화 시간 척도</span><br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8655917/">https://pmc.ncbi.nlm.nih.gov/articles/PMC8655917/</a></div>
+  <div class="src"><b>특허 CN119822421A — 삼원 양극재 양산 공정</b><span class="stage-tag">단계 (a) · 공정 규격만, 정량 결과 없음</span><br><a href="https://eureka.patsnap.com/patent/CN119822421A">https://eureka.patsnap.com/patent/CN119822421A</a></div>
+  <div class="src"><b>Chen et al. 2020, Front. Energy Res. 8:593009 — Ni-rich 산화물 잔류리튬 리뷰</b><span class="stage-tag">보조 · 잔류리튬 기원(과잉 Li)과 Li원 용융점 (색인 열람)</span><br><a href="https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2020.593009">https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2020.593009</a></div>
+  <div class="src"><b>Dong et al. 2022, Chin. Phys. Lett. 39, 038201 — 공기 보관 열화 기전</b><span class="stage-tag">단계 (b) · Li/H 교환 (색인 열람)</span><br><a href="https://cpl.iphy.ac.cn/en/article/pdf/preview/10.1088/0256-307X/39/3/038201.pdf">https://cpl.iphy.ac.cn/en/article/pdf/preview/10.1088/0256-307X/39/3/038201.pdf</a></div>
+  <div class="src"><b>RSC 2026, J. Mater. Chem. A (d6ta02981g) — 고온 합성 중 리튬 손실 재검토</b><span class="stage-tag">소성 국면 · 휘발 &lt;0.1 mol%, 사가 반응 지배 (색인 열람)</span><br><a href="https://pubs.rsc.org/en/content/articlelanding/2026/ta/d6ta02981g">https://pubs.rsc.org/en/content/articlelanding/2026/ta/d6ta02981g</a></div>
+  <div class="src"><b>Lechner et al. 2025, J. Power Sources 626, 235661 (Fenske et al. 2025 요약 경유)</b><span class="stage-tag">단계 (b) · 임계 습도/노점 (요약 경유 열람)</span><br><a href="https://iopscience.iop.org/article/10.1149/1945-7111/adf050">https://iopscience.iop.org/article/10.1149/1945-7111/adf050</a></div>
+  <div class="src"><b>Mayer/Heck et al. 2022, J. Electrochem. Soc. — 상온 분위기 전극 생산</b><span class="stage-tag">단계 (b) · 전극 공정 (경유 열람)</span><br><a href="https://iopscience.iop.org/article/10.1149/1945-7111/ac7358">https://iopscience.iop.org/article/10.1149/1945-7111/ac7358</a></div>
+</section>
+
+<footer>
+  이 페이지는 2026-11-10 수행된 문헌 조사의 정리본입니다. 수치는 각 출처가 보고한 그대로 옮겼고, 단계 (a)에 대한 추론은 추론이라고 표시했습니다. 문헌에 없는 관계식(ppm-per-%RH 등)은 만들지 않았습니다.
+</footer>
+</div>
+
+<script>
+// ---- Schuer 2022 chart ----
+var DATA = {
+  co3: { label:'탄산염 CO₃²⁻', color:'#c2410c', unit:'ppm', pts:[[0,577],[1,668],[3,691],[7,919]] },
+  oh:  { label:'수산화물 OH⁻', color:'#1d4e7e', unit:'ppm', pts:[[0,2722],[1,2654],[3,2629],[7,2611]] },
+  h2o: { label:'수분 H₂O', color:'#0d6e63', unit:'ppm', pts:[[0,71],[1,362],[3,368],[7,379]] }
+};
+var active = { co3:true, oh:true, h2o:false };
+
+function renderChart(){
+  var host = document.getElementById('chartHost');
+  var W = 720, H = 340, L = 56, R = 16, T = 18, B = 42;
+  var iw = W - L - R, ih = H - T - B;
+  var keys = Object.keys(DATA).filter(function(k){ return active[k]; });
+  var maxV = 0;
+  keys.forEach(function(k){ DATA[k].pts.forEach(function(p){ if(p[1]>maxV) maxV=p[1]; }); });
+  if(maxV===0) maxV=100;
+  maxV = Math.ceil(maxV/500)*500;
+  function X(d){ return L + (d/7)*iw; }
+  function Y(v){ return T + ih - (v/maxV)*ih; }
+  var s = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Schuer 2022 노출 시간에 따른 탄산염, 수산화물, 수분 ppm 그래프">';
+  // gridlines: 4 steps
+  for(var i=0;i<=4;i++){
+    var v = maxV*i/4, y = Y(v);
+    s += '<line class="grid" x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'"/>';
+    s += '<text class="axis-label" x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end">'+v.toLocaleString()+'</text>';
+  }
+  [0,1,3,7].forEach(function(d){
+    s += '<text class="axis-label" x="'+X(d)+'" y="'+(H-22)+'" text-anchor="middle">'+d+'일</text>';
+  });
+  s += '<text class="axis-label" x="'+L+'" y="'+(H-6)+'">노출 시간 (65% RH, 25 °C) — y축: ppm</text>';
+  keys.forEach(function(k){
+    var d = DATA[k];
+    var path = d.pts.map(function(p,i){ return (i===0?'M':'L')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1); }).join(' ');
+    s += '<path d="'+path+'" fill="none" stroke="'+d.color+'" stroke-width="2.5" stroke-linejoin="round"/>';
+    d.pts.forEach(function(p){
+      s += '<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="4.5" fill="'+d.color+'"/>';
+      var dy = (k==='oh') ? -10 : 16;
+      s += '<text class="pt-label" x="'+X(p[0])+'" y="'+(Y(p[1])+dy)+'" text-anchor="middle" fill="'+d.color+'">'+p[1].toLocaleString()+'</text>';
+    });
+  });
+  s += '</svg>';
+  host.innerHTML = s;
+}
+document.querySelectorAll('.chip[data-series]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var k = btn.getAttribute('data-series');
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    // keep at least one series on
+    var count = Object.keys(active).filter(function(x){return active[x];}).length;
+    if(!on && count<=1) return;
+    active[k] = on;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    renderChart();
+  });
+});
+renderChart();
+
+// ---- Exposure phase slider (schematic, from Takeuchi / Schuer / Zhang stages) ----
+var PHASES = [
+  { maxH: 1,   t:'1시간 이내', name:'노출 초기', desc:'표면 흡착이 시작되는 구간입니다. 완성 분말 기준 20분 만에도 +0.09 wt% 질량 증가가 보고됐습니다 (Sicklinger 2019, 35% RH). 혼합품에서는 LiOH 표면 수화가 시작되는 단계로 볼 수 있습니다.' },
+  { maxH: 7,   t:'수 시간', name:'수화 진행 중', desc:'순수 LiOH가 60% RH에서 수 시간에 걸쳐 LiOH·H₂O로 수화되는 구간입니다 (Takeuchi 2021). 아직 탄산화는 XRD로 잡히지 않습니다. 이 단계의 손상은 건조·예소로 되돌릴 수 있습니다.' },
+  { maxH: 24,  t:'7–24시간', name:'탄산화 개시', desc:'Li₂CO₃ XRD 피크가 7시간 초과 노출에서 나타나기 시작합니다 (Takeuchi 2021). 완성 분말에서는 수분 흡수가 24시간에 거의 포화되고(71→362 ppm), 탄산염은 +91 ppm 올랐습니다 (Schuer 2022). 여기서부터 건조로 못 지우는 분율이 생깁니다.' },
+  { maxH: 168, t:'1일 – 1주', name:'탄산염 축적', desc:'수산화물이 탄산염으로 전환되는 구간입니다. 완성 분말 탄산염 668 → 919 ppm, 탄산염 비중 17.5% → 26.0% (Schuer 2022). Zhang의 단계 구분(63% RH)에서도 1일–1주가 탄산염 형성기입니다.' },
+  { maxH: 720, t:'1주 – 1개월', name:'열화층 성장', desc:'표면 열화층이 두꺼워지고 수화되는 구간입니다 (Zhang 단계 구분, 2차 인용). 35% RH에서도 소성 분말이 1주에 +0.41 wt% 증가했습니다 (Sicklinger 2019).' },
+  { maxH: 1e9, t:'1개월 초과', name:'표면 포화로 둔화', desc:'표면이 포화되며 진행이 느려지는 구간으로 기술됩니다 (Zhang 단계 구분, 2차 인용). 단, 이 개략도는 단계 (b) 문헌과 순수 LiOH 데이터에 기반한 것이며, 소성 전 혼합품의 ppm을 예측하지 않습니다.' }
+];
+var slider = document.getElementById('expSlider');
+function sliderHours(v){ // 0..100 -> 0.25h .. 720h (log-ish)
+  return Math.pow(10, -0.6 + (v/100)*3.46); // ~0.25h to ~724h
+}
+function fmtH(h){
+  if(h < 1) return Math.round(h*60)+'분';
+  if(h < 24) return Math.round(h)+'시간';
+  if(h < 24*31) return Math.round(h/24)+'일';
+  return '1개월 초과';
+}
+function updateSlider(){
+  var h = sliderHours(parseFloat(slider.value));
+  var ph = PHASES[PHASES.length-1];
+  for(var i=0;i<PHASES.length;i++){ if(h <= PHASES[i].maxH){ ph = PHASES[i]; break; } }
+  document.getElementById('expTime').textContent = fmtH(h);
+  document.getElementById('expPhase').textContent = ph.name;
+  document.getElementById('expDesc').textContent = ph.desc;
+}
+slider.addEventListener('input', updateSlider);
+updateSlider();
+</script>
+</body>
+</html>

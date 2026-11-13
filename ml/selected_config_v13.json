@@ -1,0 +1,9 @@
+{
+  "config": {
+    "n_estimators": 200,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 2
+  },
+  "probe_mean_r2": 0.455,
+  "note": "v13 검증 기반 선택 (학습용 1,600건 5-fold OOF, 프로브 4개 항목 평균 R²)"
+}

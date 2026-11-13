@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MES 품질 분석 시스템 — ERD</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: "default" });</script>
+<style>
+  body { font-family: sans-serif; margin: 24px; color: #222; }
+  h1 { font-size: 20px; }
+  p, li { font-size: 14px; line-height: 1.7; }
+  .note { background: #f4f6f8; border-left: 4px solid #4a7fb5; padding: 10px 14px; }
+</style>
+</head>
+<body>
+<h1>MES 품질 분석 시스템 — ERD</h1>
+<p>기준 스키마: <code>backend/schema.sql</code> / <code>backend/schema_mariadb.sql</code> (동일 구조).
+모든 관계의 중심은 <code>lots.lot_id</code>이며, 정답키(answer_key)는 DB에 적재하지 않는다.</p>
+
+<pre class="mermaid">
+erDiagram
+    lots ||--|| process_params : "1 lot : 1 row (wide)"
+    lots ||--|| lot_doe_settings : "1 lot : 1 row"
+    lots ||--|| quality_results : "1 lot : 1 row (wide)"
+    lots ||--o{ equipment_events : "1 lot : 0..N events"
+
+    lots {
+        varchar lot_id PK "LOT-0001 ..."
+        varchar product "NCM811"
+        varchar equipment_id "DEV-LINE-1"
+        datetime started_at "투입 시각"
+        datetime ended_at "완료 시각"
+        varchar result "PASS / FAIL"
+        varchar defect_type "불량 유형 (FAIL인 경우)"
+    }
+    process_params {
+        varchar lot_id PK_FK "LOT당 1행 (wide)"
+        varchar equipment_id "KILN-01"
+        double set_temp_offset "DOE 설정값"
+        double set_o2 "DOE 설정값"
+        double set_speed_factor "DOE 설정값"
+        double set_feed_rate "DOE 설정값"
+        double set_jm_pressure "Jet-mill 설정"
+        double set_jm_feed "Jet-mill 설정"
+        double set_jm_bed "Jet-mill 설정"
+        double set_jm_rpm "Jet-mill 설정"
+        double set_jm_airflow "Jet-mill 설정"
+        double set_jm_time "Jet-mill 설정"
+        double furnace_temp_z01_z32 "존별 실측 온도 (32컬럼)"
+        double o2_conc_z01_z32 "존별 산소 농도 (32컬럼)"
+        double line_speed_z01_z32 "존별 이송 속도 (32컬럼)"
+        double ambient_temp_z01_z32 "존별 외부 온도 (32컬럼, 다크 데이터)"
+        double ambient_humidity_z01_z32 "존별 외부 습도 (32컬럼, 다크 데이터)"
+        double li_ratio_z01_z32 "존별 투입 Li/TM 비 (32컬럼)"
+        double feed_rate_z01_z32 "존별 투입량 (32컬럼)"
+        double mixer_load_z01_z32 "존별 혼합기 부하 (32컬럼)"
+        double na_ppm_z01_z32 "존별 원료 Na (32컬럼)"
+        double fe_ppb_z01_z32 "존별 원료 Fe (32컬럼)"
+        double cu_ppb_z01_z32 "존별 원료 Cu (32컬럼, ppb)"
+    }
+    lot_doe_settings {
+        varchar lot_id PK_FK
+        double temp_offset
+        double o2_set
+        double li_ratio_set
+        double speed_factor
+        double feed_set
+        double mixer_set
+        double jm_pressure
+        double jm_feed
+        double jm_bed
+        double jm_rpm
+        double jm_airflow
+        double jm_time
+    }
+    quality_results {
+        varchar lot_id PK_FK "LOT당 1행 (wide)"
+        double pre_mill_d50_um
+        double d50_um
+        double fines_pct
+        double bet_m2g
+        double ex_li_ppm
+        double xrd_a_axis
+        double xrd_c_axis
+        double xrd_i003_i104
+        double li_ni_mixing_pct
+        double grain_size_nm
+        double eds_ni_pct
+        double eds_co_pct
+        double eds_mn_pct
+        double eds_ni_std
+        double sem_single_pct
+        double fe_mag_ppb
+        double cu_ppb
+        double psd_span
+        double discharge_capacity_mah_g
+        double initial_efficiency_pct
+    }
+    quality_specs {
+        varchar test_item PK "항목 (20개)"
+        double spec_min "규격 하한 (있는 항목만)"
+        double spec_max "규격 상한 (있는 항목만)"
+    }
+    equipment_events {
+        bigint id PK
+        varchar lot_id FK "NULL 가능"
+        varchar equipment_id
+        int zone
+        datetime ts "발생 시각"
+        varchar event_type "ALARM 등"
+        varchar code "알람 코드"
+        varchar message "내용"
+        varchar released_by "해제 담당자"
+        datetime released_at "해제 시각"
+    }
+</pre>
+
+<div class="note">
+<p><b>참고 — wide 베이스 (2026-11-05 전환):</b> <code>process_params</code>와
+<code>quality_results</code>는 LOT당 1행의 wide 테이블이다. 존별 시각(ts)은
+시작시각 + (존-0.5)*3분으로, 판정시각(judged_at)은 종료시각 + 리드타임으로
+유도돼서 컬럼으로 두지 않는다. 규격은 <code>quality_specs</code> 테이블에
+따로 있다. 옛 <code>quality_panel_wide</code> 뷰는 삭제됐다.</p>
+<p><b>관계 요약:</b> lots 1 : process_params 1 (wide) · lots 1 : lot_doe_settings 1 ·
+lots 1 : quality_results 1 (wide) · lots 1 : equipment_events 0..N ·
+모든 FK는 <code>lots.lot_id</code>를 참조한다.</p>
+</div>
+</body>
+</html>
