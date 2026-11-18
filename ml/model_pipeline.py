@@ -5,8 +5,10 @@
 evaluate_test.py·warning_metrics.py)와 FastAPI 재학습이 같은 모듈을 써서,
 스크립트와 API가 따로 노는 것을 막는다.
 
-- 데이터: v12 그대로 (mes_quality_v12.db, LOT 2,000건). 재생성하지 않는다.
+- 데이터: 기본값은 v12 (mes_quality_v12.db, LOT 2,000건). 재생성하지 않는다.
+  v14는 환경변수 MES_DB_PATH/MES_SPLIT_PATH로 DB·분할을 고른다.
 - 분할: data_v13/test_split.csv (train 1,600 / test 400, 층화·시드 고정).
+  v14는 MES_SPLIT_PATH=data_v14/test_split.csv (train 1,600 / test 400, 시드 20261115).
   OOF·학습·기준선·평가는 테스트 분할을 절대 쓰지 않는다.
 - 설정: DEFAULT_CONFIG = 100/127/5 (v12와 동일). 하이퍼파라미터 탐색이
   바꾸면 selected_config_v13.json에 기록하고, 이후 모든 단계가 그 설정을 쓴다.
@@ -14,6 +16,7 @@ evaluate_test.py·warning_metrics.py)와 FastAPI 재학습이 같은 모듈을 �
   MES 데이터(process_params + lot_doe_settings)만으로 만든다 (cause.py).
 """
 import json
+import os
 import sqlite3
 import sys
 import warnings
@@ -33,8 +36,15 @@ from backend.cause import FEATURES, lot_features  # noqa: E402
 warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "mes_quality_v12.db"
-SPLIT_PATH = ROOT / "data_v13" / "test_split.csv"
+# v14: DB·분할은 환경변수로 고른다. 기본값은 v13 (mes_quality_v12.db +
+# data_v13/test_split.csv). v14는 MES_DB_PATH=mes_quality_v14.db
+# MES_SPLIT_PATH=data_v14/test_split.csv 로 실행한다.
+_env_db = os.environ.get("MES_DB_PATH")
+DB_PATH = (Path(_env_db) if Path(_env_db).is_absolute()
+           else (ROOT / _env_db).resolve()) if _env_db else ROOT / "mes_quality_v12.db"
+_env_split = os.environ.get("MES_SPLIT_PATH")
+SPLIT_PATH = (Path(_env_split) if Path(_env_split).is_absolute()
+              else (ROOT / _env_split).resolve()) if _env_split else ROOT / "data_v13" / "test_split.csv"
 
 FEATURE_KEYS = list(FEATURES)
 TARGETS = ["pre_mill_d50_um", "d50_um", "fines_pct", "bet_m2g",
@@ -74,7 +84,7 @@ def load_data(conn, lot_ids=None):
     """특징·목표·결과를 읽는다. conn은 sqlite3 연결 또는 MariaDB 래퍼
     (둘 다 conn.execute(sql, params)로 dict 형태 행을 돌려준다).
     lot_ids가 None이면 전체 LOT. 반환: (lot_ids, X, y, results, defect_types).
-    X는 cause.lot_features()로 만든 실측 집계값 26개 (FEATURES 순서)."""
+    X는 cause.lot_features()로 만든 실측 집계값 (FEATURES 순서, v13 26개·v14 24개)."""
     if lot_ids is None:
         lot_ids = [r["lot_id"] for r in conn.execute(
             "SELECT lot_id FROM lots ORDER BY lot_id")]
@@ -186,8 +196,12 @@ def feature_importances(models):
 
 
 def selected_config():
-    """하이퍼파라미터 탐색이 정한 설정. 파일이 없으면 기본 설정(100/127/5)."""
-    path = ROOT / "ml" / "selected_config_v13.json"
+    """하이퍼파라미터 탐색이 정한 설정. 파일이 없으면 기본 설정(100/127/5).
+    v14는 PREDICT_CONFIG=ml/selected_config_v14.json (v13 설정 재사용)."""
+    cfg = os.environ.get("PREDICT_CONFIG")
+    path = ((Path(cfg) if Path(cfg).is_absolute()
+             else (ROOT / cfg).resolve()) if cfg
+            else ROOT / "ml" / "selected_config_v13.json")
     if path.exists():
         with open(path, encoding="utf-8") as f:
             return json.load(f)["config"]

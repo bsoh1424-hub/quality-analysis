@@ -38,8 +38,8 @@ const GROUPS: { title: string; keys: string[] }[] = [
   },
 ];
 
-// 데이터 예측 페이지: 실측 집계값 26개를 직접 입력하면 품질 22개 항목을
-// 전체 학습 RandomForest 회귀 모델로 예측한다. 설정값만으로는 평균 R² 0.17이라
+// 데이터 예측 페이지: 실측 집계값 24개를 직접 입력하면 품질 22개 항목을
+// 전체 학습 RandomForest 회귀 모델로 예측한다. 설정값만으로는 평균 R² 0.28이라
 // 실측 집계값 입력이 필수다. 빈 칸은 PASS LOT 평균으로 채워 예측한다.
 // 학습 범위 표시는 유효숫자 5자리로 다듬는다 (비교는 원본 정밀도로 한다).
 function fmtRange(v: number): string {
@@ -76,7 +76,7 @@ export default function PredictForm() {
     localStorage.setItem(ALERT_ONLY_KEY, v ? "1" : "0");
   };
 
-  // LOT 불러오기: Spring에서 그 LOT의 실측 집계 특징 26개를 가져와 폼에 채운다.
+  // LOT 불러오기: Spring에서 그 LOT의 실측 집계 특징 24개를 가져와 폼에 채운다.
   const onLoadLot = async () => {
     const id = lotId.trim().toUpperCase();
     if (!id) return;
@@ -145,8 +145,8 @@ export default function PredictForm() {
     <div>
       <h2 className="h4 mb-1">데이터 예측</h2>
       <p className="text-muted small mb-4">
-        {meta.model}. 실측 집계값 26개를 입력하면 품질 22개 항목을 예측한다.
-        설정값만으로는 평균 R² 0.17이라 실측 집계값 입력이 필수다.
+        {meta.model}. 실측 집계값 24개를 입력하면 품질 22개 항목을 예측한다.
+        설정값만으로는 평균 R² 0.28이라 실측 집계값 입력이 필수다.
         빈 칸은 PASS LOT 평균으로 채워 예측한다. {meta.note}
         전체 평균 주요 동인(상위 3개):{" "}
         {meta.importances_mean_top5
@@ -211,7 +211,7 @@ export default function PredictForm() {
         <div className="card-body">
           <h3 className="h5 card-title">LOT 불러오기</h3>
           <p className="text-muted small mb-3">
-            LOT 번호를 입력하면 그 LOT의 실측 집계값 26개를 폼에 자동으로 채운다.
+            LOT 번호를 입력하면 그 LOT의 실측 집계값 24개를 폼에 자동으로 채운다.
           </p>
           <div className="d-flex gap-2">
             <input

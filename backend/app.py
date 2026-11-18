@@ -4,7 +4,7 @@
 - 엔드포인트: GET /api/lots, GET /api/lots/{lot_id}, GET /api/stats,
   GET /api/lots/{lot_id}/cause, GET /api/lots/{lot_id}/predict,
   GET /api/predict/meta, POST /api/predict (데이터 예측 페이지용)
-- DB: MariaDB mes_quality (Phase 6 이전, 2026-11-06).
+- DB: MariaDB mes_quality_v14 (v14 서빙, 2026-11-15).
   SQLite mes_quality_v9.db는 백업·작업 사본으로 남겨둔다.
 - 정답키(answer_key)는 DB에 없으며, 어떤 API로도 노출하지 않는다.
 - 실행: .venv/bin/python -m uvicorn backend.app:app --port 8000
@@ -651,10 +651,24 @@ def _pass_quality_stats():
     return _PASS_QUALITY_STATS
 
 
+# 경고 규칙 (조합 (2), 2026-11-15 적용): R² 임계값 0.05 + d50 마진 규칙.
+# v13까지 R² 임계값은 0.2였다. R²이 임계값 미만인 항목은 경고에서 제외하고,
+# 예측 d50이 3.5~4.0을 벗어나면 LOT 경고다. ml/warning_metrics.py도
+# 이 상수를 그대로 쓴다 (규칙이 두 곳에 생기지 않게).
+# 조합 (2): LOT 경고는 alert(규격 이탈·|z|>6)만 센다. warn(약한 신호)은
+# LOT 경고에서 제외한다 — warn까지 세면 헛경고가 많아 정확도가 0.663까지
+# 떨어졌고, alert만 쓰면 정확도 0.816·정밀도 0.547이 된다 (재현율 0.605).
+# per-item 판정(warning_for) 자체는 그대로 둔다 (warn 배지는 화면에 표시).
+R2_EXCLUDE_THRESHOLD = 0.05
+D50_MARGIN_LOW = 3.5
+D50_MARGIN_HIGH = 4.0
+
+
 def warning_for(item, predicted, r2):
     """예측값의 경고 판정. 3σ·6σ·규격 3단계 + 규격 경고 밴드 (v11).
     판정은 예측값에 대해서만 한다. 우선순위: 규격(fail) 밖 → alert,
-    경고 밴드 밖 → warn, |z|>6 → alert, |z|>3 → warn, 그 외 ok."""
+    경고 밴드 밖 → warn, |z|>6 → alert, |z|>3 → warn, 그 외 ok.
+    low_confidence: R²이 임계값 미만이면 신뢰도 낮음 (조합 (1) 기준 0.05)."""
     stats, specs = _pass_quality_stats()
     mean, sd = stats[item]
     spec_min, spec_max, warn_min, warn_max = specs.get(
@@ -680,7 +694,7 @@ def warning_for(item, predicted, r2):
             "sigma": round(sd, 4), "spec_min": spec_min,
             "spec_max": spec_max, "warn_min": warn_min,
             "warn_max": warn_max, "reason": reason,
-            "low_confidence": r2 is not None and r2 < 0.2}
+            "low_confidence": r2 is not None and r2 < R2_EXCLUDE_THRESHOLD}
 
 
 _PREDICT_CACHE = None
@@ -1042,11 +1056,18 @@ def _monitoring_body(meta, ranges, recent, total_row, by_defect):
         is_warn = False
         for item, (pred, _s) in lot_preds.items():
             r2 = oof_meta["items"].get(item, {}).get("r2")
-            if r2 is not None and r2 < 0.2:
+            if r2 is not None and r2 < R2_EXCLUDE_THRESHOLD:
                 continue
-            if warning_for(item, pred, r2)["status"] in ("warn", "alert"):
+            if warning_for(item, pred, r2)["status"] == "alert":
                 is_warn = True
                 break
+        if not is_warn:
+            # d50 마진 규칙 (조합 (2)에서도 유지): 예측 d50이 3.5~4.0 밖이면 경고.
+            d50_entry = lot_preds.get("d50_um")
+            d50_pred = d50_entry[0] if d50_entry else None
+            if d50_pred is not None and (
+                    d50_pred > D50_MARGIN_HIGH or d50_pred < D50_MARGIN_LOW):
+                is_warn = True
         if is_warn:
             warned += 1
             if results.get(lot_id) == "FAIL":

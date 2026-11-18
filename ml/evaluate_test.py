@@ -7,9 +7,12 @@
 - 설정: ml/selected_config_v13.json (없으면 100/127/5).
 - 출력: backend/predictions_test_v13.csv (lot_id, test_item, predicted),
   backend/test_metrics_v13.json (항목별 R²/MAE + 평균).
+  v14는 PREDICT_TAG=v14 + MES_DB_PATH/MES_SPLIT_PATH로 실행하면
+  predictions_test_v14.csv / test_metrics_v14.json을 만든다.
 - 정답키는 쓰지 않는다.
 """
 import json
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -26,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
+    tag = os.environ.get("PREDICT_TAG", "v13")
     config = mp.selected_config()
     print(f"설정: {config}")
     train_ids, test_ids = mp.load_split()
@@ -44,7 +48,7 @@ def main():
             rows.append({"lot_id": lot, "test_item": item,
                          "predicted": round(float(preds[i, j]), 4)})
     pd.DataFrame(rows).to_csv(
-        ROOT / "backend" / "predictions_test_v13.csv", index=False)
+        ROOT / "backend" / f"predictions_test_{tag}.csv", index=False)
 
     m = mp.item_metrics(y_te, preds)
     meta = {
@@ -53,7 +57,7 @@ def main():
                  f"max_leaf_nodes={config['max_leaf_nodes']}, "
                  f"min_samples_leaf={config['min_samples_leaf']}), "
                  "학습용 1,600건 학습 → 테스트 400건 1회 평가",
-        "inputs": "실측 집계값 26개 (cause.py FEATURES)",
+        "inputs": f"실측 집계값 {len(mp.FEATURE_KEYS)}개 (cause.py FEATURES)",
         "mean_r2": m["mean_r2"],
         "mean_r2_excl_fe_cu": m["mean_r2_excl_fe_cu"],
         "mean_mae": m["mean_mae"],
@@ -62,12 +66,12 @@ def main():
                 "어떤 결정에도 테스트셋을 다시 쓰지 않는다.",
         "items": m["items"],
     }
-    (ROOT / "backend" / "test_metrics_v13.json").write_text(
+    (ROOT / "backend" / f"test_metrics_{tag}.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"테스트 평균 R² = {m['mean_r2']:.3f} "
           f"(Fe/Cu 제외 {m['mean_r2_excl_fe_cu']:.3f})")
-    print("저장 → backend/predictions_test_v13.csv, "
-          "backend/test_metrics_v13.json")
+    print(f"저장 → backend/predictions_test_{tag}.csv, "
+          f"backend/test_metrics_{tag}.json")
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 # 내 PC에서 실행하기 (MES 품질 분석 대시보드)
 
-**이 문서는 v13 기준이다 (2026-11-10).** 데이터 LOT 2,000건, 예측 특징 26개,
-OOF 평균 R² 0.410 (학습용 1,600건, 서빙 모델 200트리), 테스트 평균 R² 0.390
-(400건 1회 측정), 원인추정 100% (추정 가능 197건 전건 적중).
+**이 문서는 v14 서빙 기준이다 (2026-11-15 교체).** 데이터 LOT 2,000건, 예측 특징 24개,
+OOF 평균 R² 0.553 (학습용 1,600건, 서빙 모델 200트리), 테스트 평균 R² 0.529
+(400건 1회 측정), 원인추정 99.7% (추정 가능 377건 중 376건 적중).
 품질 항목 22개 (잔류리튬을 Li2CO3·LiOH로 분리, 수분 항목 추가).
 
 준비물: Python 3.10 이상, Node.js 20 이상, JDK 21, MariaDB 10.x 이상
@@ -12,13 +12,13 @@ OOF 평균 R² 0.410 (학습용 1,600건, 서빙 모델 200트리), 테스트 �
 ## 0. MariaDB 준비 (처음 한 번만)
 
 MariaDB를 설치하고, 루트로 접속해서 아래를 실행한다.
-`mes` 계정은 분석 DB(`mes_quality`)와 인증 DB(`mes_auth`) 둘 다 쓴다.
+`mes` 계정은 분석 DB(`mes_quality_v14`)와 인증 DB(`mes_auth`) 둘 다 쓴다.
 
 ```sql
-CREATE DATABASE IF NOT EXISTS mes_quality CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS mes_quality_v14 CHARACTER SET utf8mb4;
 CREATE DATABASE IF NOT EXISTS mes_auth CHARACTER SET utf8mb4;
 CREATE USER IF NOT EXISTS 'mes'@'localhost' IDENTIFIED BY '1234';
-GRANT ALL PRIVILEGES ON mes_quality.* TO 'mes'@'localhost';
+GRANT ALL PRIVILEGES ON mes_quality_v14.* TO 'mes'@'localhost';
 GRANT ALL PRIVILEGES ON mes_auth.* TO 'mes'@'localhost';
 FLUSH PRIVILEGES;
 ```
@@ -26,8 +26,11 @@ FLUSH PRIVILEGES;
 그다음 분석 데이터를 넣는다 (이 묶음에 들어 있는 덤프).
 
 ```bash
-mysql -u mes -p1234 mes_quality < mes_quality_v12.sql
+mysql -u mes -p1234 mes_quality_v14 < mes_quality_v14.sql
 ```
+
+v13 DB(`mes_quality`, 덤프 `mes_quality_v12.sql`)는 롤백용으로만 남겨둔다.
+서빙을 v13으로 되돌리려면 README '서빙 버전 교체·롤백' 참조.
 
 `mes_auth`는 Spring이 처음 뜰 때 테이블을 만들고 계정 3개를 자동으로 만든다.
 (덤프를 쓸 필요 없다.)
@@ -48,8 +51,8 @@ python -m uvicorn backend.app:app --port 8000
 ```
 
 → http://127.0.0.1:8000/docs 가 열리면 정상.
-분석 데이터는 MariaDB `mes_quality`에서 읽는다.
-(SQLite 파일 `mes_quality_v12.db`는 백업·학습용으로만 남겨둔다.)
+분석 데이터는 MariaDB `mes_quality_v14`에서 읽는다.
+(SQLite 파일 `mes_quality_v14.db`는 백업·학습용으로만 남겨둔다.)
 
 ## 2. 인증 서버 — Spring (터미널 2)
 
@@ -133,14 +136,21 @@ python scripts/build_rag_index.py
   하나라도 꺼지면 화면이 멈춘다. 다시 켤 때는 위 1→2→3→4 순서대로.
   Ollama가 꺼지면 `/rag`(양극재 Q&A)만 안 되고 나머지는 된다.
 
-## v12 검증 (새 데이터 LOT으로 원인추정 검증)
+## v14 검증 (원인추정·예측 지표 확인)
+
+원인추정·예측 지표는 저장소에 들어 있는 지표 파일로 확인한다
+(정답키는 저자 오프라인 검증용이라 공개 저장소에 들어 있지 않다).
 
 ```bash
-# v12 검증 (LOT 2,000건, 복합 원인 + MME 이벤트 포함)
-python backend/validate_cause.py --db mes_quality_v12.db --key data_v12/answer_key_v12.csv
+# 원인추정: 376/377 (99.7%), 예측 OOF R² 0.553·테스트 0.529
+cat backend/test_metrics_v14.json backend/predict_metrics_v14.json
+# 경고 조합 (2): 재현율 OOF 0.605·테스트 0.683, 정확도 OOF 0.816·테스트 0.838
+cat backend/warning_metrics_v14.json
 ```
 
 검증 스크립트는 오프라인용이라 화면에는 영향을 주지 않는다.
+(2026-11-13: RAG 재평가 v3 — 검색 8/8·답 키워드 8/8·문서 밖 거절 2/2.
+공개 저장소: https://github.com/bsoh1424-hub/mes-quality-analysis)
 
 ## 조치 등록 (Phase 9)
 
@@ -155,7 +165,7 @@ OPERATOR·ADMIN만 할 수 있다.
 ## 회귀 테스트 (Phase 8)
 
 코드를 고친 뒤에는 회귀 테스트를 한 번 돌려본다. 기준값(전체 2,000건·
-FAIL 263건·LOT-0606 원인추정 등)이 깨졌는지 바로 알 수 있다.
+FAIL 411건·LOT-0606 원인추정 등)이 깨졌는지 바로 알 수 있다.
 
 ```bash
 cd backend
@@ -167,19 +177,22 @@ python -m pytest tests/ -v
 
 ## 참고
 
-- 분석 데이터는 MariaDB `mes_quality`에 들어 있다.
-  `mes_quality_v12.db`(SQLite)는 백업·학습용 사본으로 남겨둔다.
-  v10 데이터는 `mes_quality_v10.db`와 `data_v10/`로, v9 데이터는
-  `mes_quality_v9.db`와 `data_v9/`로 보존돼 있다.
-- 랩 결과 예측용 OOF 파일(`backend/predictions_oof_v13.csv`,
-  `backend/predict_metrics_v13.json`)도 들어 있다. 예측 카드는 이 파일을 읽는다.
-  OOF 평균 R² 0.410은 서빙 모델(200트리, leaf 63) 기준이다. 테스트셋(400건)
-  평균 R²은 0.390으로 한 번만 측정하고 고정한다. v12 0.409에서 소폭 오른 것은
+- 분석 데이터는 MariaDB `mes_quality_v14`에 들어 있다.
+  `mes_quality_v14.db`(SQLite)는 백업·학습용 사본으로 남겨둔다.
+  v13 데이터는 `mes_quality`(MariaDB)·`mes_quality_v12.sql`로, v12 데이터는
+  `mes_quality_v12.db`로 보존돼 있다.
+- 랩 결과 예측용 OOF 파일(`backend/predictions_oof_v14.csv`,
+  `backend/predict_metrics_v14.json`)도 들어 있다. 예측 카드는 이 파일을 읽는다.
+  OOF 평균 R² 0.553은 서빙 모델(200트리, leaf 63) 기준이다. 테스트셋(400건)
+  평균 R²은 0.529로 한 번만 측정하고 고정한다. v13 0.410에서 오른 것은
+  데이터 모델 재설계(존별 채널 5개·lot_lab·mix_li_std·atm_min)와
   검증 기반 하이퍼파라미터 선택(200/63/2) 때문이며, Fe/Cu 제외 평균은
-  0.356으로 v12 0.358과 거의 같다.
+  0.513으로 v13 0.356보다 높다.
 - `data_v12/mes_synthetic_v12.csv`(25MB, 공정 파라미터 원본)는 이 묶음에서
-  빠졌다. 생성기(`data_v12/generate_mes_data_v12.py`)와 정답키
-  (`data_v12/answer_key_v12.csv`)는 들어 있으니, 필요하면 생성기로 다시 만들 수 있다.
+  빠졌다. `data_v12/` 디렉토리 자체가 저장소에 없어 생성기·정답키도 없다.
+  v12 데이터는 `mes_quality_v12.db`·`mes_quality_v12.sql`로 보존돼 있다.
+  정답키(`data_v13/answer_key_v13.csv`, `data_v14/answer_key_v14.csv`)는
+  저자 오프라인 검증용이라 공개 저장소에 들어 있지 않다.
 - `frontend-vite-backup/`은 이전 Vite 버전 보관본이다. 실행은 `frontend/`(Next.js)로 한다.
 - 인증 DB `mes_auth`의 덤프(`mes_auth.sql`)도 들어 있다 (검증 때 만든
   피드백·조치 포함). Spring이 처음 뜰 때 테이블과 계정을 자동 생성하니

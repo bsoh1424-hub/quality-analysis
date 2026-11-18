@@ -15,6 +15,9 @@
 - 출력: backend/predict_models.pkl (스케일러 + 항목별 모델 + 특징/항목 목록
   + 버전 + 설정), backend/predict_meta.json (항목별 OOF R²/MAE/학습 R² +
   특성 중요도 + 특징별 학습 범위 + 버전).
+  v14는 PREDICT_TAG=v14 + MODEL_VERSION=v14.0 + MES_DB_PATH/MES_SPLIT_PATH로
+  실행하면 backend/predict_models_v14.pkl / backend/predict_meta_v14.json을
+  만든다. 환경변수가 없으면 v13 동작 그대로라 API 재학습 경로도 그대로다.
   OOF R²/MAE는 신뢰도 표기용으로, 전체 학습 모델의 성능이 아니다.
   보고하는 성능 숫자는 테스트셋 1회 측정값(test_metrics_v13.json)이다.
 - 정답키는 쓰지 않는다.
@@ -22,6 +25,7 @@
   쓴다. conn을 주면 그 연결(MariaDB)로 학습하고, 안 주면 SQLite로 학습한다.
 """
 import json
+import os
 import pickle
 import sys
 import warnings
@@ -36,13 +40,18 @@ from ml import model_pipeline as mp  # noqa: E402
 warnings.filterwarnings("ignore")
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL_VERSION = "v13.0"
+# v14: MODEL_VERSION=v14.0 + PREDICT_TAG=v14로 실행하면 v14 산출물을 만든다.
+# 기본값은 v13.0/v13이라 API 재학습 경로(환경변수 없음)는 그대로다.
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "v13.0")
 
 
 def build_serving_model(version, config=None, conn=None):
     """전체 2,000 LOT로 서빙 모델을 학습해 pkl + meta를 저장한다.
     OOF 메트릭 파일(backend/predict_metrics_v13.json)은 이미 있어야 한다
-    (재학습이면 새 OOF 메트릭을 먼저 쓴 뒤 호출한다)."""
+    (재학습이면 새 OOF 메트릭을 먼저 쓴 뒤 호출한다).
+    v14는 PREDICT_TAG=v14로 실행하면 predict_models_v14.pkl /
+    predict_meta_v14.json을 만들고 predict_metrics_v14.json을 읽는다."""
+    tag = os.environ.get("PREDICT_TAG", "v13")
     if config is None:
         config = mp.selected_config()
     print(f"서빙 모델 학습: 버전 {version}, 설정 {config}")
@@ -62,13 +71,18 @@ def build_serving_model(version, config=None, conn=None):
                 "feature_keys": mp.FEATURE_KEYS, "targets": mp.TARGETS,
                 "sklearn_version": sklearn.__version__,
                 "model_version": version, "config": config}
-    pkl_path = ROOT / "backend" / "predict_models.pkl"
+    pkl_name = ("predict_models.pkl" if tag == "v13"
+                else f"predict_models_{tag}.pkl")
+    pkl_path = ROOT / "backend" / pkl_name
     with open(pkl_path, "wb") as f:
         pickle.dump(artifact, f)
 
-    with open(ROOT / "backend" / "predict_metrics_v13.json",
+    with open(ROOT / "backend" / f"predict_metrics_{tag}.json",
               encoding="utf-8") as f:
         oof_meta = json.load(f)
+    train_ids, test_ids = mp.load_split()
+    meta_name = ("predict_meta.json" if tag == "v13"
+                 else f"predict_meta_{tag}.json")
     meta = {
         "model": "RandomForest 항목별 "
                  f"(n_estimators={config['n_estimators']}, "
@@ -76,7 +90,7 @@ def build_serving_model(version, config=None, conn=None):
                  f"leaf샘플 {config['min_samples_leaf']}), "
                  "전체 2,000 LOT 학습",
         "model_version": version,
-        "inputs": "실측 집계값 26개 (cause.py FEATURES)",
+        "inputs": f"실측 집계값 {len(mp.FEATURE_KEYS)}개 (cause.py FEATURES)",
         "items": oof_meta["items"],
         "mean_r2": oof_meta["mean_r2"],
         "mean_r2_excl_fe_cu": oof_meta["mean_r2_excl_fe_cu"],
@@ -88,13 +102,14 @@ def build_serving_model(version, config=None, conn=None):
         "feature_ranges": {k: {"min": float(X[:, i].min()),
                                "max": float(X[:, i].max())}
                            for i, k in enumerate(mp.FEATURE_KEYS)},
-        "split": {"train": 1600, "test": 400, "seed": 20261113},
+        "split": {"train": len(train_ids), "test": len(test_ids),
+                  "seed": int(os.environ.get("PREDICT_SPLIT_SEED", "20261113"))},
     }
-    with open(ROOT / "backend" / "predict_meta.json",
+    with open(ROOT / "backend" / meta_name,
               "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     print(f"저장: {pkl_path} ({pkl_path.stat().st_size / 1e6:.1f}MB)")
-    print("저장: backend/predict_meta.json")
+    print(f"저장: backend/{meta_name}")
     return pkl_path
 
 

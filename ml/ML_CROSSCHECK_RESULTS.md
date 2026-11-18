@@ -6,6 +6,7 @@ ML은 제품을 대체하는 추정기가 아니라 규칙을 검증하는 용�
 ## 방법
 
 - 입력: MES 특징 21개 (cause.py와 동일, 품질 패널 제외).
+  (v8 당시 기준 — 현재 cause.py는 26개 특징 사용.)
 - 상관 제거 (|r| > 0.9): 21개 → 15개.
   제거된 것: li_mean(→doe_li), hum_max(→hum_mean), hold_max(→hold_t),
   na_mean(→na_max), fe_mean(→fe_max), cu_max(→cu_mean).
@@ -58,6 +59,6 @@ permutation 상위: 유지 구간 속도(0.323 ± 0.111) > 구간 습도(0.060) 
 
 ## 재현 참고
 
-- 유형 내 과제는 data/answer_key_v8.csv가 있어야 돌아간다.
+- 유형 내 과제는 validation_seed2/answer_key_v8.csv가 있어야 돌아간다.
   파일이 없으면 FAIL/PASS 과제만 수행하고 나머지는 건너뛴다.
   PC용 zip에는 data/가 빠져 있으니, 유형 내 과제는 이 환경에서만 재현된다.

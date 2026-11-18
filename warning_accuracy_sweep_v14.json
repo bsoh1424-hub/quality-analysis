@@ -1,0 +1,266 @@
+{
+  "현행 조합(1): 1개 항목 경고 or d50 3.5-4.0 밖": {
+    "oof": {
+      "tp": 252,
+      "fp": 462,
+      "fn": 77,
+      "tn": 809,
+      "recall": 0.766,
+      "precision": 0.353,
+      "fwr": 0.363,
+      "accuracy": 0.663
+    },
+    "test": {
+      "tp": 69,
+      "fp": 114,
+      "fn": 13,
+      "tn": 204,
+      "recall": 0.841,
+      "precision": 0.377,
+      "fwr": 0.358,
+      "accuracy": 0.682
+    }
+  },
+  "2개 이상 항목 경고 (d50 포함해 2개)": {
+    "oof": {
+      "tp": 156,
+      "fp": 319,
+      "fn": 173,
+      "tn": 952,
+      "recall": 0.474,
+      "precision": 0.328,
+      "fwr": 0.251,
+      "accuracy": 0.693
+    },
+    "test": {
+      "tp": 41,
+      "fp": 77,
+      "fn": 41,
+      "tn": 241,
+      "recall": 0.5,
+      "precision": 0.347,
+      "fwr": 0.242,
+      "accuracy": 0.705
+    }
+  },
+  "d50 규칙 제거 (항목 경고만, d50 마진 없음)": {
+    "oof": {
+      "tp": 179,
+      "fp": 348,
+      "fn": 150,
+      "tn": 923,
+      "recall": 0.544,
+      "precision": 0.34,
+      "fwr": 0.274,
+      "accuracy": 0.689
+    },
+    "test": {
+      "tp": 52,
+      "fp": 83,
+      "fn": 30,
+      "tn": 235,
+      "recall": 0.634,
+      "precision": 0.385,
+      "fwr": 0.261,
+      "accuracy": 0.718
+    }
+  },
+  "d50 마진 축소 3.6-3.9 (1개 항목 규칙 유지)": {
+    "oof": {
+      "tp": 302,
+      "fp": 725,
+      "fn": 27,
+      "tn": 546,
+      "recall": 0.918,
+      "precision": 0.294,
+      "fwr": 0.57,
+      "accuracy": 0.53
+    },
+    "test": {
+      "tp": 76,
+      "fp": 179,
+      "fn": 6,
+      "tn": 139,
+      "recall": 0.927,
+      "precision": 0.298,
+      "fwr": 0.563,
+      "accuracy": 0.537
+    }
+  },
+  "R² 0.2 미만 제외 (1개 항목 + d50 3.5-4.0)": {
+    "oof": {
+      "tp": 247,
+      "fp": 462,
+      "fn": 82,
+      "tn": 809,
+      "recall": 0.751,
+      "precision": 0.348,
+      "fwr": 0.363,
+      "accuracy": 0.66
+    },
+    "test": {
+      "tp": 68,
+      "fp": 114,
+      "fn": 14,
+      "tn": 204,
+      "recall": 0.829,
+      "precision": 0.374,
+      "fwr": 0.358,
+      "accuracy": 0.68
+    }
+  },
+  "R² 0.3 미만 제외 (1개 항목 + d50 3.5-4.0)": {
+    "oof": {
+      "tp": 247,
+      "fp": 462,
+      "fn": 82,
+      "tn": 809,
+      "recall": 0.751,
+      "precision": 0.348,
+      "fwr": 0.363,
+      "accuracy": 0.66
+    },
+    "test": {
+      "tp": 68,
+      "fp": 114,
+      "fn": 14,
+      "tn": 204,
+      "recall": 0.829,
+      "precision": 0.374,
+      "fwr": 0.358,
+      "accuracy": 0.68
+    }
+  },
+  "alert만 경고 (warn은 무시) + d50 3.5-4.0": {
+    "oof": {
+      "tp": 199,
+      "fp": 165,
+      "fn": 130,
+      "tn": 1106,
+      "recall": 0.605,
+      "precision": 0.547,
+      "fwr": 0.13,
+      "accuracy": 0.816
+    },
+    "test": {
+      "tp": 56,
+      "fp": 39,
+      "fn": 26,
+      "tn": 279,
+      "recall": 0.683,
+      "precision": 0.589,
+      "fwr": 0.123,
+      "accuracy": 0.838
+    }
+  },
+  "alert 또는 2개 이상 warn (d50 포함)": {
+    "oof": {
+      "tp": 173,
+      "fp": 322,
+      "fn": 156,
+      "tn": 949,
+      "recall": 0.526,
+      "precision": 0.349,
+      "fwr": 0.253,
+      "accuracy": 0.701
+    },
+    "test": {
+      "tp": 49,
+      "fp": 78,
+      "fn": 33,
+      "tn": 240,
+      "recall": 0.598,
+      "precision": 0.386,
+      "fwr": 0.245,
+      "accuracy": 0.723
+    }
+  },
+  "alert 또는 d50 마진 (warn 항목 무시)": {
+    "oof": {
+      "tp": 199,
+      "fp": 165,
+      "fn": 130,
+      "tn": 1106,
+      "recall": 0.605,
+      "precision": 0.547,
+      "fwr": 0.13,
+      "accuracy": 0.816
+    },
+    "test": {
+      "tp": 56,
+      "fp": 39,
+      "fn": 26,
+      "tn": 279,
+      "recall": 0.683,
+      "precision": 0.589,
+      "fwr": 0.123,
+      "accuracy": 0.838
+    }
+  },
+  "alert만, d50 마진 없음": {
+    "oof": {
+      "tp": 102,
+      "fp": 15,
+      "fn": 227,
+      "tn": 1256,
+      "recall": 0.31,
+      "precision": 0.872,
+      "fwr": 0.012,
+      "accuracy": 0.849
+    },
+    "test": {
+      "tp": 31,
+      "fp": 3,
+      "fn": 51,
+      "tn": 315,
+      "recall": 0.378,
+      "precision": 0.912,
+      "fwr": 0.009,
+      "accuracy": 0.865
+    }
+  },
+  "2개 이상 + R² 0.2 미만 제외": {
+    "oof": {
+      "tp": 156,
+      "fp": 319,
+      "fn": 173,
+      "tn": 952,
+      "recall": 0.474,
+      "precision": 0.328,
+      "fwr": 0.251,
+      "accuracy": 0.693
+    },
+    "test": {
+      "tp": 41,
+      "fp": 77,
+      "fn": 41,
+      "tn": 241,
+      "recall": 0.5,
+      "precision": 0.347,
+      "fwr": 0.242,
+      "accuracy": 0.705
+    }
+  },
+  "경고 없음 (기준선: 전부 PASS로 판정)": {
+    "oof": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 329,
+      "tn": 1271,
+      "recall": 0.0,
+      "precision": 0.0,
+      "fwr": 0.0,
+      "accuracy": 0.794
+    },
+    "test": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 82,
+      "tn": 318,
+      "recall": 0.0,
+      "precision": 0.0,
+      "fwr": 0.0,
+      "accuracy": 0.795
+    }
+  }
+}

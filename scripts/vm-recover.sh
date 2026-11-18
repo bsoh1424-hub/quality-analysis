@@ -51,12 +51,19 @@ sudo mariadb -e "CREATE DATABASE IF NOT EXISTS mes_auth CHARACTER SET utf8mb4 CO
 
 echo "== 5. mes_quality DB 생성 + 덤프 복원 (Phase 6, 분석 DB도 MariaDB) =="
 # 덤프(mes_quality_v12.sql)는 ~/workspace에 있어서 VM 교체에도 남는다.
-# v9 덤프(mes_quality.sql)·v10 덤프(mes_quality_v10.sql)·v11 덤프(mes_quality_v11.sql)는 백업으로 남겨둔다. v12가 현행이다.
+# v9 덤프(mes_quality.sql)·v10 덤프(mes_quality_v10.sql)·v11 덤프(mes_quality_v11.sql)는 백업으로 남겨둔다.
 # mes_auth는 Spring 기동 시 테이블·시드 계정을 자동 생성하니 덤프 복원이 필요 없다.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 sudo mariadb -e "CREATE DATABASE IF NOT EXISTS mes_quality CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON mes_quality.* TO 'mes'@'%'; GRANT ALL PRIVILEGES ON mes_quality.* TO 'mes'@'localhost'; FLUSH PRIVILEGES;"
 mysql -u mes -p1234 mes_quality < "$SCRIPT_DIR/../mes_quality_v12.sql"
 sudo mariadb -e "SELECT COUNT(*) AS mes_quality_lots FROM mes_quality.lots;"
+
+echo "== 5b. mes_quality_v14 DB 생성 + 덤프 복원 (v14 서빙, 2026-11-15) =="
+# v14가 현행 서빙 DB다 (FastAPI 기본값 MES_DB_NAME=mes_quality_v14).
+# v13(mes_quality)은 롤백용으로 함께 복원한다.
+sudo mariadb -e "CREATE DATABASE IF NOT EXISTS mes_quality_v14 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON mes_quality_v14.* TO 'mes'@'%'; GRANT ALL PRIVILEGES ON mes_quality_v14.* TO 'mes'@'localhost'; FLUSH PRIVILEGES;"
+mysql -u mes -p1234 mes_quality_v14 < "$SCRIPT_DIR/../mes_quality_v14.sql"
+sudo mariadb -e "SELECT COUNT(*) AS mes_quality_v14_lots FROM mes_quality_v14.lots;"
 
 echo "== 6. Ollama 설치 + 모델 받기 (RAG용, 2026-11-11 추가) =="
 # Ollama 바이너리(/usr/local/bin)는 VM 교체 시 날아간다. 모델은 ~/.ollama에

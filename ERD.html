@@ -79,7 +79,9 @@ erDiagram
         double d50_um
         double fines_pct
         double bet_m2g
-        double ex_li_ppm
+        double li2co3_ppm
+        double lioh_ppm
+        double moisture_ppm
         double xrd_a_axis
         double xrd_c_axis
         double xrd_i003_i104
@@ -97,9 +99,11 @@ erDiagram
         double initial_efficiency_pct
     }
     quality_specs {
-        varchar test_item PK "항목 (20개)"
+        varchar test_item PK "항목 (22개)"
         double spec_min "규격 하한 (있는 항목만)"
         double spec_max "규격 상한 (있는 항목만)"
+        double warn_min "경고 밴드 하한 (있는 항목만)"
+        double warn_max "경고 밴드 상한 (있는 항목만)"
     }
     equipment_events {
         bigint id PK

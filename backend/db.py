@@ -9,7 +9,8 @@
   (이 코드베이스의 ?는 전부 플레이스홀더라 안전하다. SQL 문자열 리터럴
   안에 ?가 들어간 쿼리는 없다.)
 - 연결 정보는 환경변수 MES_DB_HOST(기본 localhost)·MES_DB_USER(기본 mes)·
-  MES_DB_PASSWORD(기본 1234)·MES_DB_NAME(기본 mes_quality).
+  MES_DB_PASSWORD(기본 1234)·MES_DB_NAME(기본 mes_quality_v14, v14 서빙).
+  롤백은 MES_DB_NAME=mes_quality 로 기동하면 된다.
   VM에서는 MES_DB_HOST=::1 로 띄운다 (MariaDB가 :: 로 바인딩됨).
 """
 
@@ -50,7 +51,7 @@ def get_conn():
         host=os.environ.get("MES_DB_HOST", "localhost"),
         user=os.environ.get("MES_DB_USER", "mes"),
         password=os.environ.get("MES_DB_PASSWORD", "1234"),
-        database=os.environ.get("MES_DB_NAME", "mes_quality"),
+        database=os.environ.get("MES_DB_NAME", "mes_quality_v14"),
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,
     )

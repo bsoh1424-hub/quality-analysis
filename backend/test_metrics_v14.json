@@ -1,0 +1,98 @@
+{
+  "model": "RandomForest 항목별 (n_estimators=200, max_leaf_nodes=63, min_samples_leaf=2), 학습용 1,600건 학습 → 테스트 400건 1회 평가",
+  "inputs": "실측 집계값 24개 (cause.py FEATURES)",
+  "mean_r2": 0.529,
+  "mean_r2_excl_fe_cu": 0.484,
+  "mean_mae": 11.526,
+  "note": "fe_mag_ppb·cu_ppb는 공정 채널과 같은 물질을 잰 값이라 R²가 높아도 실력으로 세지 않음. 이 숫자는 고정한다 — 어떤 결정에도 테스트셋을 다시 쓰지 않는다.",
+  "items": {
+    "pre_mill_d50_um": {
+      "r2": 0.827,
+      "mae": 0.048
+    },
+    "d50_um": {
+      "r2": 0.636,
+      "mae": 0.105
+    },
+    "fines_pct": {
+      "r2": 0.833,
+      "mae": 0.562
+    },
+    "bet_m2g": {
+      "r2": 0.688,
+      "mae": 0.023
+    },
+    "li2co3_ppm": {
+      "r2": 0.942,
+      "mae": 103.198
+    },
+    "lioh_ppm": {
+      "r2": 0.938,
+      "mae": 107.426
+    },
+    "moisture_ppm": {
+      "r2": 0.663,
+      "mae": 25.39
+    },
+    "xrd_a_axis": {
+      "r2": 0.849,
+      "mae": 0.0
+    },
+    "xrd_c_axis": {
+      "r2": 0.095,
+      "mae": 0.003
+    },
+    "xrd_i003_i104": {
+      "r2": 0.034,
+      "mae": 0.03
+    },
+    "li_ni_mixing_pct": {
+      "r2": 0.143,
+      "mae": 0.12
+    },
+    "grain_size_nm": {
+      "r2": 0.711,
+      "mae": 8.027
+    },
+    "eds_ni_pct": {
+      "r2": -0.094,
+      "mae": 0.214
+    },
+    "eds_co_pct": {
+      "r2": -0.061,
+      "mae": 0.163
+    },
+    "eds_mn_pct": {
+      "r2": -0.037,
+      "mae": 0.157
+    },
+    "eds_ni_std": {
+      "r2": 0.938,
+      "mae": 0.04
+    },
+    "sem_single_pct": {
+      "r2": 0.085,
+      "mae": 0.892
+    },
+    "fe_mag_ppb": {
+      "r2": 0.982,
+      "mae": 3.944
+    },
+    "cu_ppb": {
+      "r2": 0.99,
+      "mae": 1.889
+    },
+    "psd_span": {
+      "r2": 0.752,
+      "mae": 0.035
+    },
+    "discharge_capacity_mah_g": {
+      "r2": 0.435,
+      "mae": 0.976
+    },
+    "initial_efficiency_pct": {
+      "r2": 0.296,
+      "mae": 0.337
+    }
+  }
+}

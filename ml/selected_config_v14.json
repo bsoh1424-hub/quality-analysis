@@ -1,0 +1,1 @@
+{"config":{"max_leaf_nodes":63,"min_samples_leaf":2,"n_estimators":200},"note":"v13 하이퍼파라미터 탐색 결과 재사용 — v14 특징 24개로 재학습, 별도 탐색 미수행 (2026-11-15)"}

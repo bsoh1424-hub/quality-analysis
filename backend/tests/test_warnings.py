@@ -58,8 +58,11 @@ def test_eds_ni_extreme_low_confidence(stats):
 
 
 def test_low_confidence_flag():
-    w = warning_for("bet_m2g", 1.0, 0.1)
+    # 조합 (1): R²<0.05이면 신뢰도 낮음. 0.1은 임계값 위라 False다.
+    w = warning_for("bet_m2g", 1.0, 0.03)
     assert w["low_confidence"] is True
+    w = warning_for("bet_m2g", 1.0, 0.1)
+    assert w["low_confidence"] is False
     w = warning_for("bet_m2g", 1.0, 0.5)
     assert w["low_confidence"] is False
     w = warning_for("bet_m2g", 1.0, None)

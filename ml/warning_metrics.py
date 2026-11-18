@@ -6,17 +6,23 @@ OOF 예측값(학습용)과 테스트 예측값에 기존 Phase 7 경고 규칙�
 LOT별 경고 여부를 정한다. 규칙은 backend.app.warning_for()를 그대로
 재사용한다 (규칙이 두 곳에 생기지 않게).
 
-- LOT 경고 정의: R²<0.2 "신뢰도 낮음" 항목을 제외하고, 어느 한 항목이라도
-  status가 warn 또는 alert이면 경고.
+- LOT 경고 정의: R²<0.05 "신뢰도 낮음" 항목을 제외하고, 어느 한 항목이라도
+  status가 alert이면 경고 (조합 (2), 2026-11-15 적용 — warn은 LOT 경고에서
+  제외한다. warn까지 세면 헛경고가 많아 정확도가 0.663까지 떨어졌고,
+  alert만 쓰면 정확도 0.816·정밀도 0.547이 된다). 예측 d50이 3.5~4.0을
+  벗어나면 항목 판정과 무관하게 경고 (d50 마진 규칙, 조합 (2)에서도 유지).
 - 지표: 재현율 = 경고를 받은 FAIL LOT / 전체 FAIL LOT,
   정밀도 = FAIL인 경고 LOT / 경고 받은 전체 LOT,
   거짓 경고율 = 경고를 받은 PASS LOT / 전체 PASS LOT.
   결함 유형별 재현율도 낸다 (5건 미만 유형은 n/m 원수 표기).
 - 실제 FAIL의 정의: lots.result='FAIL'.
 - 출력: backend/warning_metrics_v13.json.
+  v14는 PREDICT_TAG=v14 + MES_DB_PATH/MES_SPLIT_PATH로 실행하면
+  warning_metrics_v14.json을 만든다 (OOF·테스트 예측 파일도 v14).
 - 정답키는 쓰지 않는다 (defect_type은 실제 불량 유형이지 정답키가 아니다).
 """
 import json
+import os
 import statistics
 import sys
 import warnings
@@ -28,6 +34,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pandas as pd
 
 from backend.app import warning_for  # noqa: E402
+from backend.app import (D50_MARGIN_HIGH, D50_MARGIN_LOW,  # noqa: E402
+                         R2_EXCLUDE_THRESHOLD)
 import backend.app as app_module  # noqa: E402
 from ml import model_pipeline as mp  # noqa: E402
 
@@ -83,12 +91,18 @@ def compute(preds, actuals, r2_by_item):
         warned = False
         for item, pred in lot_preds.items():
             r2 = r2_by_item.get(item)
-            if r2 is not None and r2 < 0.2:
+            if r2 is not None and r2 < R2_EXCLUDE_THRESHOLD:
                 continue  # 신뢰도 낮음 항목은 경고에서 제외
             status = warning_for(item, pred, r2)["status"]
-            if status in ("warn", "alert"):
+            if status == "alert":
                 warned = True
                 break
+        if not warned:
+            # d50 마진 규칙 (조합 (2)에서도 유지): 예측 d50이 3.5~4.0 밖이면 경고.
+            d50 = lot_preds.get("d50_um")
+            if d50 is not None and (
+                    d50 > D50_MARGIN_HIGH or d50 < D50_MARGIN_LOW):
+                warned = True
         if result == "FAIL":
             per_defect[defect][1] += 1
             if warned:
@@ -116,11 +130,12 @@ def compute(preds, actuals, r2_by_item):
 
 
 def main():
+    tag = os.environ.get("PREDICT_TAG", "v13")
     # 경고 판정의 기준선(PASS 품질 평균·표준편차)을 학습용으로 고정한다.
     stats, specs = train_quality_stats()
     app_module._PASS_QUALITY_STATS = (stats, specs)
 
-    with open(ROOT / "backend" / "predict_metrics_v13.json",
+    with open(ROOT / "backend" / f"predict_metrics_{tag}.json",
               encoding="utf-8") as f:
         oof_meta = json.load(f)
     r2_by_item = {k: v["r2"] for k, v in oof_meta["items"].items()}
@@ -133,9 +148,9 @@ def main():
 
     train_ids, test_ids = mp.load_split()
     oof_preds = load_predictions(
-        ROOT / "backend" / "predictions_oof_v13.csv")
+        ROOT / "backend" / f"predictions_oof_{tag}.csv")
     test_preds = load_predictions(
-        ROOT / "backend" / "predictions_test_v13.csv")
+        ROOT / "backend" / f"predictions_test_{tag}.csv")
     train_actuals = {lot: actuals[lot] for lot in train_ids}
     test_actuals = {lot: actuals[lot] for lot in test_ids}
 
@@ -153,16 +168,17 @@ def main():
           f"FN {test_m['counts']['fn']} TN {test_m['counts']['tn']})")
 
     out = {
-        "definition": "LOT 경고 = R²<0.2 항목 제외, 어느 한 항목이라도 "
-                      "warn/alert. 재현율 = 경고받은 FAIL / 전체 FAIL, "
-                      "정밀도 = FAIL인 경고 LOT / 경고받은 전체 LOT, "
-                      "거짓 경고율 = 경고받은 PASS / 전체 PASS.",
+        "definition": "LOT 경고 = R²<0.05 항목 제외, 어느 한 항목이라도 "
+                      "alert, 또는 예측 d50이 3.5~4.0 밖이면 경고 "
+                      "(조합 (2), 2026-11-15 적용 — warn은 LOT 경고에서 제외). "
+                      "재현율 = 경고받은 FAIL / 전체 FAIL, 정밀도 = FAIL인 경고 LOT / "
+                      "경고받은 전체 LOT, 거짓 경고율 = 경고받은 PASS / 전체 PASS.",
         "oof_train": oof_m,
         "test": test_m,
     }
-    (ROOT / "backend" / "warning_metrics_v13.json").write_text(
+    (ROOT / "backend" / f"warning_metrics_{tag}.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("저장 → backend/warning_metrics_v13.json")
+    print(f"저장 → backend/warning_metrics_{tag}.json")
 
 
 if __name__ == "__main__":

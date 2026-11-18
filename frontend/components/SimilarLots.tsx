@@ -30,7 +30,7 @@ export default function SimilarLots({ lotId }: { lotId: string }) {
       <div className="card-body">
         <h3 className="h5 card-title">유사 LOT</h3>
         <p className="text-muted small mb-3">
-          26개 실측 특징이 가장 비슷한 LOT들이다. 비슷한 LOT이 어떻게 됐는지 보면
+          24개 실측 특징이 가장 비슷한 LOT들이다. 비슷한 LOT이 어떻게 됐는지 보면
           이 LOT의 원인을 짐작할 수 있다.
         </p>
         {data.similar.map((s) => (

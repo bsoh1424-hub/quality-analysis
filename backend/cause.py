@@ -2,12 +2,19 @@
 Phase 3 원인추정 (PHASE3_SLICE1_DESIGN.md, PHASE3_SLICE2_DESIGN.md)
 
 - 입력은 MES 데이터만: 설정값·실측·구간 습도·유지존 온도. 품질 패널 값은 누수라 쓰지 않는다.
-- 기준선은 PASS LOT(377건)의 특징 평균·표준편차. z-score로 환산한다.
+- 기준선은 학습용 PASS LOT의 특징 평균·표준편차. z-score로 환산한다.
 - 두 가지 모드:
   - ranking (EXLI_HIGH): 원인 후보 2개의 점수를 비교해 순위 매김.
   - contribution (PSD_D50_HIGH/LOW): 단일 원인이라 순위 대신, 이 유형 쪽으로
     미는 기여도 순으로 근거 특징을 정렬해 보여준다.
 - 정답키(answer_key)는 이 모듈이 절대 읽지 않는다. 검증은 validate_cause.py(오프라인)로만 한다.
+- v14 (V14_DATA_MODEL_REDESIGN.md): 특징 24개. 존별 채널은 온도·습도·
+  산소·이송속도·압력 5개만 쓰고, Li 실측·Na/Fe/Cu·mix_li_std는
+  lot_lab 테이블(LOT 단위 랩값)에서 읽는다. na_max/fe_max/cu_max/
+  feed_std 특징은 폐기했다. 압력 특징 atm_min(유지존 최저 압력)은
+  EXLI_HIGH의 MOISTURE_EXPOSURE 후보 방향으로 들어간다 — 임계 보너스
+  +10(atm_min < 10 mmH2O일 때만, 사용자 결정 2026-11-15). 연속 z-score
+  (계수 -1)는 EXLI_HIGH 61/68로 떨어져 폐기했다.
 """
 import os
 import math
@@ -24,11 +31,12 @@ _env_db = os.environ.get("MES_DB_PATH")
 DB_PATH = (Path(_env_db) if Path(_env_db).is_absolute()
            else (ROOT / _env_db).resolve()) if _env_db else ROOT / "mes_quality.db"
 
-# 특징 정의: (화면 표기, 단위, 소수점 자릿수)
+# 특징 정의: (화면 표기, 단위, 소수점 자릿수) — v14: 24개
 FEATURES = {
     # 슬라이스 1 (Ex-Li)
     "doe_li": ("Li 투입비 설정값", "", 3),
-    "li_mean": ("Li 투입비 실측 평균", "", 3),
+    # v14: Li 실측은 존별이 아니라 LOT 단위 랩값 (lot_lab.li_ratio).
+    "li_mean": ("Li 투입비 실측값", "", 3),
     # v11: hum_mean(전 구간 평균 습도) → hum_exposure(투입 단계 습도 노출).
     # 외부 습기 투입 공정은 없고, 투입 과정에서 혼합품이 대기 수분에
     # 노출되는 것이 본질이다. 투입기 자체의 습도 채널이 없어 진입 구간
@@ -43,18 +51,19 @@ FEATURES = {
     "jm_airflow": ("에어 유량", "m³/min", 1),
     "jm_time": ("분쇄 시간", "분", 0),
     "hold_t": ("유지존 평균 온도", "℃", 1),
-    # 슬라이스 3 (SPAN·BET — 이물 모니터 채널, 공정 중 측정값이라 패널이 아님)
-    "na_mean": ("Na 평균", "ppm", 1),
-    "na_max": ("Na 최대", "ppm", 1),
+    # 슬라이스 3 (SPAN·BET — 이물 모니터, LOT 단위 ICP 단일값)
+    "na_mean": ("Na 농도 (ICP)", "ppm", 1),
     # 슬라이스 4 (XRD·CAPACITY·EDS·자성)
     "o2_mean": ("산소 평균", "%", 1),
     "hold_max": ("유지존 최고 온도", "℃", 1),
     "hold_speed": ("유지 구간 이송속도", "", 3),
-    "feed_std": ("공급속도 산포", "kg/min", 2),
-    "fe_mean": ("Fe 평균", "ppb", 1),
-    "fe_max": ("Fe 최대", "ppb", 1),
-    "cu_mean": ("Cu 평균", "ppb", 1),
-    "cu_max": ("Cu 최대", "ppb", 1),
+    # v14: Fe/Cu는 존별이 아니라 LOT 단위 ICP 단일값 (lot_lab).
+    "fe_mean": ("Fe 농도 (ICP)", "ppb", 1),
+    "cu_mean": ("Cu 농도 (ICP)", "ppb", 1),
+    # v14 신규: 편석 근거 (혼합품 5회 샘플링 Li/메탈비 표준편차),
+    # 유지존 최저 압력 (10 mmH2O 밑이면 외기 유입).
+    "mix_li_std": ("혼합품 Li/메탈비 산포", "", 4),
+    "atm_min": ("유지존 최저 압력", "mmH2O", 1),
     # v10 (형상·열량 — 기존 21개는 그대로, 순서·계수 변경 없음)
     "ramp_slope": ("승온 기울기", "℃/존", 2),
     "theta": ("열일량 Θ", "", 2),
@@ -68,6 +77,11 @@ FEATURES = {
 RANKING_SETS = {
     "EXLI_HIGH": [
         ("LI_EXCESS", "Li 과잉 투입", {"doe_li": 1, "li_mean": 1}),
+        # v14: atm_min(유지존 최저 압력)은 연속 z-score가 아니라 임계 보너스
+        # (+10, atm_min < 10 mmH2O일 때만 — _estimate_ranking에서 적용).
+        # 압력이 10 mmH2O 밑으로 떨어지면 외기가 유입돼 수분이 LiOH와
+        # 반응한다 (실제론 희귀 케이스). 연속 z-score(계수 -1)는
+        # EXLI_HIGH 61/68로 떨어져 폐기했다 (사용자 결정, 2026-11-15).
         ("MOISTURE_EXPOSURE", "수분 노출", {"hum_exposure": 1, "hum_max": 1}),
     ],
     "XRD_CATION_MIXING": [
@@ -85,7 +99,7 @@ RANKING_SETS = {
 def _coeff(directed):
     """지정하지 않은 특징은 전부 참고용(0)으로 채운다."""
     return {k: directed.get(k, 0) for k in FEATURES
-            if k not in ("doe_li", "li_mean", "hum_exposure", "hum_max")}
+            if k not in ("doe_li", "li_mean", "hum_exposure", "hum_max", "atm_min")}
 
 
 CONTRIBUTION_SETS = {
@@ -93,19 +107,21 @@ CONTRIBUTION_SETS = {
                      _coeff({"jm_feed": 1, "jm_pressure": -1, "jm_rpm": -1, "hold_t": 1})),
     "PSD_D50_LOW": ("PSD_D50_LOW", "D50 과소 (분쇄·유입 기여)",
                     _coeff({"jm_feed": -1, "jm_pressure": 1, "jm_rpm": 1, "hold_t": -1})),
-    # Na 이물: 공정 중 모니터 채널이 PASS 대비 15σ 이상 높음 (슬라이스 3)
+    # Na 이물: LOT 단위 ICP 단일값 (v14 — na_max 폐기)
     "PSD_SPAN_WIDE": ("IMPURITY_NA_S", "Na/S 이물 (입도 분포 확산)",
-                      _coeff({"na_mean": 1, "na_max": 1})),
+                      _coeff({"na_mean": 1})),
     # 과분쇄: 분급↑ + 공급↓ 조합 (2건이라 방향은 메커니즘 근거 2개로만 한정)
     "PSD_BET_FINES": ("FINES_EXCESS", "미분 과다 (과분쇄)",
                       _coeff({"jm_rpm": 1, "jm_feed": -1})),
     # 슬라이스 4
     "XRD_GRAIN_SIZE_UP": ("OVER_TEMP", "결정립 조대화 (고온 유지)",
                           _coeff({"hold_t": 1, "hold_max": 1})),
-    "EDS_RATIO_OFF": ("SEGREGATION", "편석 (공급 산포)",
-                      _coeff({"feed_std": 1})),
+    # v14: 편석 근거를 feed_std에서 mix_li_std(혼합품 Li/메탈비 산포)로 교체.
+    "EDS_RATIO_OFF": ("SEGREGATION", "편석 (혼합 산포)",
+                      _coeff({"mix_li_std": 1})),
+    # v14: 금속 이물은 LOT 단위 ICP 단일값 (fe_max/cu_max 폐기)
     "MAGNETIC_FOREIGN_MATTER": ("METAL_CONTAM", "금속 이물",
-                                _coeff({"fe_max": 1, "cu_max": 1})),
+                                _coeff({"fe_mean": 1, "cu_mean": 1})),
 }
 
 SUPPORTED_TYPES = set(RANKING_SETS) | set(CONTRIBUTION_SETS)
@@ -113,14 +129,20 @@ SUPPORTED_TYPES = set(RANKING_SETS) | set(CONTRIBUTION_SETS)
 # 설계 시 고정한 상수 (검증 결과 보고 바꾸지 않는다) — 순위 모드 전용
 STRONG_SCORE = 2.0   # 1위 점수가 이 값을 넘으면 "유력"
 CLOSE_MARGIN = 0.5   # 1·2위 점수 차가 이 값 미만이면 "근소한 차이"
+# v14: 압력 임계 보너스 — atm_min이 10 mmH2O 밑이면 외기 유입이 확실해
+# 수분 노출 후보에 +10을 더한다. 이진 사건이라 연속 z-score 대신 임계
+# 보너스를 쓴다 (사용자 결정, 2026-11-15: +6 측정 시 68/68, +10은 여유를 둔 값).
+ATM_MIN_THRESHOLD = 10.0   # mmH2O — 밑으로 떨어지면 외기 유입
+ATM_MIN_BONUS = 10.0       # 임계 보너스 (atm_min < 10일 때만)
 
 _pass_stats = None
 
 # v13: 테스트 분할 — 기준선은 학습용 PASS LOT으로만 계산한다.
-# data_v13/test_split.csv가 있고, DB가 v12 스키마(quality_results에
-# li2co3_ppm 컬럼 존재)면 분할을 적용한다. 파일이 없거나 옛 DB면 전체
-# PASS로 계산한다 (하위 호환). 추정 로직 자체는 바꾸지 않는다.
-_SPLIT_PATH = ROOT / "data_v13" / "test_split.csv"
+# DB가 v14 스키마(lot_lab 테이블 존재)면 data_v14/test_split.csv를,
+# 아니면 v13 스키마면 data_v13/test_split.csv를 쓴다. 파일이 없거나
+# 옛 DB면 전체 PASS로 계산한다 (하위 호환). 추정 로직 자체는 바꾸지 않는다.
+_SPLIT_PATH_V13 = ROOT / "data_v13" / "test_split.csv"
+_SPLIT_PATH_V14 = ROOT / "data_v14" / "test_split.csv"
 _split_train_ids = None  # None = 아직 안 읽음, False = 적용 안 함, set = 학습용 id
 
 
@@ -129,15 +151,21 @@ def train_lot_ids(conn):
     global _split_train_ids
     if _split_train_ids is None:
         _split_train_ids = False
-        if _SPLIT_PATH.exists():
+        # 스키마 게이트: lot_lab 테이블이 있으면 v14 분할, 없으면 v13 분할.
+        try:
+            conn.execute("SELECT lot_id FROM lot_lab LIMIT 1").fetchone()
+            split_path = _SPLIT_PATH_V14
+        except Exception:
+            split_path = _SPLIT_PATH_V13
+        if split_path.exists():
             try:
-                # 스키마 게이트: v12 스키마인지 확인 (옛 DB에는 li2co3_ppm이 없음).
+                # 스키마 게이트: v12/v14 스키마인지 확인 (옛 DB에는 li2co3_ppm이 없음).
                 conn.execute(
                     "SELECT li2co3_ppm FROM quality_results LIMIT 1").fetchone()
             except Exception:
                 return None
             import csv
-            with open(_SPLIT_PATH, encoding="utf-8") as f:
+            with open(split_path, encoding="utf-8") as f:
                 _split_train_ids = {r["lot_id"] for r in csv.DictReader(f)
                                     if r["split"] == "train"}
     return _split_train_ids or None
@@ -179,29 +207,37 @@ def lot_features(conn, lot_id):
     """한 LOT의 MES 특징. (quality_results는 일절 읽지 않는다)
     process_params는 wide 형태(LOT당 1행, 존별 컬럼)라 한 행에서
     존별 값을 뽑는다. 집계(평균·최대·표준편차)는 long 시절과 동일해
-    특징값이 바뀌지 않는다."""
+    특징값이 바뀌지 않는다.
+    v14: Li 실측·Na/Fe/Cu·mix_li_std는 lot_lab 테이블(LOT 단위 랩값)에서
+    읽는다. atm_min은 유지존(15~22존) pressure 컬럼의 최소값이다
+    (유지존 밖 존은 측정하지 않아 NULL)."""
     doe = conn.execute(
         "SELECT * FROM lot_doe_settings WHERE lot_id = ?", (lot_id,)).fetchone()
+    try:
+        lab = conn.execute(
+            "SELECT * FROM lot_lab WHERE lot_id = ?", (lot_id,)).fetchone()
+    except Exception:
+        raise ValueError("lot_lab 테이블이 없다 — v14 cause.py는 v14 스키마 DB에서만 동작한다")
     row = conn.execute(
         "SELECT * FROM process_params WHERE lot_id = ?", (lot_id,)).fetchone()
     if row is None:
         raise ValueError(f"lot not found: {lot_id}")
+    if lab is None:
+        raise ValueError(f"lot_lab not found: {lot_id}")
 
     def ch(name, zones=range(1, 33)):
         return [row[f"{name}_z{z:02d}"] for z in zones]
 
-    li = ch("li_ratio")
     hum = ch("ambient_humidity")
     hold = ch("furnace_temp", range(15, 23))
-    na = ch("na_ppm")
     o2 = ch("o2_conc")
     hold_speed = ch("line_speed", range(14, 23))
-    feed = ch("feed_rate")
-    fe = ch("fe_ppb")
-    cu = ch("cu_ppb")
     # v10 형상·열량 특징 (저장된 채널만으로 계산 — 품질 패널은 쓰지 않음)
     temps = ch("furnace_temp")          # 1–32존
     speeds = ch("line_speed")           # 1–32존
+    # v14: 유지존 최저 압력 (유지존 밖은 NULL이라 제외하고 최소값)
+    press_hold = [p for p in ch("pressure", range(15, 23)) if p is not None]
+    atm_min = min(press_hold) if press_hold else None
     # ramp_slope: 1–14존 온도의 최소제곱 기울기
     xs = list(range(1, 15))
     ys = temps[:14]
@@ -227,7 +263,8 @@ def lot_features(conn, lot_id):
     residence_time = sum(dwell)
     return {
         "doe_li": doe["li_ratio_set"],
-        "li_mean": statistics.mean(li),
+        # v14: Li 실측·Na/Fe/Cu·mix_li_std는 lot_lab (LOT 단위 랩값)
+        "li_mean": lab["li_ratio"],
         # v11: 투입 단계 노출 = 진입 구간(1~5존) 주위 습도 평균.
         # hum[0:5]는 1~5존 값이다 (ch()는 1존부터 32존까지 순서대로 반환).
         "hum_exposure": statistics.mean(hum[0:5]),
@@ -239,16 +276,14 @@ def lot_features(conn, lot_id):
         "jm_airflow": doe["jm_airflow"],
         "jm_time": doe["jm_time"],
         "hold_t": statistics.mean(hold),
-        "na_mean": statistics.mean(na),
-        "na_max": max(na),
+        "na_mean": lab["na_ppm"],
         "o2_mean": statistics.mean(o2),
         "hold_max": max(hold),
         "hold_speed": statistics.mean(hold_speed),
-        "feed_std": statistics.pstdev(feed),
-        "fe_mean": statistics.mean(fe),
-        "fe_max": max(fe),
-        "cu_mean": statistics.mean(cu),
-        "cu_max": max(cu),
+        "fe_mean": lab["fe_ppb"],
+        "cu_mean": lab["cu_ppb"],
+        "mix_li_std": lab["mix_li_std"],
+        "atm_min": atm_min,
         "ramp_slope": ramp_slope,
         "theta": theta,
         "log_theta": log_theta,
@@ -292,9 +327,20 @@ def _estimate_ranking(lot_id, defect_type, stats, feats):
 
     ranked = []
     for code, name, coeff in RANKING_SETS[defect_type]:
+        score = sum(coeff[k] * z(k) for k in coeff)
+        keys = list(coeff)
+        # v14: atm_min 임계 보너스 — MOISTURE_EXPOSURE 후보에만 적용.
+        # atm_min이 10 mmH2O 밑이면 외기 유입이 확실하므로 +10.
+        # 정상 LOT의 atm_min 최소값은 10.00이라 이 보너스는 진짜
+        # 압력 고장에만 터진다.
+        if code == "MOISTURE_EXPOSURE":
+            atm = feats.get("atm_min")
+            if atm is not None and atm < ATM_MIN_THRESHOLD:
+                score += ATM_MIN_BONUS
+                keys.append("atm_min")  # 근거 표에도 압력을 보여준다
         ranked.append({"code": code, "name": name,
-                       "score": round(sum(coeff[k] * z(k) for k in coeff), 2),
-                       "evidence": _evidence(stats, feats, list(coeff))})
+                       "score": round(score, 2),
+                       "evidence": _evidence(stats, feats, keys)})
     ranked.sort(key=lambda c: c["score"], reverse=True)
     top, second = ranked[0], ranked[1]
     margin = round(top["score"] - second["score"], 2)

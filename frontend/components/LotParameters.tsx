@@ -7,7 +7,7 @@ import {
   type LotFeatures,
 } from "@/lib/api";
 
-// 상세 페이지 공정 파라미터 섹션: 실측 집계 특징 26개 + DOE 설정값 12개.
+// 상세 페이지 공정 파라미터 섹션: 실측 집계 특징 24개 + DOE 설정값 12개.
 // 원인 추정 카드와 달리 PASS LOT에도 나온다
 // (원인추정은 지원 FAIL 불량 유형에만 표시된다).
 // "영향 큰 근거만 보기" 토글은 화면 표시만 접는다 (|z| 1 미만 숨김).
@@ -46,7 +46,7 @@ export default function LotParameters({ lotId }: { lotId: string }) {
       <div className="card-body">
         <h3 className="h5 card-title">공정 파라미터</h3>
         <p className="text-muted small mb-3">
-          실측 집계값 26개. PASS 집단 대비 편차(z-score)가 큰 순으로 정렬.
+          실측 집계값 24개. PASS 집단 대비 편차(z-score)가 큰 순으로 정렬.
           DOE 설정값은 이 LOT에 들어간 레시피 설정이다.
         </p>
         <div className="form-check mb-3">

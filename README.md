@@ -8,7 +8,27 @@
 > 시뮬레이션 데이터이며, 실제 라인 데이터가 아니다.
 > 수치는 가상 데이터 기준이며, 실라인 적용 전에는 실제 데이터로 다시 검증해야 한다.
 
-## 검증 결과 (v13, 2026-11-10)
+## 검증 결과 (v14, 2026-11-15)
+
+| 항목 | 수치 |
+| --- | --- |
+| 원인추정 (추정 가능 LOT 기준) | 376/377 (99.7%) — 순위 153/153, 기여도 223/224 |
+| 예측 OOF R² (평균, 22개 항목) | 0.553 (Fe/Cu 제외 0.513) |
+| 예측 테스트셋 R² (400건) | 0.529 (Fe/Cu 제외 0.484) |
+| 경고 정확도 (OOF / 테스트) | 0.816 / 0.838 (조합 (2)) |
+| 경고 재현율 (OOF / 테스트) | 0.605 / 0.683 (조합 (2)) |
+| 경고 정밀도 (OOF / 테스트) | 0.547 / 0.589 (조합 (2)) |
+| RAG 재평가 (2026-11-13) | 검색 8/8 · 답 키워드 8/8 · 문서 밖 거절 2/2 |
+
+- 원인추정은 불량 확정 뒤(사후), 예측은 랩 결과 전(사전).
+- 불량 유형은 품질 쪽 판정(실측 규격 위반), 원인추정은 공정 쪽 판정.
+- 원인을 못 찾으면 UNKNOWN(화면 '미특정')으로 분리한다.
+- LOT 2,000건 (PASS 1,589 / FAIL 411), 학습 1,600건 / 테스트 400건.
+- v14 데이터 모델: 존별 채널 5개(온도·습도·산소·이송속도·압력), LOT 단위 랩값은 새 `lot_lab` 테이블(LOT당 1행), 편석 근거 `mix_li_std`(혼합품 5회 샘플링 Li/메탈비 산포), 압력 특징 `atm_min`(유지존 최저 압력, 10 mmH2O 밑이면 수분 노출 후보에 +10 임계 보너스). 상세는 `V14_DATA_MODEL_REDESIGN.md` 참조.
+- **서빙은 v14.0이다 (2026-11-15 교체).** FastAPI 기본 DB는 `mes_quality_v14`, 서빙 모델은 `backend/predict_models.pkl`(내용 v14.0)이다. v13은 `backend/model_versions/v13.0/`(파일 7종)과 `mes_quality` DB에 보존돼 있다. 교체·롤백 방법은 아래 '서빙 버전 교체·롤백' 참조.
+- 경고 규칙은 조합 (2) 적용 (2026-11-15): LOT 경고 집계에서 warn 제외, alert만 셈. d50 마진 규칙(예측 d50이 3.5~4.0 밖이면 경고) 유지. 조합 (1)(warn+alert)은 정확도 OOF 0.663으로 "경고 없음" 기준 0.794보다 낮아 기각. 조합 (2)로 헛경고 OOF 462건→165건, 거짓 경고율 0.130. 상세는 `warning_accuracy_sweep_v14.md` 참조.
+
+### 이전 버전 (v13, 2026-11-10)
 
 | 항목 | 수치 |
 | --- | --- |
@@ -19,9 +39,6 @@
 | 경고 재현율 / 정밀도 (OOF) | 0.371 / 0.824 |
 | RAG 재평가 (2026-11-13) | 검색 8/8 · 답 키워드 8/8 · 문서 밖 거절 2/2 |
 
-- 원인추정은 불량 확정 뒤(사후), 예측은 랩 결과 전(사전).
-- 불량 유형은 품질 쪽 판정(실측 규격 위반), 원인추정은 공정 쪽 판정.
-- 원인을 못 찾으면 UNKNOWN(화면 '미특정')으로 분리한다.
 - LOT 2,000건 (PASS 1,748 / FAIL 252), 학습 1,600건 / 테스트 400건.
 
 ## 아키텍처
@@ -72,13 +89,58 @@ ollama pull exaone3.5:2.4b && ollama pull bge-m3
 | operator | op1234 | OPERATOR |
 | viewer | view1234 | VIEWER |
 
+자세한 실행·검증 방법은 `RUN_ON_PC.md` 참조.
+
 ## 예측 모델 다시 학습하기
 
-모델 파일(`backend/predict_models.pkl`)은 저장소에 포함하지 않는다.
-아래 스크립트로 다시 만들 수 있다.
+모델 파일(`backend/predict_models.pkl`, v14.0, 약 40MB)은 이 공개 저장소에 들어 있지 않다
+(무겁고 다시 만들 수 있어 제외). 아래 스크립트로 직접 만든다.
 
 ```bash
 python ml/train_predict_full.py
+```
+
+v14 서빙 모델(v14.0, 특징 24개)은 환경변수로 버전을 골라 만든다.
+OOF·테스트·경고 지표를 먼저 만든 뒤 서빙 모델을 학습한다
+(`predict_metrics_v14.json`이 있어야 한다).
+
+```bash
+export MES_DB_PATH=mes_quality_v14.db MES_SPLIT_PATH=data_v14/test_split.csv
+export PREDICT_CONFIG=ml/selected_config_v14.json PREDICT_TAG=v14
+python ml/predict_oof.py
+python ml/evaluate_test.py
+python ml/warning_metrics.py
+MODEL_VERSION=v14.0 PREDICT_SPLIT_SEED=20261115 python ml/train_predict_full.py
+# → backend/predict_models_v14.pkl, backend/predict_meta_v14.json
+```
+
+## 서빙 버전 교체·롤백 (v14.0, 2026-11-15)
+
+서빙은 DB와 모델을 **함께** 바꾼다. 한쪽만 바꾸는 반쪽 교체는 안 된다
+(v14 코드는 `lot_lab` 테이블을 필수로 읽어서 v13 DB에서는 원인추정이 실패하고,
+v14 DB에 v13 모델을 물리면 특징 26개/24개가 안 맞는다).
+
+- **DB**: FastAPI 기본값은 `MES_DB_NAME=mes_quality_v14` (`backend/db.py`).
+  `MES_DB_NAME` 환경변수로 바꿀 수 있다.
+- **모델**: 서빙 파일명은 고정 7종(`predict_models.pkl`, `predict_meta.json`,
+  `predict_metrics_v13.json`, `test_metrics_v13.json`,
+  `predictions_oof_v13.csv`, `predictions_test_v13.csv`,
+  `warning_metrics_v13.json`)이고, 내용은 현재 버전(v14.0)이다.
+  `_v13`이라는 이름은 옛 관례가 남은 것으로, **버전은 파일명이 아니라
+  `predict_meta.json`의 `model_version`으로 본다.**
+  버전별 원본은 `backend/predict_models_v14.pkl`·`backend/predict_meta_v14.json` 등
+  `_v14` 접미사 파일, 백업은 `backend/model_versions/v14.0/`에 있다.
+- **VM 복구**: `scripts/vm-recover.sh`가 `mes_quality`(v13, 롤백용)와
+  `mes_quality_v14`(현행)를 덤프(`mes_quality_v12.sql`·`mes_quality_v14.sql`)에서
+  함께 복원한다.
+
+롤백 (v13.0으로 되돌리기):
+
+```bash
+# 1. 모델 파일 7종을 백업에서 복원 (또는 API: POST /api/model/rollback {"version": "v13.0"})
+cp backend/model_versions/v13.0/* backend/
+# 2. DB를 v13으로 (환경변수로 기동 — 코드는 그대로 둔다)
+MES_DB_NAME=mes_quality python -m uvicorn backend.app:app --port 8000
 ```
 
 ## 보안 주의 (개발용 기본값)
@@ -96,6 +158,26 @@ python ml/train_predict_full.py
 - `auth-service/` — Spring Boot 인증 서버 (JWT, 역할, 감사 로그)
 - `ml/` — 예측 모델 학습·평가·하이퍼파라미터 탐색
 - `data/` — 가상 MES 데이터 생성기, RAG 문서·인덱스
-- `data_v13/`, `validation_seed2/` — 검증용 데이터 (정답키는 제외됨)
+- `data_v13/`, `data_v14/`, `validation_seed2/` — 검증용 데이터 (정답키 포함 — 어떤 API로도 노출하지 않음)
 - `scripts/` — RAG 인덱스 구축·평가, 스모크 테스트, VM 복구
 - `screenshots/` — 화면 캡처 스크립트
+
+## 이 저장소 (Private, 작업용)
+
+이 저장소는 작업용 비공개 저장소다. 공개 스냅샷은
+[mes-quality-analysis](https://github.com/bsoh1424-hub/mes-quality-analysis)
+(2026-11-13 생성, 정리본 단일 커밋)에 있다.
+
+공개 스냅샷에 없는 이 저장소 전용 내용:
+
+- **정답키** (원인추정 검증용, 오프라인 대조만 — 어떤 API로도 노출 금지):
+  `data_v13/answer_key_v13.csv`, `validation_seed2/answer_key_v8.csv`
+- **예측 모델 바이너리**: `backend/predict_models.pkl` (v13.0, 40MB, 재생성 가능), `backend/predict_models_v14.pkl` (v14.0, 40MB)
+- **인증 DB 덤프**: `mes_auth_v11.sql` (시드 계정 bcrypt 해시 포함 — 공개 금지)
+- **VM 복구**: `scripts/vm-recover.sh` (MariaDB·Ollama 재설치, 덤프 복원)
+- **포트폴리오 빌더**: `portfolio/build_pptx_*.py` (지원용 PPT 생성 스크립트)
+- **평가 로그**: `eval_rag_20261113*.log`, `q7_analysis.md`, `warning_threshold_sweep.md`
+
+상세 설계·연대기는 `ARCHITECTURE.md`, v13 설계·빌드 결과는 `V13_DESIGN.md`,
+v14 데이터 모델 재설계는 `V14_DATA_MODEL_REDESIGN.md`,
+RAG 설계는 `RAG_DESIGN.md` 참조.

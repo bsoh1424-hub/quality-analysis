@@ -16,9 +16,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-CHANNELS = ["furnace_temp", "o2_conc", "line_speed", "ambient_temp",
-            "ambient_humidity", "li_ratio", "feed_rate", "mixer_load",
-            "na_ppm", "fe_ppb", "cu_ppb"]
+# v14 (2026-11-15): 존별 채널 5개로 축소. Li 투입비·공급속도·Na·Fe·Cu·
+# mixer_load는 존별이 아니라 LOT 단위 값이라 lot_lab 테이블로 이동했고,
+# ambient_temp 채널은 소성 온도 계산용 중간값이라 저장하지 않는다.
+# pressure는 신규 채널 (유지존 15~22존만 측정, 10~20 mmH2O 유지).
+CHANNELS = ["furnace_temp", "o2_conc", "line_speed", "ambient_humidity", "pressure"]
 SET_COLS = ["set_temp_offset", "set_o2", "set_speed_factor", "set_feed_rate",
             "set_jm_pressure", "set_jm_feed", "set_jm_bed", "set_jm_rpm",
             "set_jm_airflow", "set_jm_time"]
@@ -68,6 +70,7 @@ DROP TABLE IF EXISTS equipment_events;
 DROP TABLE IF EXISTS quality_specs;
 DROP TABLE IF EXISTS quality_results;
 DROP TABLE IF EXISTS lot_doe_settings;
+DROP TABLE IF EXISTS lot_lab;
 DROP TABLE IF EXISTS process_params;
 DROP TABLE IF EXISTS lots;
 
@@ -104,6 +107,19 @@ CREATE TABLE lot_doe_settings (
     jm_rpm       FLOAT,
     jm_airflow   FLOAT,
     jm_time      FLOAT
+);
+
+-- LOT 랩값 (v14 신규 — LIMS 실측값, LOT당 1행)
+-- 존별이 아니라 LOT 단위라 process_params가 아니라 별도 테이블이다.
+-- li_ratio: 혼합품 Li/메탈비 실측. na/fe/cu: ICP 단일값.
+-- mix_li_std: 혼합 종료·공급 직전 혼합품 5회 샘플링 Li/메탈비 표준편차 (편석 근거).
+CREATE TABLE lot_lab (
+    lot_id       VARCHAR PRIMARY KEY REFERENCES lots(lot_id),
+    li_ratio     FLOAT,   -- Li 투입비 실측 (LOT 단위)
+    na_ppm       FLOAT,   -- Na 농도 (ICP)
+    fe_ppb       FLOAT,   -- Fe 농도 (ICP)
+    cu_ppb       FLOAT,   -- Cu 농도 (ICP)
+    mix_li_std   FLOAT    -- 혼합품 Li/메탈비 산포 (5회 샘플링 표준편차)
 );
 
 -- 4.3 제품 분석 결과 (LOT당 1행 wide — 분석 항목이 컬럼)
@@ -170,6 +186,7 @@ DROP TABLE IF EXISTS equipment_events;
 DROP TABLE IF EXISTS quality_specs;
 DROP TABLE IF EXISTS quality_results;
 DROP TABLE IF EXISTS lot_doe_settings;
+DROP TABLE IF EXISTS lot_lab;
 DROP TABLE IF EXISTS process_params;
 DROP TABLE IF EXISTS lots;
 
@@ -205,6 +222,17 @@ CREATE TABLE lot_doe_settings (
     jm_airflow   DOUBLE,
     jm_time      DOUBLE,
     CONSTRAINT fk_doe_lot FOREIGN KEY (lot_id) REFERENCES lots(lot_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- LOT 랩값 (v14 신규 — LIMS 실측값, LOT당 1행)
+CREATE TABLE lot_lab (
+    lot_id       VARCHAR(20) PRIMARY KEY,
+    li_ratio     DOUBLE,
+    na_ppm       DOUBLE,
+    fe_ppb       DOUBLE,
+    cu_ppb       DOUBLE,
+    mix_li_std   DOUBLE,
+    CONSTRAINT fk_lab_lot FOREIGN KEY (lot_id) REFERENCES lots(lot_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 제품 분석 결과 (LOT당 1행 wide)

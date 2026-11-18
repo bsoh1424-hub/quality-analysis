@@ -317,7 +317,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 export const postPredict = (features: Record<string, number>) =>
   postJson<PredictCustomResponse>("/api/predict", { features });
 
-// LOT 자동 입력: Spring /api/lots/{id}/features → 그 LOT의 실측 집계 특징 26개.
+// LOT 자동 입력: Spring /api/lots/{id}/features → 그 LOT의 실측 집계 특징 24개.
 // (Spring이 FastAPI에 위임해 값을 가져온다.)
 // evidence: 특징별 LOT 값·PASS 평균·PASS 표준편차·z (|z| 내림차순).
 // sets: DOE 설정값 12개.

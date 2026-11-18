@@ -11,9 +11,12 @@
   간격(train−OOF)이 과적합의 크기다 (1장 교안: 훈련 ↑ 검증 ↓ = 과적합).
 - 출력: backend/predictions_oof_v13.csv (lot_id, test_item, predicted),
   backend/predict_metrics_v13.json (항목별 OOF R²/MAE/학습 R²/간격 + 평균).
+  v14는 PREDICT_TAG=v14 + MES_DB_PATH/MES_SPLIT_PATH로 실행하면
+  predictions_oof_v14.csv / predict_metrics_v14.json을 만든다.
 - 정답키는 쓰지 않는다. 실제 랩 값은 API가 DB에서 가져와 함께 보여준다.
 """
 import json
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -31,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
+    tag = os.environ.get("PREDICT_TAG", "v13")
     config = mp.selected_config()
     print(f"설정: {config}")
     train_ids, _test_ids = mp.load_split()
@@ -50,7 +54,7 @@ def main():
             rows.append({"lot_id": lot, "test_item": item,
                          "predicted": round(float(oof[i, j]), 4)})
     pd.DataFrame(rows).to_csv(
-        ROOT / "backend" / "predictions_oof_v13.csv", index=False)
+        ROOT / "backend" / f"predictions_oof_{tag}.csv", index=False)
 
     m = mp.item_metrics(y, oof)
     items = {}
@@ -70,7 +74,7 @@ def main():
                  f"max_leaf_nodes={config['max_leaf_nodes']}, "
                  f"min_samples_leaf={config['min_samples_leaf']}), "
                  "5-fold OOF (학습용 1,600건, StratifiedKFold)",
-        "inputs": "실측 집계값 26개 (cause.py FEATURES)",
+        "inputs": f"실측 집계값 {len(mp.FEATURE_KEYS)}개 (cause.py FEATURES)",
         "mean_r2": m["mean_r2"],
         "mean_r2_excl_fe_cu": m["mean_r2_excl_fe_cu"],
         "mean_train_r2": round(mean_train, 3),
@@ -79,15 +83,15 @@ def main():
                 "R²가 높아도 실력으로 세지 않음",
         "items": items,
     }
-    (ROOT / "backend" / "predict_metrics_v13.json").write_text(
+    (ROOT / "backend" / f"predict_metrics_{tag}.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"평균 OOF R² = {m['mean_r2']:.3f} "
           f"(Fe/Cu 제외 {m['mean_r2_excl_fe_cu']:.3f})")
     print(f"평균 학습 R² = {mean_train:.3f} "
           f"(Fe/Cu 제외 {mean_train_excl:.3f}), "
           f"평균 간격 = {mean_train - m['mean_r2']:.3f}")
-    print("저장 → backend/predictions_oof_v13.csv, "
-          "backend/predict_metrics_v13.json")
+    print(f"저장 → backend/predictions_oof_{tag}.csv, "
+          f"backend/predict_metrics_{tag}.json")
 
 
 if __name__ == "__main__":

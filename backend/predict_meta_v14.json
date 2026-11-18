@@ -1,0 +1,755 @@
+{
+  "model": "RandomForest 항목별 (n_estimators=200, leaf 63, leaf샘플 2), 전체 2,000 LOT 학습",
+  "model_version": "v14.0",
+  "inputs": "실측 집계값 24개 (cause.py FEATURES)",
+  "items": {
+    "pre_mill_d50_um": {
+      "r2": 0.827,
+      "mae": 0.049,
+      "train_r2": 0.904,
+      "gap": 0.077
+    },
+    "d50_um": {
+      "r2": 0.67,
+      "mae": 0.102,
+      "train_r2": 0.806,
+      "gap": 0.136
+    },
+    "fines_pct": {
+      "r2": 0.829,
+      "mae": 0.586,
+      "train_r2": 0.899,
+      "gap": 0.07
+    },
+    "bet_m2g": {
+      "r2": 0.704,
+      "mae": 0.023,
+      "train_r2": 0.825,
+      "gap": 0.121
+    },
+    "li2co3_ppm": {
+      "r2": 0.94,
+      "mae": 103.72,
+      "train_r2": 0.971,
+      "gap": 0.031
+    },
+    "lioh_ppm": {
+      "r2": 0.947,
+      "mae": 99.446,
+      "train_r2": 0.973,
+      "gap": 0.026
+    },
+    "moisture_ppm": {
+      "r2": 0.627,
+      "mae": 25.476,
+      "train_r2": 0.791,
+      "gap": 0.164
+    },
+    "xrd_a_axis": {
+      "r2": 0.841,
+      "mae": 0.0,
+      "train_r2": 0.913,
+      "gap": 0.072
+    },
+    "xrd_c_axis": {
+      "r2": 0.125,
+      "mae": 0.003,
+      "train_r2": 0.513,
+      "gap": 0.388
+    },
+    "xrd_i003_i104": {
+      "r2": 0.214,
+      "mae": 0.032,
+      "train_r2": 0.564,
+      "gap": 0.35
+    },
+    "li_ni_mixing_pct": {
+      "r2": 0.453,
+      "mae": 0.124,
+      "train_r2": 0.7,
+      "gap": 0.247
+    },
+    "grain_size_nm": {
+      "r2": 0.64,
+      "mae": 8.704,
+      "train_r2": 0.808,
+      "gap": 0.168
+    },
+    "eds_ni_pct": {
+      "r2": -0.033,
+      "mae": 0.2,
+      "train_r2": 0.441,
+      "gap": 0.474
+    },
+    "eds_co_pct": {
+      "r2": -0.009,
+      "mae": 0.154,
+      "train_r2": 0.438,
+      "gap": 0.447
+    },
+    "eds_mn_pct": {
+      "r2": -0.027,
+      "mae": 0.154,
+      "train_r2": 0.433,
+      "gap": 0.46
+    },
+    "eds_ni_std": {
+      "r2": 0.851,
+      "mae": 0.041,
+      "train_r2": 0.94,
+      "gap": 0.089
+    },
+    "sem_single_pct": {
+      "r2": 0.16,
+      "mae": 0.918,
+      "train_r2": 0.532,
+      "gap": 0.372
+    },
+    "fe_mag_ppb": {
+      "r2": 0.987,
+      "mae": 3.854,
+      "train_r2": 0.995,
+      "gap": 0.008
+    },
+    "cu_ppb": {
+      "r2": 0.925,
+      "mae": 2.385,
+      "train_r2": 0.985,
+      "gap": 0.06
+    },
+    "psd_span": {
+      "r2": 0.659,
+      "mae": 0.036,
+      "train_r2": 0.817,
+      "gap": 0.158
+    },
+    "discharge_capacity_mah_g": {
+      "r2": 0.506,
+      "mae": 1.002,
+      "train_r2": 0.723,
+      "gap": 0.217
+    },
+    "initial_efficiency_pct": {
+      "r2": 0.332,
+      "mae": 0.331,
+      "train_r2": 0.629,
+      "gap": 0.297
+    }
+  },
+  "mean_r2": 0.553,
+  "mean_r2_excl_fe_cu": 0.513,
+  "mean_train_r2": 0.755,
+  "mean_train_r2_excl_fe_cu": 0.731,
+  "note": "fe_mag_ppb·cu_ppb는 공정 채널과 같은 물질을 잰 값이라 R²가 높아도 실력으로 세지 않음",
+  "importances": {
+    "pre_mill_d50_um": [
+      {
+        "feature": "hold_t",
+        "importance": 0.6435
+      },
+      {
+        "feature": "hold_max",
+        "importance": 0.2438
+      },
+      {
+        "feature": "theta",
+        "importance": 0.0441
+      },
+      {
+        "feature": "log_theta",
+        "importance": 0.0178
+      },
+      {
+        "feature": "atm_min",
+        "importance": 0.0064
+      }
+    ],
+    "d50_um": [
+      {
+        "feature": "hold_t",
+        "importance": 0.2991
+      },
+      {
+        "feature": "jm_feed",
+        "importance": 0.1936
+      },
+      {
+        "feature": "jm_rpm",
+        "importance": 0.1894
+      },
+      {
+        "feature": "hold_max",
+        "importance": 0.1132
+      },
+      {
+        "feature": "ramp_slope",
+        "importance": 0.0377
+      }
+    ],
+    "fines_pct": [
+      {
+        "feature": "jm_rpm",
+        "importance": 0.2986
+      },
+      {
+        "feature": "jm_time",
+        "importance": 0.2784
+      },
+      {
+        "feature": "jm_feed",
+        "importance": 0.2062
+      },
+      {
+        "feature": "jm_pressure",
+        "importance": 0.1632
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0055
+      }
+    ],
+    "bet_m2g": [
+      {
+        "feature": "jm_rpm",
+        "importance": 0.285
+      },
+      {
+        "feature": "jm_time",
+        "importance": 0.2464
+      },
+      {
+        "feature": "jm_feed",
+        "importance": 0.2085
+      },
+      {
+        "feature": "jm_pressure",
+        "importance": 0.1498
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0111
+      }
+    ],
+    "li2co3_ppm": [
+      {
+        "feature": "li_mean",
+        "importance": 0.8979
+      },
+      {
+        "feature": "hold_t",
+        "importance": 0.0288
+      },
+      {
+        "feature": "doe_li",
+        "importance": 0.0192
+      },
+      {
+        "feature": "hold_max",
+        "importance": 0.0179
+      },
+      {
+        "feature": "ramp_slope",
+        "importance": 0.0117
+      }
+    ],
+    "lioh_ppm": [
+      {
+        "feature": "li_mean",
+        "importance": 0.874
+      },
+      {
+        "feature": "doe_li",
+        "importance": 0.0463
+      },
+      {
+        "feature": "hold_t",
+        "importance": 0.0324
+      },
+      {
+        "feature": "hold_max",
+        "importance": 0.0164
+      },
+      {
+        "feature": "ramp_slope",
+        "importance": 0.0065
+      }
+    ],
+    "moisture_ppm": [
+      {
+        "feature": "hum_max",
+        "importance": 0.8325
+      },
+      {
+        "feature": "hum_exposure",
+        "importance": 0.0184
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0145
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0139
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0133
+      }
+    ],
+    "xrd_a_axis": [
+      {
+        "feature": "li_mean",
+        "importance": 0.9302
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0197
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0049
+      },
+      {
+        "feature": "doe_li",
+        "importance": 0.0045
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.0045
+      }
+    ],
+    "xrd_c_axis": [
+      {
+        "feature": "li_mean",
+        "importance": 0.3857
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0659
+      },
+      {
+        "feature": "mix_li_std",
+        "importance": 0.0529
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0506
+      },
+      {
+        "feature": "atm_min",
+        "importance": 0.0498
+      }
+    ],
+    "xrd_i003_i104": [
+      {
+        "feature": "o2_mean",
+        "importance": 0.4102
+      },
+      {
+        "feature": "hold_t",
+        "importance": 0.0568
+      },
+      {
+        "feature": "cu_mean",
+        "importance": 0.0514
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0464
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.0442
+      }
+    ],
+    "li_ni_mixing_pct": [
+      {
+        "feature": "o2_mean",
+        "importance": 0.5876
+      },
+      {
+        "feature": "hold_t",
+        "importance": 0.0823
+      },
+      {
+        "feature": "hold_max",
+        "importance": 0.0312
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.0301
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0288
+      }
+    ],
+    "grain_size_nm": [
+      {
+        "feature": "hold_t",
+        "importance": 0.7625
+      },
+      {
+        "feature": "hold_max",
+        "importance": 0.0857
+      },
+      {
+        "feature": "theta",
+        "importance": 0.0192
+      },
+      {
+        "feature": "log_theta",
+        "importance": 0.0148
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0138
+      }
+    ],
+    "eds_ni_pct": [
+      {
+        "feature": "mix_li_std",
+        "importance": 0.121
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0865
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0806
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0663
+      },
+      {
+        "feature": "atm_min",
+        "importance": 0.0651
+      }
+    ],
+    "eds_co_pct": [
+      {
+        "feature": "mix_li_std",
+        "importance": 0.098
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0858
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0831
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.0809
+      },
+      {
+        "feature": "cu_mean",
+        "importance": 0.0768
+      }
+    ],
+    "eds_mn_pct": [
+      {
+        "feature": "mix_li_std",
+        "importance": 0.0921
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0823
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.0709
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0679
+      },
+      {
+        "feature": "residence_time",
+        "importance": 0.0668
+      }
+    ],
+    "eds_ni_std": [
+      {
+        "feature": "mix_li_std",
+        "importance": 0.966
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.0036
+      },
+      {
+        "feature": "cu_mean",
+        "importance": 0.003
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0028
+      },
+      {
+        "feature": "atm_min",
+        "importance": 0.0027
+      }
+    ],
+    "sem_single_pct": [
+      {
+        "feature": "hold_speed",
+        "importance": 0.2089
+      },
+      {
+        "feature": "residence_time",
+        "importance": 0.1978
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0592
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0591
+      },
+      {
+        "feature": "mix_li_std",
+        "importance": 0.0564
+      }
+    ],
+    "fe_mag_ppb": [
+      {
+        "feature": "fe_mean",
+        "importance": 0.9959
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.0007
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0004
+      },
+      {
+        "feature": "residence_time",
+        "importance": 0.0003
+      },
+      {
+        "feature": "hum_exposure",
+        "importance": 0.0003
+      }
+    ],
+    "cu_ppb": [
+      {
+        "feature": "cu_mean",
+        "importance": 0.9774
+      },
+      {
+        "feature": "hum_max",
+        "importance": 0.0035
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0023
+      },
+      {
+        "feature": "hum_exposure",
+        "importance": 0.002
+      },
+      {
+        "feature": "li_mean",
+        "importance": 0.0018
+      }
+    ],
+    "psd_span": [
+      {
+        "feature": "mix_li_std",
+        "importance": 0.5115
+      },
+      {
+        "feature": "na_mean",
+        "importance": 0.352
+      },
+      {
+        "feature": "jm_feed",
+        "importance": 0.0162
+      },
+      {
+        "feature": "jm_rpm",
+        "importance": 0.0127
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0124
+      }
+    ],
+    "discharge_capacity_mah_g": [
+      {
+        "feature": "li_mean",
+        "importance": 0.6378
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0659
+      },
+      {
+        "feature": "hold_max",
+        "importance": 0.0446
+      },
+      {
+        "feature": "hold_t",
+        "importance": 0.0343
+      },
+      {
+        "feature": "ramp_slope",
+        "importance": 0.0267
+      }
+    ],
+    "initial_efficiency_pct": [
+      {
+        "feature": "li_mean",
+        "importance": 0.5805
+      },
+      {
+        "feature": "o2_mean",
+        "importance": 0.0471
+      },
+      {
+        "feature": "ramp_slope",
+        "importance": 0.041
+      },
+      {
+        "feature": "hold_t",
+        "importance": 0.0345
+      },
+      {
+        "feature": "fe_mean",
+        "importance": 0.0323
+      }
+    ]
+  },
+  "importances_mean_top5": [
+    {
+      "feature": "li_mean",
+      "importance": 0.2162
+    },
+    {
+      "feature": "hold_t",
+      "importance": 0.0979
+    },
+    {
+      "feature": "mix_li_std",
+      "importance": 0.0938
+    },
+    {
+      "feature": "o2_mean",
+      "importance": 0.0708
+    },
+    {
+      "feature": "fe_mean",
+      "importance": 0.0675
+    }
+  ],
+  "feature_ranges": {
+    "doe_li": {
+      "min": 1.03,
+      "max": 1.07
+    },
+    "li_mean": {
+      "min": 1.021590467152324,
+      "max": 1.0799977984905302
+    },
+    "hum_exposure": {
+      "min": 43.0022080350284,
+      "max": 99.88475286238472
+    },
+    "hum_max": {
+      "min": 43.28271090225984,
+      "max": 99.98395601725927
+    },
+    "jm_pressure": {
+      "min": 6.8,
+      "max": 8.2
+    },
+    "jm_feed": {
+      "min": 0.9,
+      "max": 1.5
+    },
+    "jm_bed": {
+      "min": 18.0,
+      "max": 32.0
+    },
+    "jm_rpm": {
+      "min": 3000.0,
+      "max": 4200.0
+    },
+    "jm_airflow": {
+      "min": 8.5,
+      "max": 11.5
+    },
+    "jm_time": {
+      "min": 35.0,
+      "max": 55.0
+    },
+    "hold_t": {
+      "min": 857.4289550138024,
+      "max": 913.7807458159593
+    },
+    "na_mean": {
+      "min": 72.8973933040554,
+      "max": 1136.5030503514922
+    },
+    "o2_mean": {
+      "min": 47.88345566231645,
+      "max": 90.10195912686927
+    },
+    "hold_max": {
+      "min": 860.9261039960244,
+      "max": 915.4551444696436
+    },
+    "hold_speed": {
+      "min": 0.9197886974274051,
+      "max": 1.465037632332964
+    },
+    "fe_mean": {
+      "min": -9.937797532132038,
+      "max": 748.2357409536285
+    },
+    "cu_mean": {
+      "min": 5.0,
+      "max": 726.5001600433907
+    },
+    "mix_li_std": {
+      "min": 0.0001777665880533,
+      "max": 0.0187803241246173
+    },
+    "atm_min": {
+      "min": 5.915614397287699,
+      "max": 15.671092533123105
+    },
+    "ramp_slope": {
+      "min": 30.026223235685052,
+      "max": 33.76108370803795
+    },
+    "theta": {
+      "min": 1.039397955466178e-24,
+      "max": 1.0979705343737348e-23
+    },
+    "log_theta": {
+      "min": -55.22340057529956,
+      "max": -52.865993631860995
+    },
+    "trip_flag": {
+      "min": 0.0,
+      "max": 0.0
+    },
+    "residence_time": {
+      "min": 67.94341874755361,
+      "max": 103.86764372414969
+    }
+  },
+  "split": {
+    "train": 1600,
+    "test": 400,
+    "seed": 20261115
+  }
+}

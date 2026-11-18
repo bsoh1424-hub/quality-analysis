@@ -1,5 +1,14 @@
 # MES 기반 불량 원인 분석 시스템 — 아키텍처
 
+> **현재 상태 (2026-11-13, v13)** — 이 문서는 2026-10-16~11-11 연대기 로그다.
+> 아래 §1~§38의 숫자는 당시 기록이라 최신값과 다를 수 있다. 최신값은 여기:
+> LOT 2,000건 (PASS 1,748 / FAIL 252), 원인추정 197/197 (추정 가능 LOT 기준,
+> UNKNOWN 55건, 커버리지 78.2%), 예측 OOF R² 0.410 · 테스트 R² 0.390,
+> 경고 정확도 OOF 0.911 / 테스트 0.885, pytest 68/68,
+> RAG 문서 5개·청크 164개, 재평가 v3 검색 8/8·키워드 8/8·거절 2/2,
+> 채팅 타임아웃 600초. 아키텍처: Next.js 16 + FastAPI + Spring Boot 4 + MariaDB.
+> 데이터는 가상(시뮬레이션)이며 실라인 데이터가 아니다. 상세는 §39 참조.
+
 > 작성일: 2026-10-16
 > 목적: 공정 종료 후 불량이 확정된 LOT에 대해, 그 LOT이 생산되던 당시 구간의
 > 설비 MES 데이터를 확보해 설비 이상이 있었는지를 사후 감지하는 시스템.
@@ -34,16 +43,16 @@
 ┌─────────────┐     ┌──────────────┐     ┌──────────────┐
 │ 데이터 소스   │────▶│ 적재 (DB)    │────▶│ 전처리        │
 │ - 가상 MES   │     │ - lots       │     │ - 결측/이상치 │
-│ - 공개 데이터 │     │ - params     │     │ - 시간 정렬   │
-│  (SECOM 등)  │     │ - quality    │     │ - LOT 매칭    │
+│  (2,000 LOT) │     │ - params     │     │ - 시간 정렬   │
+│  생성기      │     │ - quality    │     │ - LOT 매칭    │
 └─────────────┘     └──────────────┘     └──────┬───────┘
                                                │
                                                ▼
 ┌─────────────┐     ┌──────────────┐     ┌──────────────┐
-│ React 대시보드│◀────│ API 서버     │◀────│ ML 파이프라인 │
-│ - 중요도 차트 │     │ - REST API   │     │ - EDA        │
-│ - LOT 상세   │     │              │     │ - 특징 중요도 │
-│ - 알람       │     │              │     │ - 불량 분류   │
+│ Next.js 16   │◀────│ API 서버     │◀────│ ML 파이프라인 │
+│  대시보드    │     │ - FastAPI    │     │ - EDA        │
+│ - LOT 상세   │     │ - Spring 4   │     │ - 특징 중요도 │
+│ - 원인추정   │     │  (인증)      │     │ - 불량 분류   │
 └─────────────┘     └──────────────┘     └──────────────┘
 ```
 
@@ -51,12 +60,12 @@
 
 | 계층 | 역할 | 기술 |
 |---|---|---|
-| 데이터 소스 | 학습용 데이터 확보 | Python 생성기, SECOM / AI4I 2020 |
+| 데이터 소스 | 학습용 데이터 확보 | Python 생성기 (가상 MES 2,000 LOT) |
 | 적재 | LOT 단위 저장 | MariaDB (2026-10-23 결정) |
 | 전처리 | 분석 가능한 형태로 다듬기 | Python pandas, SQL |
 | ML | 영향 변수 학습 | scikit-learn |
-| API | 데이터/결과 제공 | Spring Boot 또는 FastAPI |
-| 대시보드 | 엔지니어용 화면 | React + Recharts |
+| API | 데이터/결과 제공 | FastAPI (분석) + Spring Boot 4 (인증·권한) |
+| 대시보드 | 엔지니어용 화면 | Next.js 16 (App Router, TypeScript) |
 
 ## 4. DB 스키마
 
@@ -95,10 +104,10 @@ LOT당 1행이다 (2026-11-05 long → wide 전환). 한 행의 정체는 "어�
 | 컬럼 | 타입 | 설명 |
 |---|---|---|
 | lot_id | VARCHAR PK/FK | lots 참조 |
-| 항목 컬럼 20개 | FLOAT | pre_mill_d50_um, d50_um, fines_pct, bet_m2g, ex_li_ppm, xrd_a_axis, xrd_c_axis, xrd_i003_i104, li_ni_mixing_pct, grain_size_nm, eds_ni_pct, eds_co_pct, eds_mn_pct, eds_ni_std, sem_single_pct, fe_mag_ppb, cu_ppb, psd_span, discharge_capacity_mah_g, initial_efficiency_pct |
+| 항목 컬럼 22개 | FLOAT | pre_mill_d50_um, d50_um, fines_pct, bet_m2g, li2co3_ppm, lioh_ppm, moisture_ppm, xrd_a_axis, xrd_c_axis, xrd_i003_i104, li_ni_mixing_pct, grain_size_nm, eds_ni_pct, eds_co_pct, eds_mn_pct, eds_ni_std, sem_single_pct, fe_mag_ppb, cu_ppb, psd_span, discharge_capacity_mah_g, initial_efficiency_pct |
 
-규격(spec)은 항목마다 고정값이라 `quality_specs` 테이블(20행, test_item PK,
-spec_min, spec_max)로 분리했다. 판정시각(judged_at)은 종료시각 + 리드타임
+규격(spec)은 항목마다 고정값이라 `quality_specs` 테이블(22행, test_item PK,
+spec_min, spec_max, warn_min, warn_max)로 분리했다. 판정시각(judged_at)은 종료시각 + 리드타임
 (24h, 셀 평가 항목 +30h) 규칙으로 유도되고 어떤 리더도 쓰지 않아서 컬럼으로
 두지 않는다.
 
@@ -154,10 +163,15 @@ spec_min, spec_max)로 분리했다. 판정시각(judged_at)은 종료시각 + �
 |---|---|---|
 | GET | /api/lots?result=FAIL | LOT 목록 (불량 필터) |
 | GET | /api/lots/{lot_id} | LOT 상세 + 공정 파라미터 시계열 |
-| GET | /api/analysis/feature-importance | 변수 중요도 순위 |
-| GET | /api/analysis/lot/{lot_id}/suspects | 해당 LOT의 의심 변수 TOP N |
+| GET | /api/analysis/feature-importance | 변수 중요도 순위 (미구현 — 설계 예시) |
+| GET | /api/analysis/lot/{lot_id}/suspects | 해당 LOT의 의심 변수 TOP N (미구현 — 설계 예시) |
 | GET | /api/lots/{lot_id}/anomaly | 해당 LOT 생산 구간의 이상 탐지 결과 |
-| GET | /api/signatures | 등록된 이상 패턴 라이브러리 |
+| GET | /api/signatures | 등록된 이상 패턴 라이브러리 (미구현 — 설계 예시) |
+
+위 표는 설계 당시 예시이며, `/api/analysis/feature-importance`,
+`/api/analysis/lot/{id}/suspects`, `/api/signatures`는 구현되지 않았다.
+실제 API는 `/cause`·`/predict`·`/spc`·`/unestimated`·`/model` 등 수십 개
+(`backend/app.py` 참조).
 
 ## 9. React 대시보드 화면
 
@@ -1205,20 +1219,21 @@ App
   텍스트 118,838자, 전체 토큰 약 8만 (exaone 컨텍스트 3만 2천을
   넘어 통째로 못 넣어 RAG가 맞음).
 - 청킹: h2/h3 소제목 단위. 너무 짧은 청크(< 80자)는 앞 청크에 합치고,
-  너무 긴 청크(> 1500자)는 문단 단위로 나눈다. 실측 **청크 163개**
-  (NCM-2 18·NCM-4 22·upload-2 23·지식 공간 41·지식 공간 2탄 59),
+  너무 긴 청크(> 1500자)는 문단 단위로 나눈다. 실측 **청크 164개**
+  (NCM-2 18·NCM-4 23·upload-2 23·지식 공간 41·지식 공간 2탄 59),
   청크당 평균 729자, 최소 105자, 최대 1542자.
+  (2026-11-13 결정 구조 요약 청크 추가로 163→164개로 재구축.)
 - 임베딩·생성: Ollama `bge-m3`(1.2GB, 566.7M, 1024차원, ctx 8192,
   embedding 전용) + `exaone3.5:2.4b`(1.6GB, 2.7B, Q4_K_M, ctx 32768,
   completion). 검색은 numpy 코사인 유사도, top-k=3. 인덱스는
-  `data/rag_index.json`(2,008,447 bytes, 벡터 정규화됨 — 내적=코사인
+  `data/rag_index.json`(2,019,614 bytes, 벡터 정규화됨 — 내적=코사인
   유사도, git 커밋이라 PC는 git pull로 받음). 재구축은 CLI
   `scripts/build_rag_index.py`로만 한다 (API 재인덱스 없음).
 - 백엔드 (`backend/rag.py`): 인덱스 지연 로딩 캐시 (mtime 바뀌면 다시
   읽음 — 재구축 뒤 FastAPI 재시작 불필요), `search()`(상위 3개+점수),
   `ask()`(시스템: NCM 양극재 전문가 / 문서만 근거, 없으면 "확인할 수
   없습니다", [문서 > 항목] 출처 표시 / temperature 0.2, stream false,
-  타임아웃 180초). Ollama 호출은 HTTP REST (`/api/embeddings`,
+  타임아웃 600초 (채팅; 임베딩 기본값 180초)). Ollama 호출은 HTTP REST (`/api/embeddings`,
   `/api/chat`), `ollama` 파이썬 패키지 없음. `OLLAMA_BASE_URL` 환경변수
   (기본 http://127.0.0.1:11434). 인덱스 없음·Ollama 연결 실패 시 503.
 - 엔드포인트 (`backend/app.py`): `GET /api/rag/documents`(Ollama 호출
@@ -1241,6 +1256,10 @@ App
   청크를 그대로 옮기지 않고 빗나가는 경우가 있다. 가장 큰 실패는 [7]
   NCM811 결정 구조 (검색이 결정 구조 문서를 못 잡아 답이 단결정 성장
   얘기로 빗나감). 자세한 문항별 결과는 `RAG_DESIGN.md` §8.
+  (2026-11-13 재평가 v3: 문항 개정 + 결정 구조 요약 청크 추가 후
+  **검색 8/8·답 키워드 8/8·문서 밖 거절 2/2 전부 만점** — 위 6/8·4/8
+  평가는 2026-11-11 6개 문서 버전 기준이라 이제 낡은 수치다.
+  자세한 내용은 `RAG_DESIGN.md` §8 재평가 v3 절 참조.)
 - Ollama 설치 함정 (VM, `RAG_DESIGN.md` §9에 상세): (1) 설치 스크립트가
   `zstd`를 요구한다 — 먼저 깔 것. (2) 설치 스크립트를 중간에 죽이면
   `llama-server` 바이너리가 빠져서 /api/embeddings·/api/chat이 500이
@@ -1303,7 +1322,7 @@ App
   "이차전지 지식 공간 2탄" (`~/workspace/user/files/2.html` →
   `data/rag_docs/battery-knowledge-space-2.html`, 청크 59개).
   음극재·전해질·분리막·제조 공정·셀 평가/안전·차세대/재활용/시장.
-  인덱스 재구축으로 문서 5개·청크 163개 (2,008,447 bytes).
+  인덱스 재구축으로 문서 5개·청크 164개 (2,019,614 bytes).
   최종 파일명으로 인덱스를 다시 만들어 새 문서 id를
   'battery-knowledge-space-2'로 바로잡았다 (메인 채팅이 먼저
   `battery-general-knowledge-space.html`로 복사해 인덱스를 만든
@@ -1313,3 +1332,96 @@ App
   기존 질문(양이온 혼합)은 기존 문서에서 그대로 나옴.
   전체 평가는 새 주제를 다루는 문항을 추가해서 다시 돌려야 한다.
 - 문서: `RAG_DESIGN.md`(설계·평가·Ollama 운영), `ARCHITECTURE.md` §38.
+
+## 39. v13 이후 (2026-11-13)
+
+이 절 이후의 내용은 v13 완료 뒤 변경 사항이다. §1~§38은 연대기 기록이라
+당시 숫자를 그대로 두며, 최신값은 이 절과 문서 맨 위 "현재 상태" 박스를 본다.
+
+### 39.1 RAG 재평가 v3 — 전부 만점 (2026-11-13)
+
+- 문항 개정 (`scripts/eval_rag.py`): Q4·Q5 교체, Q6 키워드 1.03→1.02,
+  Q8 기대 문서 변경, Q2 기대 문서 복수 허용.
+- Q7 수정: 결정 구조 문서(NCM-4.html) 맨 앞에 "NCM811의 결정 구조 한 줄
+  요약" 섹션 추가 후 인덱스 재구축 (청크 163→164개, NCM-4 22→23개).
+- 결과 (`eval_rag_20261113_v3.log`, 전체 약 14분):
+  **검색 8/8 · 답 키워드 8/8 · 문서 밖 거절 2/2 전부 만점.**
+  단, Q8 키워드 '850'은 답 방향 편차로 실행마다 흔들릴 수 있다.
+  Q7 원인 분석은 `q7_analysis.md`, 설계·평가 상세는 `RAG_DESIGN.md` §8 참조.
+
+### 39.2 경고 스윕 분석 — 조합 (1) 적용 여부 미결정 (2026-11-13)
+
+- `warning_threshold_sweep.md`: R²<0.2 제외 규칙이 양이온 혼합 경고를
+  막고 있었음. 추천 조합 (1) = z=3.0 유지 + R² 제외 임계값 0.05 + d50 마진
+  규칙 → OOF 재현율 0.594 / 정밀도 0.511 (기준선 0.371 / 0.824).
+- **적용 여부 미결정** — 아직 서빙 로직에 반영하지 않았다.
+
+### 39.3 공개 저장소 생성 (2026-11-13)
+
+- MES 공개 저장소: https://github.com/bsoh1424-hub/mes-quality-analysis
+  (정리본 단일 커밋. 제외: 정답키 2개·예측 모델 pkl 2개·
+  mes_auth_v11.sql·portfolio/.)
+- 맛집 공개 저장소: https://github.com/bsoh1424-hub/matgipv1
+- 두 저장소 링크를 GitHub Pages 포트폴리오(MES 카드·맛집 카드) +
+  IT 포트폴리오 v2 18장 링크 장에 추가, GitHub Pages 배포·검증 완료.
+
+### 39.4 문서 업데이트 (2026-11-13)
+
+- 이 저장소 문서들을 v13 기준으로 업데이트: README.md 전면 재작성
+  (공개 저장소 v13 README 기반 + private 전용 절),
+  RAG_DESIGN.md (청크 164개·v3 재평가),
+  V13_DESIGN.md §20 "v13 이후" 추가,
+  RUN_ON_PC.md (없는 정답키 경로 수정),
+  q7_analysis.md (v3 최종 수치),
+  ml/ML_CROSSCHECK_RESULTS.md (없는 정답키 경로 수정),
+  ERD.html (품질 항목 22개·quality_specs 22행 + warn 열),
+  SLICE1_DESIGN.md·VALIDATION_SEED2.md (헤더 참조 한 줄),
+  frontend/README.md (프로젝트용으로 교체),
+  auth-service/HELP.md 삭제 (Maven 참조, 실제 빌드는 Gradle).
+- 현행 유지: warning_threshold_sweep.md (조합 (1) 결정 대기 중),
+  ml/pilot_v10/REPORT.md, frontend/AGENTS.md (자동 생성 파일).
+
+## 40. v14 — 데이터 모델 재설계·원인추정·예측 재학습 (2026-11-15)
+
+- 배경: 사용자 지적(실제 NCM 소성 공정 기준) — 가상 데이터의 존별 채널 중
+  Li 투입비·공급속도·Na·Fe·Cu는 실제로 LOT 단위 값. 생성기가 LOT당 기준값에
+  작은 노이즈를 뿌려 존별 차이를 흉내 낸 것뿐이었다. 설계는
+  `V14_DATA_MODEL_REDESIGN.md` 참조.
+- 데이터 모델: 존별 채널 5개(온도·습도·산소·이송속도·압력 신규)로 축소.
+  Li·공급속도·Na·Fe·Cu·mixer_load는 LOT 단위 값으로 이동.
+  LOT 랩값은 새 `lot_lab` 테이블(LOT당 1행: li_ratio·na_ppm·fe_ppb·cu_ppb·
+  mix_li_std). 이물분석 Na/Fe/Cu는 단일값, na_max/fe_max/cu_max 폐기.
+- 새 특징: `mix_li_std`(혼합 종료·공급 직전 혼합품 5회 샘플링 ICP Li/메탈비
+  산포, feed_std 대체 — EDS_RATIO_OFF 계수 `{"mix_li_std": 1}`),
+  `atm_min`(유지존 15~22존 최저 압력, 단위 mmH2O, 10 밑이면 외기 유입).
+  특징 26개 → 24개.
+- `atm_min` 점수 방식 (사용자 결정, 2026-11-15): 임계 보너스 +10
+  (atm_min < 10 mmH2O일 때만 EXLI_HIGH의 MOISTURE_EXPOSURE에 +10).
+  연속 z-score(계수 -1)는 EXLI_HIGH 61/68(89.7%)로 떨어져 폐기.
+  대안 측정: +6 → 68/68, +4 → 66/68, 제외 → 64/68. +10은 +6보다 여유를 둔 값.
+  정상 LOT의 atm_min 최소값은 10.00이라 보너스는 진짜 압력 고장에만 터진다.
+- 생성기·스키마·적재: `data_v14/generate_mes_data_v14.py` 신규 (2,000 LOT,
+  seed 20261115, FAIL 411건 20.5%), `backend/gen_wide_schema.py` 채널 5개,
+  `backend/load_v14.py` 신규, `mes_quality_v14.db` 적재 완료.
+  MariaDB 검증: 별도 DB `mes_quality_v14`에 이관
+  (`backend/migrate_v14_sqlite_to_mariadb.py`, 7개 테이블 행 수·대조 값 일치,
+  원인추정 점수 SQLite와 동일). 이 VM의 MariaDB는 127.0.0.1에만 바인딩돼
+  있어 `MES_DB_HOST=127.0.0.1`로 접속했다.
+- 원인추정 검증 (`/tmp/v14_cause_validation_plus10.txt`): **전체 376/377
+  (99.7%)** — 순위 153/153 (CAPACITY_LOW 64/64, EXLI_HIGH 68/68,
+  XRD_CATION_MIXING 21/21), 기여도 223/224. 유일한 미스는 경계 LOT LOT-1269
+  (PSD_D50_HIGH, d50 4.22로 규격 4.2에 겨우 걸침).
+- 예측 재학습 (특징 24개, 설정은 v13 탐색 결과 200/63/2 재사용,
+  `ml/selected_config_v14.json`): OOF 평균 R² **0.553** (Fe/Cu 제외 0.513,
+  v13 0.410/0.356), 테스트 평균 R² **0.529** (제외 0.484, v13 0.390/0.333).
+  경고는 재현율 OOF 0.529 / 테스트 0.622로 올랐으나 정밀도 OOF 0.333 /
+  테스트 0.381로 떨어졌다 (거짓 경고율 OOF 0.274). R²이 올라 경고 참여 항목이
+  늘어난 것이 원인으로 보인다. 조합 (1) 적용 여부는 여전히 미결정.
+- 서빙 모델 v14.0: `backend/predict_models_v14.pkl` (40.7MB) +
+  `backend/predict_meta_v14.json` + `backend/model_versions/v14.0/` 보관.
+  특성 중요도 평균 상위: li_mean, hold_t, mix_li_std(3위), o2_mean, fe_mean.
+  **서빙은 아직 v13.0이다. v14.0 교체는 별도 결정이 필요하다.**
+- 예측 스크립트 버전 선택: `ml/model_pipeline.py`·예측 스크립트 4개가
+  환경변수(`MES_DB_PATH`·`MES_SPLIT_PATH`·`PREDICT_TAG`·`PREDICT_CONFIG`·
+  `MODEL_VERSION`·`PREDICT_SPLIT_SEED`)로 DB·분할·산출물 버전을 고른다.
+  기본값은 v13 그대로라 API 재학습 경로는 그대로다.

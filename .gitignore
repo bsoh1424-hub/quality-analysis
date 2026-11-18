@@ -58,11 +58,3 @@ mes_auth_v10.sql
 # 비밀·환경 설정
 .env
 .env.*
-
-# 공개 저장소 제외 — 정답키·모델 바이너리·인증 덤프·포트폴리오
-data_v13/answer_key_v13.csv
-validation_seed2/answer_key_v8.csv
-backend/predict_models.pkl
-backend/model_versions/*/predict_models.pkl
-mes_auth_v11.sql
-portfolio/

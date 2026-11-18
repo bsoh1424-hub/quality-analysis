@@ -1,0 +1,143 @@
+{
+  "model": "RandomForest 항목별 (n_estimators=200, max_leaf_nodes=63, min_samples_leaf=2), 5-fold OOF (학습용 1,600건, StratifiedKFold)",
+  "inputs": "실측 집계값 24개 (cause.py FEATURES)",
+  "mean_r2": 0.553,
+  "mean_r2_excl_fe_cu": 0.513,
+  "mean_train_r2": 0.755,
+  "mean_train_r2_excl_fe_cu": 0.731,
+  "note": "fe_mag_ppb·cu_ppb는 공정 채널과 같은 물질을 잰 값이라 R²가 높아도 실력으로 세지 않음",
+  "items": {
+    "pre_mill_d50_um": {
+      "r2": 0.827,
+      "mae": 0.049,
+      "train_r2": 0.904,
+      "gap": 0.077
+    },
+    "d50_um": {
+      "r2": 0.67,
+      "mae": 0.102,
+      "train_r2": 0.806,
+      "gap": 0.136
+    },
+    "fines_pct": {
+      "r2": 0.829,
+      "mae": 0.586,
+      "train_r2": 0.899,
+      "gap": 0.07
+    },
+    "bet_m2g": {
+      "r2": 0.704,
+      "mae": 0.023,
+      "train_r2": 0.825,
+      "gap": 0.121
+    },
+    "li2co3_ppm": {
+      "r2": 0.94,
+      "mae": 103.72,
+      "train_r2": 0.971,
+      "gap": 0.031
+    },
+    "lioh_ppm": {
+      "r2": 0.947,
+      "mae": 99.446,
+      "train_r2": 0.973,
+      "gap": 0.026
+    },
+    "moisture_ppm": {
+      "r2": 0.627,
+      "mae": 25.476,
+      "train_r2": 0.791,
+      "gap": 0.164
+    },
+    "xrd_a_axis": {
+      "r2": 0.841,
+      "mae": 0.0,
+      "train_r2": 0.913,
+      "gap": 0.072
+    },
+    "xrd_c_axis": {
+      "r2": 0.125,
+      "mae": 0.003,
+      "train_r2": 0.513,
+      "gap": 0.388
+    },
+    "xrd_i003_i104": {
+      "r2": 0.214,
+      "mae": 0.032,
+      "train_r2": 0.564,
+      "gap": 0.35
+    },
+    "li_ni_mixing_pct": {
+      "r2": 0.453,
+      "mae": 0.124,
+      "train_r2": 0.7,
+      "gap": 0.247
+    },
+    "grain_size_nm": {
+      "r2": 0.64,
+      "mae": 8.704,
+      "train_r2": 0.808,
+      "gap": 0.168
+    },
+    "eds_ni_pct": {
+      "r2": -0.033,
+      "mae": 0.2,
+      "train_r2": 0.441,
+      "gap": 0.474
+    },
+    "eds_co_pct": {
+      "r2": -0.009,
+      "mae": 0.154,
+      "train_r2": 0.438,
+      "gap": 0.447
+    },
+    "eds_mn_pct": {
+      "r2": -0.027,
+      "mae": 0.154,
+      "train_r2": 0.433,
+      "gap": 0.46
+    },
+    "eds_ni_std": {
+      "r2": 0.851,
+      "mae": 0.041,
+      "train_r2": 0.94,
+      "gap": 0.089
+    },
+    "sem_single_pct": {
+      "r2": 0.16,
+      "mae": 0.918,
+      "train_r2": 0.532,
+      "gap": 0.372
+    },
+    "fe_mag_ppb": {
+      "r2": 0.987,
+      "mae": 3.854,
+      "train_r2": 0.995,
+      "gap": 0.008
+    },
+    "cu_ppb": {
+      "r2": 0.925,
+      "mae": 2.385,
+      "train_r2": 0.985,
+      "gap": 0.06
+    },
+    "psd_span": {
+      "r2": 0.659,
+      "mae": 0.036,
+      "train_r2": 0.817,
+      "gap": 0.158
+    },
+    "discharge_capacity_mah_g": {
+      "r2": 0.506,
+      "mae": 1.002,
+      "train_r2": 0.723,
+      "gap": 0.217
+    },
+    "initial_efficiency_pct": {
+      "r2": 0.332,
+      "mae": 0.331,
+      "train_r2": 0.629,
+      "gap": 0.297
+    }
+  }
+}
