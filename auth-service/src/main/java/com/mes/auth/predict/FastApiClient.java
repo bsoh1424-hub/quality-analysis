@@ -174,4 +174,160 @@ public class FastApiClient {
             throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
         }
     }
+
+    /** 대시보드 통계(PASS/FAIL·불량 유형·추정 커버리지)를 FastAPI에서 가져온다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getStats(String token) {
+        try {
+            return restClient.get()
+                    .uri("/api/stats")
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** LOT 목록을 FastAPI에서 가져온다. result가 없으면 전체 목록이다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getLots(String result, int limit, int offset,
+                                       String token) {
+        try {
+            return restClient.get()
+                    .uri(uri -> {
+                        var b = uri.path("/api/lots")
+                                .queryParam("limit", limit)
+                                .queryParam("offset", offset);
+                        if (result != null && !result.isBlank()) {
+                            b.queryParam("result", result);
+                        }
+                        return b.build();
+                    })
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** 한 LOT의 상세(기본 정보 + 품질 패널 + 유지존 요약)를 FastAPI에서 가져온다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getLotDetail(String lotId, String token) {
+        try {
+            return restClient.get()
+                    .uri("/api/lots/{lotId}", lotId)
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            // FastAPI의 상태 코드를 그대로 돌려준다 (없는 LOT이면 404).
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** 한 LOT의 품질 예측(랩 결과 사전 예측)을 FastAPI에서 가져온다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getLotPredict(String lotId, String token) {
+        try {
+            return restClient.get()
+                    .uri("/api/lots/{lotId}/predict", lotId)
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            // FastAPI의 상태 코드를 그대로 돌려준다 (없는 LOT이면 404).
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** 예측 폼용 메타(특징 목록·항목별 신뢰도)를 FastAPI에서 가져온다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getPredictMeta(String token) {
+        try {
+            return restClient.get()
+                    .uri("/api/predict/meta")
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** 사용자 입력 특징값 → 품질 예측을 FastAPI에 맡긴다.
+     *  body는 {"features": {...}} 그대로 전달한다.
+     *  FastAPI는 OPERATOR·ADMIN만 허용한다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> postPredict(Map<String, Object> body, String token) {
+        try {
+            return restClient.post()
+                    .uri("/api/predict")
+                    .header("Authorization", "Bearer " + token)
+                    .body(body)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** 모델 성능 요약(OOF·테스트 R² + 경고 지표)을 FastAPI에서 가져온다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getModelMetrics(String token) {
+        try {
+            return restClient.get()
+                    .uri("/api/model/metrics")
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** 경고 재현율·정밀도·거짓 경고율을 FastAPI에서 가져온다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getModelWarnings(String token) {
+        try {
+            return restClient.get()
+                    .uri("/api/model/warnings")
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** RAG 인덱스 문서 목록을 FastAPI에서 가져온다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getRagDocuments(String token) {
+        try {
+            return restClient.get()
+                    .uri("/api/rag/documents")
+                    .header("Authorization", "Bearer " + token)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
+
+    /** 양극재 질문 → RAG 답변을 FastAPI에 맡긴다.
+     *  body는 {"question": "..."} 그대로 전달한다. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> postRagAsk(Map<String, Object> body, String token) {
+        try {
+            return restClient.post()
+                    .uri("/api/rag/ask")
+                    .header("Authorization", "Bearer " + token)
+                    .body(body)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (HttpStatusCodeException e) {
+            throw new ResponseStatusException(e.getStatusCode(), "FastAPI 호출 실패");
+        }
+    }
 }

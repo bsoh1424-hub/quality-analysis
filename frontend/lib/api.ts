@@ -1,7 +1,7 @@
-// API 호출 모음 — FastAPI 서버(http://127.0.0.1:8000)와 통신한다.
+// API 호출 모음 — Spring 게이트웨이(http://127.0.0.1:8080)만 부른다.
 // 화면 컴포넌트는 이 함수들만 부르면 된다 (fetch 주소가 흩어지지 않게).
-// Spring 서비스(http://127.0.0.1:8080)는 인증과 새 기능(LOT 특징값 자동 입력)을 맡는다.
-const API_BASE = "http://127.0.0.1:8000";
+// Spring은 인증·새 기능을 직접 하고, 분석(원인추정·예측·SPC·RAG)은
+// FastAPI에 위임해 결과를 그대로 돌려준다. 프론트엔드는 FastAPI를 직접 부르지 않는다.
 const AUTH_BASE = "http://127.0.0.1:8080";
 
 const TOKEN_KEY = "mes_token";
@@ -171,31 +171,24 @@ export interface CauseEstimate {
   candidates?: CauseCandidate[];
 }
 
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, { headers: authHeaders() });
-  if (res.status === 401) handleUnauthorized();
-  if (!res.ok) throw new Error(`${path} 요청 실패 (${res.status})`);
-  return res.json() as Promise<T>;
-}
-
 // 품질 현황 집계: 전체 LOT 수, 불량률·수율, 최다 불량 유형,
 // 원인 추정 커버리지·미추정 건수, 불량 유형별 건수
-export const getStats = () => getJson<Stats>("/api/stats");
+export const getStats = () => getAuthJson<Stats>("/api/stats");
 
 // LOT 목록: result 필터(PASS/FAIL), limit/offset 페이지네이션
 export function getLots({ result = "", limit = 50, offset = 0 } = {}) {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
   if (result) params.set("result", result);
-  return getJson<LotListResponse>(`/api/lots?${params}`);
+  return getAuthJson<LotListResponse>(`/api/lots?${params}`);
 }
 
 // LOT 상세: 기본 정보 + 품질 패널 + 유지존 요약 + 이벤트
 export const getLotDetail = (lotId: string) =>
-  getJson<LotDetailData>(`/api/lots/${lotId}`);
+  getAuthJson<LotDetailData>(`/api/lots/${lotId}`);
 
 // 원인 추정: MES 데이터 기반 (품질 패널·정답키는 쓰지 않는다)
 export const getLotCause = (lotId: string) =>
-  getJson<CauseEstimate>(`/api/lots/${lotId}/cause`);
+  getAuthJson<CauseEstimate>(`/api/lots/${lotId}/cause`);
 
 // 예측 경고 (Phase 7: 3σ·6σ·규격 3단계 + v11 규격 경고 밴드).
 // status는 ok(정상)/warn(주의)/alert(이탈 예상).
@@ -251,7 +244,7 @@ export interface PredictResponse {
 }
 
 export const getLotPredict = (lotId: string) =>
-  getJson<PredictResponse>(`/api/lots/${lotId}/predict`);
+  getAuthJson<PredictResponse>(`/api/lots/${lotId}/predict`);
 
 // 데이터 예측 페이지용: 폼 기본값·학습 범위·항목별 신뢰도
 export interface PredictMetaFeature {
@@ -282,7 +275,7 @@ export interface PredictMeta {
   importances_note: string;
 }
 
-export const getPredictMeta = () => getJson<PredictMeta>("/api/predict/meta");
+export const getPredictMeta = () => getAuthJson<PredictMeta>("/api/predict/meta");
 
 // 데이터 예측 페이지용: 사용자 입력 특징값 → 품질 22개 항목 예측
 // v13: 학습 R²·간격, 주요 동인(상위 2개) 추가.
@@ -303,19 +296,8 @@ export interface PredictCustomResponse {
   summary: WarningSummary;
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...authHeaders() },
-    body: JSON.stringify(body),
-  });
-  if (res.status === 401) handleUnauthorized();
-  if (!res.ok) throw new Error(`${path} 요청 실패 (${res.status})`);
-  return res.json() as Promise<T>;
-}
-
 export const postPredict = (features: Record<string, number>) =>
-  postJson<PredictCustomResponse>("/api/predict", { features });
+  postAuthJson<PredictCustomResponse>("/api/predict", { features });
 
 // LOT 자동 입력: Spring /api/lots/{id}/features → 그 LOT의 실측 집계 특징 24개.
 // (Spring이 FastAPI에 위임해 값을 가져온다.)
@@ -662,10 +644,10 @@ export function warningAccuracy(c: {
 }
 
 export const getModelMetrics = () =>
-  getJson<ModelMetrics>("/api/model/metrics");
+  getAuthJson<ModelMetrics>("/api/model/metrics");
 
 export const getModelWarnings = () =>
-  getJson<WarningMetrics>("/api/model/warnings");
+  getAuthJson<WarningMetrics>("/api/model/warnings");
 
 export interface ModelMonitoring {
   model_version: string;
@@ -764,7 +746,7 @@ export interface RagAskResponse {
 }
 
 export const getRagDocuments = () =>
-  getJson<{ documents: RagDocument[] }>("/api/rag/documents");
+  getAuthJson<{ documents: RagDocument[] }>("/api/rag/documents");
 
 export const postRagAsk = (question: string) =>
-  postJson<RagAskResponse>("/api/rag/ask", { question });
+  postAuthJson<RagAskResponse>("/api/rag/ask", { question });

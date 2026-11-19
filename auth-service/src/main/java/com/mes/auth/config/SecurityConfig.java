@@ -73,6 +73,9 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/model/rollback")
                         .hasRole("ADMIN")
+                        // 직접 예측은 OPERATOR·ADMIN만 (FastAPI도 같은 제한).
+                        .requestMatchers(HttpMethod.POST, "/api/predict")
+                        .hasAnyRole("OPERATOR", "ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

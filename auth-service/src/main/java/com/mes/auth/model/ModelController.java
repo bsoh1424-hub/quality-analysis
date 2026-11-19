@@ -53,6 +53,20 @@ public class ModelController {
         return fastApiClient.getModelMonitoring(tokenOf(authorization));
     }
 
+    /** 모델 성능 요약 (OOF·테스트 R² + 경고 지표). 계산은 FastAPI에 위임한다. */
+    @GetMapping("/metrics")
+    public Map<String, Object> metrics(
+            @RequestHeader("Authorization") String authorization) {
+        return fastApiClient.getModelMetrics(tokenOf(authorization));
+    }
+
+    /** 경고 재현율·정밀도·거짓 경고율. 계산은 FastAPI에 위임한다. */
+    @GetMapping("/warnings")
+    public Map<String, Object> warnings(
+            @RequestHeader("Authorization") String authorization) {
+        return fastApiClient.getModelWarnings(tokenOf(authorization));
+    }
+
     /** 모델 버전 이력 (Spring DB) + 현행·백업 목록 (FastAPI). */
     @GetMapping("/versions")
     public Map<String, Object> versions(
