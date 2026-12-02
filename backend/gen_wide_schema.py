@@ -66,6 +66,9 @@ def sqlite_schema():
 --    두지 않는다 (자연키가 애매한 equipment_events만 예외).
 -- ============================================================
 
+DROP TABLE IF EXISTS lot_materials;
+DROP TABLE IF EXISTS incoming_analysis;
+DROP TABLE IF EXISTS incoming_lots;
 DROP TABLE IF EXISTS equipment_events;
 DROP TABLE IF EXISTS quality_specs;
 DROP TABLE IF EXISTS quality_results;
@@ -122,6 +125,56 @@ CREATE TABLE lot_lab (
     mix_li_std   FLOAT    -- 혼합품 Li/메탈비 산포 (5회 샘플링 표준편차)
 );
 
+-- v15 신규 — 원료 입고 (전구체·LiOH). 입고검사 통과 전제(규격 내 변동만).
+-- incoming_lots: 원료 LOT 마스터 (1행 = 원료 LOT 1개).
+--   전구체 500개(P-001..P-500), LiOH 200개(L-001..L-200).
+--   순차 블록 배정: 전구체 1 LOT→생산 LOT 4개, LiOH 1 LOT→생산 LOT 10개.
+CREATE TABLE incoming_lots (
+    material_lot_id VARCHAR PRIMARY KEY,   -- 예: P-001 (전구체), L-001 (LiOH)
+    material_type   VARCHAR NOT NULL,      -- precursor / lioh
+    received_date   DATE NOT NULL,         -- 입고일
+    supplier        VARCHAR,               -- 공급사 (가상)
+    batch_kg        FLOAT                  -- 입고량 (kg, GB 배치 상한 10t)
+);
+
+-- 입고 분석 결과 (원료 LOT당 1행). 전구체·LiOH 컬럼을 접두사로 구분한다.
+-- 전구체는 리튬 없음(Ni-Co-Mn 수산화물). Li는 LiOH에서만 옴.
+-- 규격: 전구체 GB/T 26300-2020 + Heeger 공급사 스펙, LiOH GB/T 26008-2020 D1.
+-- prec_* : 전구체만 채움. lioh_* : LiOH만 채움. 나머지는 NULL.
+CREATE TABLE incoming_analysis (
+    material_lot_id VARCHAR PRIMARY KEY REFERENCES incoming_lots(material_lot_id),
+    material_type   VARCHAR NOT NULL,      -- precursor / lioh
+    prec_ni_wt_pct  FLOAT,   -- 전구체 Ni (wt%, H811 49.8–51.8)
+    prec_co_wt_pct  FLOAT,   -- 전구체 Co (wt%, H811 6.0–6.7)
+    prec_mn_wt_pct  FLOAT,   -- 전구체 Mn (wt%, H811 5.6–6.3)
+    prec_d50_um     FLOAT,   -- 전구체 D50 (µm, 8–12)
+    prec_span       FLOAT,   -- 전구체 span (0.60–1.30)
+    prec_tap_density FLOAT,  -- 전구체 탭밀도 (g/mL, 1.9–2.4)
+    prec_bet        FLOAT,   -- 전구체 BET (m2/g, 4–10)
+    prec_moisture_pct FLOAT, -- 전구체 수분 (%, 0.05–0.5)
+    prec_fe_ppm     FLOAT,   -- 전구체 Fe (ppm, ≤20)
+    prec_cu_ppm     FLOAT,   -- 전구체 Cu (ppm, ≤20)
+    prec_na_ppm     FLOAT,   -- 전구체 Na (ppm, ≤100)
+    prec_so4_ppm    FLOAT,   -- 전구체 황산염 (ppm, ≤3000)
+    prec_mag_ppb    FLOAT,   -- 전구체 자성이물 (ppb, ≤100)
+    lioh_assay_pct  FLOAT,   -- LiOH 순도 (LiOH %, 56.5–57.1)
+    lioh_co3_ppm    FLOAT,   -- LiOH 탄산염 (ppm, D1 ≤4000)
+    lioh_na_ppm     FLOAT,   -- LiOH Na (ppm, D1 ≤50)
+    lioh_k_ppm      FLOAT,   -- LiOH K (ppm, D1 ≤30)
+    lioh_ca_ppm     FLOAT,   -- LiOH Ca (ppm, D1 ≤20)
+    lioh_fe_ppm     FLOAT,   -- LiOH Fe (ppm, ≤7)
+    lioh_mag_ppb    FLOAT,   -- LiOH 자성이물 (ppb, ≤50)
+    lioh_d50_um     FLOAT    -- LiOH D50 (µm, 4–22)
+);
+
+-- 생산 LOT ↔ 원료 LOT 연결 (순차 블록 배정: 전구체 1 LOT→생산 4개, LiOH 1 LOT→생산 10개)
+CREATE TABLE lot_materials (
+    lot_id          VARCHAR NOT NULL REFERENCES lots(lot_id),
+    material_lot_id VARCHAR NOT NULL REFERENCES incoming_lots(material_lot_id),
+    material_type   VARCHAR NOT NULL,      -- precursor / lioh
+    PRIMARY KEY (lot_id, material_type)
+);
+
 -- 4.3 제품 분석 결과 (LOT당 1행 wide — 분석 항목이 컬럼)
 CREATE TABLE quality_results (
 {chr(10).join(qr)}
@@ -160,12 +213,14 @@ def mariadb_schema():
     pp += [f"    {c:<17}DOUBLE," for c in SET_COLS]
     pp += [f"    {ch}_z{z:02d}  DOUBLE,"
            for ch in CHANNELS for z in ZONES]
-    pp[-1] = pp[-1].rstrip(",")
+    # 주의: 마지막 컬럼의 쉼표를 지우면 안 된다. 뒤에 PRIMARY KEY가 오므로
+    # 컬럼 끝에 쉼표가 있어야 한다 (2026-12-03 발견: 기존 v14 MariaDB 스키마가
+    # 이 쉼표 누락으로 로드가 안 됐음. SQLite는 PRIMARY KEY가 없어서 rstrip이 맞음).
     pp.append("    PRIMARY KEY (lot_id),")
     pp.append("    CONSTRAINT fk_params_lot FOREIGN KEY (lot_id) REFERENCES lots(lot_id)")
     qr = ["    lot_id           VARCHAR(20) NOT NULL,"]
     qr += [f"    {it:<25}DOUBLE," for it in ITEMS]
-    qr[-1] = qr[-1].rstrip(",")
+    # 위와 같은 이유 (뒤에 PRIMARY KEY가 옴).
     qr.append("    PRIMARY KEY (lot_id),")
     qr.append("    CONSTRAINT fk_quality_lot FOREIGN KEY (lot_id) REFERENCES lots(lot_id)")
     return f"""-- ============================================================
@@ -182,6 +237,9 @@ def mariadb_schema():
 --   mysql -u <user> -p mes_quality < schema_mariadb.sql
 -- ============================================================
 
+DROP TABLE IF EXISTS lot_materials;
+DROP TABLE IF EXISTS incoming_analysis;
+DROP TABLE IF EXISTS incoming_lots;
 DROP TABLE IF EXISTS equipment_events;
 DROP TABLE IF EXISTS quality_specs;
 DROP TABLE IF EXISTS quality_results;
@@ -233,6 +291,59 @@ CREATE TABLE lot_lab (
     cu_ppb       DOUBLE,
     mix_li_std   DOUBLE,
     CONSTRAINT fk_lab_lot FOREIGN KEY (lot_id) REFERENCES lots(lot_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- v15 신규 — 원료 입고 (전구체·LiOH). 입고검사 통과 전제(규격 내 변동만).
+-- incoming_lots: 원료 LOT 마스터 (1행 = 원료 LOT 1개).
+--   전구체 500개(P-001..P-500), LiOH 200개(L-001..L-200).
+--   순차 블록 배정: 전구체 1 LOT→생산 LOT 4개, LiOH 1 LOT→생산 LOT 10개.
+CREATE TABLE incoming_lots (
+    material_lot_id VARCHAR(20) PRIMARY KEY,
+    material_type   VARCHAR(20) NOT NULL,
+    received_date   DATE NOT NULL,
+    supplier        VARCHAR(100),
+    batch_kg        DOUBLE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 입고 분석 결과 (원료 LOT당 1행). 전구체·LiOH 컬럼을 접두사로 구분한다.
+-- 전구체는 리튬 없음(Ni-Co-Mn 수산화물). Li는 LiOH에서만 옴.
+-- 규격: 전구체 GB/T 26300-2020 + Heeger 공급사 스펙, LiOH GB/T 26008-2020 D1.
+-- prec_* : 전구체만 채움. lioh_* : LiOH만 채움. 나머지는 NULL.
+CREATE TABLE incoming_analysis (
+    material_lot_id VARCHAR(20) PRIMARY KEY,
+    material_type   VARCHAR(20) NOT NULL,
+    prec_ni_wt_pct  DOUBLE,
+    prec_co_wt_pct  DOUBLE,
+    prec_mn_wt_pct  DOUBLE,
+    prec_d50_um     DOUBLE,
+    prec_span       DOUBLE,
+    prec_tap_density DOUBLE,
+    prec_bet        DOUBLE,
+    prec_moisture_pct DOUBLE,
+    prec_fe_ppm     DOUBLE,
+    prec_cu_ppm     DOUBLE,
+    prec_na_ppm     DOUBLE,
+    prec_so4_ppm    DOUBLE,
+    prec_mag_ppb    DOUBLE,
+    lioh_assay_pct  DOUBLE,
+    lioh_co3_ppm    DOUBLE,
+    lioh_na_ppm     DOUBLE,
+    lioh_k_ppm      DOUBLE,
+    lioh_ca_ppm     DOUBLE,
+    lioh_fe_ppm     DOUBLE,
+    lioh_mag_ppb    DOUBLE,
+    lioh_d50_um     DOUBLE,
+    CONSTRAINT fk_analysis_lot FOREIGN KEY (material_lot_id) REFERENCES incoming_lots(material_lot_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 생산 LOT ↔ 원료 LOT 연결 (순차 블록 배정: 전구체 1 LOT→생산 4개, LiOH 1 LOT→생산 10개)
+CREATE TABLE lot_materials (
+    lot_id          VARCHAR(20) NOT NULL,
+    material_lot_id VARCHAR(20) NOT NULL,
+    material_type   VARCHAR(20) NOT NULL,
+    PRIMARY KEY (lot_id, material_type),
+    CONSTRAINT fk_mat_lot FOREIGN KEY (lot_id) REFERENCES lots(lot_id),
+    CONSTRAINT fk_mat_material FOREIGN KEY (material_lot_id) REFERENCES incoming_lots(material_lot_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 제품 분석 결과 (LOT당 1행 wide)
