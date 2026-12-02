@@ -7,7 +7,7 @@ import AuthGuard from "@/components/AuthGuard";
 import HeaderUser from "@/components/HeaderUser";
 
 export const metadata: Metadata = {
-  title: "MES 품질 분석 대시보드",
+  title: "불량 원인 추정 및 품질 예측 분석 대시보드",
   description: "LOT 단위 공정·품질 추적 대시보드 (슬라이스 1)",
 };
 
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <header className="app-header mb-4">
           <div className="container d-flex justify-content-between align-items-center py-3">
-            <h1 className="h4 mb-0">MES 품질 분석 대시보드</h1>
+            <h1 className="h4 mb-0">불량 원인 추정 및 품질 예측 분석 대시보드</h1>
             <nav className="nav align-items-center">
               <Link className="nav-link" href="/">품질 현황</Link>
               <Link className="nav-link" href="/lots">LOT 목록</Link>

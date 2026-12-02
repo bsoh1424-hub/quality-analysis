@@ -1,4 +1,4 @@
-# MES 품질 분석 프로그램 — 불량 원인추정·예측 도구
+# 불량 원인 추정 및 품질 예측 분석 프로그램
 
 설비 MES 데이터만으로 불량 원인을 추정하고, 랩 결과를 미리 예측하는 도구.
 불량이 나면 원인을 감으로 짚는 대신 데이터로 특정하고,
@@ -59,8 +59,8 @@
 
 ```bash
 # 0. MariaDB 준비 (처음 한 번만)
-mysql -u root -e "CREATE DATABASE IF NOT EXISTS mes_quality CHARACTER SET utf8mb4; CREATE DATABASE IF NOT EXISTS mes_auth CHARACTER SET utf8mb4; CREATE USER IF NOT EXISTS 'mes'@'localhost' IDENTIFIED BY '1234'; GRANT ALL PRIVILEGES ON mes_quality.* TO 'mes'@'localhost'; GRANT ALL PRIVILEGES ON mes_auth.* TO 'mes'@'localhost'; FLUSH PRIVILEGES;"
-mysql -u mes -p1234 mes_quality < mes_quality_v12.sql
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS mes_quality CHARACTER SET utf8mb4; CREATE DATABASE IF NOT EXISTS mes_auth CHARACTER SET utf8mb4; CREATE USER IF NOT EXISTS 'mes'@'localhost' IDENTIFIED BY '<DB_PASSWORD>'; GRANT ALL PRIVILEGES ON mes_quality.* TO 'mes'@'localhost'; GRANT ALL PRIVILEGES ON mes_auth.* TO 'mes'@'localhost'; FLUSH PRIVILEGES;"
+mysql -u mes -p mes_quality < mes_quality_v12.sql
 
 # 1. 분석 API — FastAPI (터미널 1)
 py -3.12 -m venv .venv && .venv\Scripts\activate   # macOS/Linux: source .venv/bin/activate
@@ -81,13 +81,7 @@ cd frontend && npm install && npm run dev -- --port 3000 --hostname 127.0.0.1
 ollama pull exaone3.5:2.4b && ollama pull bge-m3
 ```
 
-로그인 계정(개발용, Spring이 자동 생성):
-
-| 계정 | 비밀번호 | 역할 |
-| --- | --- | --- |
-| admin | admin1234 | ADMIN |
-| operator | op1234 | OPERATOR |
-| viewer | view1234 | VIEWER |
+로그인 계정(개발용)은 Spring이 처음 뜰 때 로컬에서 자동 생성되며, 비밀번호는 환경변수로 설정한다.
 
 자세한 실행·검증 방법은 `RUN_ON_PC.md` 참조.
 
@@ -148,7 +142,7 @@ MES_DB_NAME=mes_quality python -m uvicorn backend.app:app --port 8000
 이 저장소의 기본값은 **로컬 개발용**이다. 운영·공개 배포 시 반드시 환경변수로 바꿀 것.
 
 - JWT 시크릿: `JWT_SECRET` 환경변수 (기본값은 개발용, `backend/app.py` 참조)
-- DB 비밀번호: `MES_DB_PASSWORD` 환경변수 (기본값 `1234`, `backend/db.py` 참조)
+- DB 비밀번호: `MES_DB_PASSWORD` 환경변수 (기본값은 개발용, `backend/db.py` 참조)
 - 시드 계정(admin/operator/viewer)은 개발용 계정이다. 실배포 시 반드시 바꾼다.
 
 ## 폴더 구조
@@ -161,22 +155,6 @@ MES_DB_NAME=mes_quality python -m uvicorn backend.app:app --port 8000
 - `data_v13/`, `data_v14/`, `validation_seed2/` — 검증용 데이터 (정답키 포함 — 어떤 API로도 노출하지 않음)
 - `scripts/` — RAG 인덱스 구축·평가, 스모크 테스트, VM 복구
 - `screenshots/` — 화면 캡처 스크립트
-
-## 이 저장소 (Private, 작업용)
-
-이 저장소는 작업용 비공개 저장소다. 공개 스냅샷은
-[mes-quality-analysis](https://github.com/bsoh1424-hub/mes-quality-analysis)
-(2026-11-13 생성, 정리본 단일 커밋)에 있다.
-
-공개 스냅샷에 없는 이 저장소 전용 내용:
-
-- **정답키** (원인추정 검증용, 오프라인 대조만 — 어떤 API로도 노출 금지):
-  `data_v13/answer_key_v13.csv`, `validation_seed2/answer_key_v8.csv`
-- **예측 모델 바이너리**: `backend/predict_models.pkl` (v13.0, 40MB, 재생성 가능), `backend/predict_models_v14.pkl` (v14.0, 40MB)
-- **인증 DB 덤프**: `mes_auth_v11.sql` (시드 계정 bcrypt 해시 포함 — 공개 금지)
-- **VM 복구**: `scripts/vm-recover.sh` (MariaDB·Ollama 재설치, 덤프 복원)
-- **포트폴리오 빌더**: `portfolio/build_pptx_*.py` (지원용 PPT 생성 스크립트)
-- **평가 로그**: `eval_rag_20261113*.log`, `q7_analysis.md`, `warning_threshold_sweep.md`
 
 상세 설계·연대기는 `ARCHITECTURE.md`, v13 설계·빌드 결과는 `V13_DESIGN.md`,
 v14 데이터 모델 재설계는 `V14_DATA_MODEL_REDESIGN.md`,

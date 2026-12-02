@@ -1,5 +1,5 @@
 -- ============================================================
--- MES 품질 분석 시스템 — DB 스키마 (ARCHITECTURE.md §4 기반)
+-- 불량 원인 추정 및 품질 예측 분석 프로그램 — DB 스키마 (ARCHITECTURE.md §4 기반)
 -- 현재 엔진: SQLite (파일 DB). DDL은 표준 SQL로 작성해
 -- Phase 4에서 PostgreSQL로 이전 가능 (차이: equipment_events의 id 자동증가 문법 정도).
 --

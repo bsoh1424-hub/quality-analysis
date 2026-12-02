@@ -1,4 +1,4 @@
-# MES 품질 분석 프로그램 — 프론트엔드 (Next.js 대시보드)
+# 불량 원인 추정 및 품질 예측 분석 프로그램 — 프론트엔드 (Next.js 대시보드)
 
 MES 불량 원인추정·예측 도구의 화면. Next.js 16 (App Router, TypeScript).
 백엔드는 FastAPI(분석 API, 8000번)와 Spring Boot(인증·권한, 8080번) —

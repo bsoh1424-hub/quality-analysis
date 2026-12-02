@@ -44,7 +44,7 @@ def sqlite_schema():
     qr += [f"    {it:<25}FLOAT," for it in ITEMS]
     qr[-1] = qr[-1].rstrip(",")
     return f"""-- ============================================================
--- MES 품질 분석 시스템 — DB 스키마 (ARCHITECTURE.md §4 기반)
+-- 불량 원인 추정 및 품질 예측 분석 프로그램 — DB 스키마 (ARCHITECTURE.md §4 기반)
 -- 현재 엔진: SQLite (파일 DB). DDL은 표준 SQL로 작성해
 -- Phase 4에서 PostgreSQL로 이전 가능 (차이: equipment_events의 id 자동증가 문법 정도).
 --
@@ -169,7 +169,7 @@ def mariadb_schema():
     qr.append("    PRIMARY KEY (lot_id),")
     qr.append("    CONSTRAINT fk_quality_lot FOREIGN KEY (lot_id) REFERENCES lots(lot_id)")
     return f"""-- ============================================================
--- MES 품질 분석 시스템 — DB 스키마 (MariaDB 방언)
+-- 불량 원인 추정 및 품질 예측 분석 프로그램 — DB 스키마 (MariaDB 방언)
 -- 2026-10-23 사용자 결정: 최종 DB는 MariaDB (학습 스택 matgipv1와 통일).
 -- 구조·설계 원칙은 schema.sql(SQLite 작업 사본)과 동일하다.
 -- 2026-11-05 long → wide 전환이 이 파일에도 반영됐다.

@@ -204,7 +204,7 @@ def quality_defect_types(qrow, specs):
         codes.append("MAGNETIC_FOREIGN_MATTER")
     return [{"code": c, "name": QUALITY_DEFECT_NAMES[c]} for c in codes]
 
-app = FastAPI(title="MES 품질 분석 API (슬라이스 1)")
+app = FastAPI(title="불량 원인 추정 및 품질 예측 분석 API (슬라이스 1)")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
